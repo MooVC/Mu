@@ -1,9 +1,10 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Ardalis.GuardClauses" />
     <PackageReference Include="Fluentify" />
     <PackageReference Include="Grpc.Net.Client" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="MooVC" />
     <PackageReference Include="protobuf-net" />
     <PackageReference Include="protobuf-net.Grpc.AspNetCore" />
@@ -395,6 +396,63 @@
       <WithCulture>false</WithCulture>
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Event.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Communications\Ipc\WebApi\Composition\ContainerExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ContainerExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Communications\Ipc\WebApi\Composition\ContainerExtensions.Resources.resx">
+      <LogicalName>Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ContainerExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Communications\Ipc\WebApi\Response.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Response.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Communications\Ipc\WebApi\Response.Resources.resx">
+      <LogicalName>Mu.Communications.Ipc.WebApi.Response.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Response.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Communications\Ipc\WebApi\HttpContextExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>HttpContextExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Communications\Ipc\WebApi\HttpContextExtensions.Resources.resx">
+      <LogicalName>Mu.Communications.Ipc.WebApi.HttpContextExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>HttpContextExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Communications\Ipc\WebApi\HttpClientExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>HttpClientExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Communications\Ipc\WebApi\HttpClientExtensions.Resources.resx">
+      <LogicalName>Mu.Communications.Ipc.WebApi.HttpClientExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>HttpClientExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Communications\Ipc\WebApi\Composition\WebApiEndpointRouteBuilderExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>WebApiEndpointRouteBuilderExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Communications\Ipc\WebApi\Composition\WebApiEndpointRouteBuilderExtensions.Resources.resx">
+      <LogicalName>Mu.Communications.Ipc.WebApi.Composition.WebApiEndpointRouteBuilderExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>WebApiEndpointRouteBuilderExtensions.Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
 </Project>

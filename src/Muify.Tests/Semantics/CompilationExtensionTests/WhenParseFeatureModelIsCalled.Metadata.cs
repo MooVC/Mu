@@ -23,6 +23,8 @@ public sealed partial class WhenParseFeatureModelIsCalled
         _ = await Assert.That(result.HasGrpcClient).IsFalse();
         _ = await Assert.That(result.HasGrpcService).IsFalse();
         _ = await Assert.That(result.HasGrpcServiceContract).IsFalse();
+        _ = await Assert.That(result.HasWebApiClient).IsFalse();
+        _ = await Assert.That(result.HasWebApiService).IsFalse();
     }
 
     [Test]
@@ -47,6 +49,13 @@ public sealed partial class WhenParseFeatureModelIsCalled
 
                     public sealed class Service;
                 }
+
+                public static class WebApi
+                {
+                    public sealed class Client;
+
+                    public sealed class Service;
+                }
             }
             """;
 
@@ -59,6 +68,8 @@ public sealed partial class WhenParseFeatureModelIsCalled
         _ = await Assert.That(result.HasGrpcClient).IsTrue();
         _ = await Assert.That(result.HasGrpcService).IsTrue();
         _ = await Assert.That(result.HasGrpcServiceContract).IsTrue();
+        _ = await Assert.That(result.HasWebApiClient).IsTrue();
+        _ = await Assert.That(result.HasWebApiService).IsTrue();
     }
 
     [Test]
@@ -85,6 +96,8 @@ public sealed partial class WhenParseFeatureModelIsCalled
         _ = await Assert.That(result.HasGrpcClient).IsFalse();
         _ = await Assert.That(result.HasGrpcService).IsFalse();
         _ = await Assert.That(result.HasGrpcServiceContract).IsTrue();
+        _ = await Assert.That(result.HasWebApiClient).IsFalse();
+        _ = await Assert.That(result.HasWebApiService).IsFalse();
     }
 
     [Test]

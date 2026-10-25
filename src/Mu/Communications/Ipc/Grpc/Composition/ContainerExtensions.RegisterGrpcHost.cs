@@ -56,8 +56,12 @@ public static partial class ContainerExtensions
                     });
                 }
 
-                var configuration = (GrpcHostConfiguration)container.ContainerScope.GetItem(typeof(GrpcHostConfiguration))!;
-                _ = configuration.Ports.Add(options.Port);
+                var configuration = container.ContainerScope.GetItem(typeof(IpcHostConfiguration)) as IpcHostConfiguration;
+
+                if (configuration is not null)
+                {
+                    _ = configuration.GrpcPorts.Add(options.Port);
+                }
             }
 
             return container;

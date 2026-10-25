@@ -39,7 +39,67 @@ await using var app = builder.BuildOpen();
 await app.RunAsync();
 ```
 
-Hosted features run their domain registrar before their feature registrar. Missing persistence services use an in-memory stream and reflection-based aggregate replay; missing shared services use the in-memory auditor and mediator. Feature options determine whether the application hosts a mapped gRPC service or consumes a remote feature. Configuration sections, including gRPC ports, limits, addresses, and timeouts, are read from the builder's configuration.
+Hosted features run their domain registrar before their feature registrar. Missing persistence services use an in-memory stream and reflection-based aggregate replay; missing shared services use the in-memory auditor and mediator. Feature options determine whether the application hosts a mapped gRPC or Web API service or consumes a remote feature. Configuration sections, including transport ports, limits, addresses, and timeouts, are read from the builder's configuration.
+
+## Web API transport
+
+Set the feature's `Hosted.Ipc` or `Remote.Ipc` to `WebApi` to select HTTP and JSON. gRPC remains the default. Muify generates `{Feature}Service.WebApi.Service` and `{Feature}Service.WebApi.Client`, preserving existing implementations of those types. The client implements the same `I{Feature}Service` interface used by the other transports. Existing IPC registrations and application build extensions can still override the generated composition.
+
+Each hosted feature accepts JSON POST requests at `/{model}/{scope...}/{area}/{unit}/{feature}`. The company is omitted, and namespace spelling and scope order are preserved. `MooVC.Testing.Modelling.Account.Open` maps to `/Testing/Modelling/Account/Open`; `MooVC.Testing.Payments.Internal.Modelling.Account.Open` maps to `/Testing/Payments/Internal/Modelling/Account/Open`.
+
+Configuration uses the generated feature options section, just as gRPC does:
+
+```json
+{
+  "OpenOptions": {
+    "Mode": "Hosted",
+    "Hosted": {
+      "Ipc": "WebApi",
+      "WebApi": {
+        "Port": 5000,
+        "MaxRequestBodySize": 30000000
+      }
+    },
+    "Remote": {
+      "Ipc": "WebApi",
+      "WebApi": {
+        "Address": "http://localhost:5000",
+        "Timeout": "00:00:30",
+        "MaxResponseContentBufferSize": 2147483647
+      }
+    }
+  }
+}
+```
+
+`Hosted.WebApi.MaxRequestBodySize` accepts `null` for no request-size limit. Remote options configure each HTTP client's base address, timeout, and response buffer limit. Hosting several Web API features on the same port creates one listener. Use separate ports for plaintext Web API and gRPC traffic; sharing a port for HTTP/1.1 and HTTP/2 requires [TLS negotiation configured through Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints?view=aspnetcore-10.0).
+
+`AddMu()` registers `IHttpClientFactory` with the host's services. Remote Web API registrations obtain a client from that factory when resolving a scoped feature client. The client name is the fully qualified feature service interface, such as `typeof(IOpenService).FullName!`. Configure it before building the application to add headers, authentication handlers, or transport settings:
+
+```csharp
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using MooVC.Testing.Modelling.Account.Open;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services
+    .AddHttpClient(typeof(IOpenService).FullName!, client =>
+    {
+        client.DefaultRequestHeaders.Add("X-Application", "Accounts");
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        ConnectTimeout = TimeSpan.FromSeconds(10),
+    });
+
+await using var app = builder.BuildOpen();
+await app.RunAsync();
+```
+
+Set `OpenOptions.Mode` to `Remote` and `OpenOptions.Remote.Ipc` to `WebApi` for this consumer. Feature options apply the address, timeout, and response buffer limit after the factory's client configuration; configured headers and handlers are preserved. Repeated resolutions within one Simple Injector scope share the feature client and its HTTP client. Different scopes obtain new HTTP clients, disposed with their scope, while the factory pools and renews the underlying handlers. Standalone containers use an explicitly registered `IHttpClientFactory` when supplied and otherwise create a container-owned factory with the same handler pooling behavior.
+
+Responses contain `isSuccessful`, `value`, and `failures`; each failure includes `errorMessage` and `memberNames`. Successful calls return HTTP 200, and domain validation failures return HTTP 400. The generated client converts either response into `Mu.Result<T>`. Causal identity, proposed time, cancellation, and causation/correlation headers are preserved across the HTTP boundary. Invalid JSON, unsupported content types, and oversized requests produce HTTP errors without executing the feature.
 
 Request protobuf binders preserve causal identity and proposal time, reserve field 3 for the formerly serialized computed model, and keep payload fields starting at 4. Transitional targets are appended after the payload fields. The model remains derived from the request's aggregate type, and deserialization restores metadata through non-public initialization accessors.
 

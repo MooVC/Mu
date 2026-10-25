@@ -59,15 +59,32 @@ namespace Muify.Service
                 .Select(GetBinding)
                 .ToList();
 
+            if (registrations.Count > 0)
+            {
+                registrations.Add(string.Empty);
+            }
+
             registrations.Add(((Symbol)(feature._Value.Name, Qualifier: feature.Namespace)).ToBinding());
 
-            foreach (Qualification registrar in feature._Value.Metadata.Registrars.Distinct())
+            Qualification[] registrars = feature._Value.Metadata.Registrars.Distinct().ToArray();
+
+            if (registrars.Length > 0)
             {
-                registrations.Add($"{registrar.ToSnippet(Configuration.Options.Types)}.Register(configuration, container);");
+                registrations.Add(string.Empty);
+            }
+
+            foreach (Qualification registrar in registrars)
+            {
+                registrations.Add($"_ = global::Mu.Composition.ContainerExtensions.RegisterOnce<{Configuration.Render((Symbol)registrar)}>(container, configuration);");
             }
 
             if (GenerateRegisterModeWhenFeatureVisited.CanGenerate(feature))
             {
+                if (registrars.Length > 0)
+                {
+                    registrations.Add(string.Empty);
+                }
+
                 Symbol extensions = (Name: "ContainerExtensions", Qualifier: feature.Namespace);
                 registrations.Add($"_ = {Configuration.Render(extensions)}.RegisterMode(container, configuration);");
             }

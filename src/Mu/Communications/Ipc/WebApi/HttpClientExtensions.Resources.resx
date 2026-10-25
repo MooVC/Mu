@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ExecuteWebApiClientRequired" xml:space="preserve"><value>The HTTP client must be provided.</value></data>
+  <data name="ExecuteWebApiRequestRequired" xml:space="preserve"><value>The use case must be provided.</value></data>
+  <data name="ExecuteWebApiResponseInvalid" xml:space="preserve"><value>The remote Web API did not return a valid Mu response.</value></data>
+  <data name="ExecuteWebApiRouteRequired" xml:space="preserve"><value>The Web API endpoint must be provided.</value></data>
+  <data name="ExecuteWebApiScribeRequired" xml:space="preserve"><value>The trace scribe must be provided.</value></data>
+</root>

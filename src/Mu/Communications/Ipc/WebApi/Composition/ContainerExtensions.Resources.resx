@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="RegisterWebApiClientContainerRequired" xml:space="preserve"><value>The dependency injection container must be provided.</value></data>
+  <data name="RegisterWebApiClientFactoryRequired" xml:space="preserve"><value>The factory for the Web API client must be provided.</value></data>
+  <data name="RegisterWebApiClientOptionsRequired" xml:space="preserve"><value>The remote Web API settings must be provided.</value></data>
+  <data name="RegisterWebApiHostBodySizeInvalid" xml:space="preserve"><value>The maximum Web API request body size must not be negative.</value></data>
+  <data name="RegisterWebApiHostContainerRequired" xml:space="preserve"><value>The dependency injection container must be provided.</value></data>
+  <data name="RegisterWebApiHostOptionsRequired" xml:space="preserve"><value>The hosted Web API settings must be provided.</value></data>
+  <data name="RegisterWebApiHostPortInvalid" xml:space="preserve"><value>The Web API port must be between zero and 65535.</value></data>
+</root>

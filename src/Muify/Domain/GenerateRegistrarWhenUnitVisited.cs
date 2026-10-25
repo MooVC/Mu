@@ -44,6 +44,7 @@ namespace Muify.Domain
             Symbol self = (unit._Value.Name, Qualifier: unit.Namespace);
 
             registrations.Add(self.ToBinding(whenUndefined: true));
+            registrations.Add(string.Empty);
 
             Symbol extensions = (Name: "ContainerExtensions", Qualifier: "Mu.Persistence.Composition");
             Symbol identity = unit._Value.Identity.IsType && unit._Value.Identity.Type.IsUnnamed
@@ -53,7 +54,7 @@ namespace Muify.Domain
             registrations.Add($"_ = {Render(extensions)}.RegisterWriteStore<{Render(self)}, {Render(identity)}>(container, configuration);");
 
             registrations.AddRange(unit._Value.Metadata.Registrars
-                .Select(registrar => $"{registrar.ToSnippet(Configuration.Options.Types)}.Register(configuration, container);"));
+                .Select(registrar => $"_ = global::Mu.Composition.ContainerExtensions.RegisterOnce<{Render((Symbol)registrar)}>(container, configuration);"));
 
             return Snippet.From(Configuration.Options, registrations.ToArray());
         }

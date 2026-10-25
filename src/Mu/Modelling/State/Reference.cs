@@ -1,5 +1,6 @@
-﻿namespace Mu.Modelling.State;
+namespace Mu.Modelling.State;
 
+using System.Text.Json.Serialization;
 using ProtoBuf;
 
 /// <summary>
@@ -13,6 +14,7 @@ public readonly record struct Reference<TIdentity>
     /// <summary>
     /// Initializes a <see langword="new"/> instance of the <see cref="Reference{TIdentity}"/> record.
     /// </summary>
+    [JsonConstructor]
     internal Reference(TIdentity identity, ulong revision)
     {
         Identity = identity;

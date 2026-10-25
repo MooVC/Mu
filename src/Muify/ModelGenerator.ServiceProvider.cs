@@ -70,6 +70,8 @@ namespace Muify
                 typeof(GenerateServiceContractWhenFeatureVisited),
                 typeof(GenerateServiceWhenFeatureVisited),
                 typeof(GenerateTransformWhenFeatureVisited),
+                typeof(GenerateWebApiClientWhenFeatureVisited),
+                typeof(GenerateWebApiServiceWhenFeatureVisited),
             };
 
             private static readonly Type[] _metadataVisitors = new Type[]

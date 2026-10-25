@@ -215,10 +215,14 @@ namespace Muify.Service
             Unit unit = feature.Features.Unit._Value;
             Symbol identity = unit.Identity.GetSymbol(feature.Features.Unit.Namespace);
 
+            Symbol result = feature._Value.Mutational.Type.IsCreational
+                ? identity
+                : (Symbol)(Name: "Revision", Qualifier: "Mu.Modelling.State");
+
             Symbol contract = Symbol.Undefined
                 .Named((Name: "IService", Qualifier: "Mu.Modelling.Services"))
                 .WithArguments(usecase => usecase.Named((feature._Value.Name, feature.Namespace)))
-                .WithArguments(identity);
+                .WithArguments(result);
 
             Symbol service = Symbol.Undefined
                 .Named(qualification => qualification

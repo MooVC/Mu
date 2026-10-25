@@ -34,6 +34,7 @@ namespace Muify.Semantics
             INamedTypeSymbol service = request.ContainingNamespace.GetTypeMembers($"{request.Name}Service").FirstOrDefault();
             INamedTypeSymbol contract = request.ContainingNamespace.GetTypeMembers($"I{request.Name}Service").FirstOrDefault();
             INamedTypeSymbol grpc = service?.GetTypeMembers("Grpc").FirstOrDefault();
+            INamedTypeSymbol webApi = service?.GetTypeMembers("WebApi").FirstOrDefault();
             INamedTypeSymbol options = request.GetOptions();
             INamedTypeSymbol extensions = request.ContainingNamespace.GetTypeMembers("ContainerExtensions").FirstOrDefault();
             INamedTypeSymbol applicationExtensions = request.ContainingNamespace.GetTypeMembers("WebApplicationExtensions").FirstOrDefault();
@@ -66,6 +67,8 @@ namespace Muify.Semantics
                     .HasRegistrar(request.HasRegistrar())
                     .HasService(service is object)
                     .HasServiceContract(contract is object)
+                    .HasWebApiClient(webApi?.GetTypeMembers("Client").Any() == true)
+                    .HasWebApiService(webApi?.GetTypeMembers("Service").Any() == true)
                     .IsPartial(request.IsPartial())
                     .WithHandler(request.GetImplementation("IHandler`2", "Mu.Communications.Mediation"))
                     .WithOptions(options.CatalogOptions())

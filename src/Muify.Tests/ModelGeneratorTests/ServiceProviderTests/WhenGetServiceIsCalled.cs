@@ -48,6 +48,8 @@ public sealed class WhenGetServiceIsCalled
             "MooVC.Testing.Mechanics.Car.Register.RegisterService",
             "MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Client",
             "MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service",
+            "MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Client",
+            "MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service",
             "MooVC.Testing.Mechanics.Car.Register.Transform",
             "MooVC.Testing.Mechanics.Car.Register.WebApplicationBuilderExtensions.BuildRegister",
             "MooVC.Testing.Mechanics.Car.Register.WebApplicationExtensions.BuildRegister",
@@ -66,6 +68,8 @@ public sealed class WhenGetServiceIsCalled
             .HasRegistrar(false)
             .HasService(false)
             .HasServiceContract(false)
+            .HasWebApiClient(false)
+            .HasWebApiService(false)
             .IsPartial(true));
 
         var feature = new FeatureGraph(TestData.Single.Features, 1, TestData.Single.Model, register);

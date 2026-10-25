@@ -7,6 +7,41 @@ using Mu.Testing;
 public sealed class WhenGetIsCalled
 {
     [Test]
+    public async Task GivenFeatureSettingsThenInheritedHostedAndRemoteWebApiSettingsAreBound()
+    {
+        // Arrange
+        const string expectedAddress = "https://example.test:7443";
+        const long expectedRequestLimit = 1024;
+        const long expectedBufferLimit = 2048;
+        const int expectedPort = 7000;
+        const int expectedTimeoutSeconds = 45;
+        const string timeout = "00:00:45";
+        var values = new Dictionary<string, string?>
+        {
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Hosted)}:{nameof(Hosted.Ipc)}"] = nameof(IpcType.WebApi),
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Hosted)}:{nameof(Hosted.WebApi)}:{nameof(Hosted.WebApiOptions.MaxRequestBodySize)}"] = expectedRequestLimit.ToString(CultureInfo.InvariantCulture),
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Hosted)}:{nameof(Hosted.WebApi)}:{nameof(Hosted.WebApiOptions.Port)}"] = expectedPort.ToString(CultureInfo.InvariantCulture),
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Remote)}:{nameof(Remote.Ipc)}"] = nameof(IpcType.WebApi),
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Remote)}:{nameof(Remote.WebApi)}:{nameof(Remote.WebApiOptions.Address)}"] = expectedAddress,
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Remote)}:{nameof(Remote.WebApi)}:{nameof(Remote.WebApiOptions.MaxResponseContentBufferSize)}"] = expectedBufferLimit.ToString(CultureInfo.InvariantCulture),
+            [$"{nameof(TestFeatureOptions)}:{nameof(Options.Remote)}:{nameof(Remote.WebApi)}:{nameof(Remote.WebApiOptions.Timeout)}"] = timeout,
+        };
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+
+        // Act
+        TestFeatureOptions result = configuration.GetSection(nameof(TestFeatureOptions)).Get<TestFeatureOptions>()!;
+
+        // Assert
+        _ = await Assert.That(result.Hosted.Ipc).IsEqualTo(IpcType.WebApi);
+        _ = await Assert.That(result.Hosted.WebApi.MaxRequestBodySize).IsEqualTo(expectedRequestLimit);
+        _ = await Assert.That(result.Hosted.WebApi.Port).IsEqualTo(expectedPort);
+        _ = await Assert.That(result.Remote.Ipc).IsEqualTo(IpcType.WebApi);
+        _ = await Assert.That(result.Remote.WebApi.Address).IsEqualTo(new Uri(expectedAddress));
+        _ = await Assert.That(result.Remote.WebApi.MaxResponseContentBufferSize).IsEqualTo(expectedBufferLimit);
+        _ = await Assert.That(result.Remote.WebApi.Timeout).IsEqualTo(TimeSpan.FromSeconds(expectedTimeoutSeconds));
+    }
+
+    [Test]
     public async Task GivenFeatureSettingsThenInheritedHostedAndRemoteGrpcSettingsAreBound()
     {
         // Arrange

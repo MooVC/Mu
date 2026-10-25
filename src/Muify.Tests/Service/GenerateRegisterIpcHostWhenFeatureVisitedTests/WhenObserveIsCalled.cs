@@ -8,7 +8,7 @@ public sealed class WhenObserveIsCalled
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task GivenAFeatureWhenOptionsAreMissingThenConfigurationAndHostedGrpcOverloadsAreGenerated(bool hasOtherRegistrations)
+    public async Task GivenAFeatureWhenOptionsAreMissingThenConfigurationAndHostedTransportOverloadsAreGenerated(bool hasOtherRegistrations)
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterIpcHost";
@@ -37,19 +37,33 @@ public sealed class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         options ??= new global::Mu.Configuration.Hosted();
 
-                        if (options.Ipc != global::Mu.Configuration.IpcType.Grpc)
+                        if (options.Ipc == global::Mu.Configuration.IpcType.Grpc)
                         {
-                            throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
+                            container.Register<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(global::SimpleInjector.Lifestyle.Scoped);
+
+                            container.RegisterConditional(
+                                typeof(global::Mu.Communications.Mediation.IMediator),
+                                _ => typeof(global::Mu.Communications.Mediation.InMemoryMediator),
+                                global::SimpleInjector.Lifestyle.Scoped,
+                                context => !context.Handled && context.HasConsumer && context.Consumer.ImplementationType == typeof(global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service));
+
+                            return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcHost<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(container, options.Grpc);
                         }
 
-                        container.Register<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(global::SimpleInjector.Lifestyle.Scoped);
-                        container.RegisterConditional(
-                            typeof(global::Mu.Communications.Mediation.IMediator),
-                            _ => typeof(global::Mu.Communications.Mediation.InMemoryMediator),
-                            global::SimpleInjector.Lifestyle.Scoped,
-                            context => !context.Handled && context.HasConsumer && context.Consumer.ImplementationType == typeof(global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service));
+                        if (options.Ipc == global::Mu.Configuration.IpcType.WebApi)
+                        {
+                            container.Register<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service>(global::SimpleInjector.Lifestyle.Scoped);
 
-                        return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcHost<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(container, options.Grpc);
+                            container.RegisterConditional(
+                                typeof(global::Mu.Communications.Mediation.IMediator),
+                                _ => typeof(global::Mu.Communications.Mediation.InMemoryMediator),
+                                global::SimpleInjector.Lifestyle.Scoped,
+                                context => !context.Handled && context.HasConsumer && context.Consumer.ImplementationType == typeof(global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service));
+
+                            return global::Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions.RegisterWebApiHost<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service>(container, options.WebApi);
+                        }
+
+                        throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
                     }
                 }
             }
@@ -101,19 +115,33 @@ public sealed class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         options ??= new global::Mu.Configuration.Hosted();
 
-                        if (options.Ipc != global::Mu.Configuration.IpcType.Grpc)
+                        if (options.Ipc == global::Mu.Configuration.IpcType.Grpc)
                         {
-                            throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
+                            container.Register<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(global::SimpleInjector.Lifestyle.Scoped);
+
+                            container.RegisterConditional(
+                                typeof(global::Mu.Communications.Mediation.IMediator),
+                                _ => typeof(global::Mu.Communications.Mediation.InMemoryMediator),
+                                global::SimpleInjector.Lifestyle.Scoped,
+                                context => !context.Handled && context.HasConsumer && context.Consumer.ImplementationType == typeof(global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service));
+
+                            return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcHost<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(container, options.Grpc);
                         }
 
-                        container.Register<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(global::SimpleInjector.Lifestyle.Scoped);
-                        container.RegisterConditional(
-                            typeof(global::Mu.Communications.Mediation.IMediator),
-                            _ => typeof(global::Mu.Communications.Mediation.InMemoryMediator),
-                            global::SimpleInjector.Lifestyle.Scoped,
-                            context => !context.Handled && context.HasConsumer && context.Consumer.ImplementationType == typeof(global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service));
+                        if (options.Ipc == global::Mu.Configuration.IpcType.WebApi)
+                        {
+                            container.Register<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service>(global::SimpleInjector.Lifestyle.Scoped);
 
-                        return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcHost<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(container, options.Grpc);
+                            container.RegisterConditional(
+                                typeof(global::Mu.Communications.Mediation.IMediator),
+                                _ => typeof(global::Mu.Communications.Mediation.InMemoryMediator),
+                                global::SimpleInjector.Lifestyle.Scoped,
+                                context => !context.Handled && context.HasConsumer && context.Consumer.ImplementationType == typeof(global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service));
+
+                            return global::Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions.RegisterWebApiHost<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service>(container, options.WebApi);
+                        }
+
+                        throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
                     }
                 }
             }

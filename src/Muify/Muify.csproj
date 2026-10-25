@@ -105,6 +105,28 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>GenerateGrpcClientWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <Compile Update="Service\GenerateWebApiClientWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateWebApiClientWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateWebApiClientWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateWebApiClientWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateWebApiClientWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateWebApiServiceWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateWebApiServiceWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateWebApiServiceWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateWebApiServiceWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateWebApiServiceWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <Compile Update="Service\GenerateGrpcServiceWhenFeatureVisited.Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>

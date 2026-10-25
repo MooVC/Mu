@@ -64,6 +64,7 @@ public sealed partial class WhenObserveIsCalled
                     {
                         _ = global::MooVC.Testing.Mechanics.Car.Register.Extras.Details.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
+
                     _ = global::MooVC.Testing.Mechanics.Car.Register.Register.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     _ = global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, configuration);
                 }
@@ -115,18 +116,24 @@ public sealed partial class WhenObserveIsCalled
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
                     _ = global::MooVC.Testing.Mechanics.Car.Register.Register.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
-                    global::MooVC.Testing.Mechanics.Car.Register.CustomRegistrar.Register(configuration, container);
+
+                    _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Register.CustomRegistrar>(
+                        container,
+                        configuration);
+
                     _ = global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, configuration);
                 }
             }
             """;
 
         var visitor = new GenerateRegistrarWhenFeatureVisited();
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata
             .IsPartial(true)
             .HasRegistrar(false)
             .WithRegistrars((Name: "CustomRegistrar", Qualifier: TestData.Single.Register.Namespace))
             .WithRegistrars((Name: "CustomRegistrar", Qualifier: TestData.Single.Register.Namespace)));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
         // Act

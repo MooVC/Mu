@@ -20,18 +20,28 @@ public sealed class WhenObserveIsCalled
 
                     var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building features.");
 
-                    var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(app.Configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                    var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(app.Configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions)))
+                        ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                     if (options.Mode == global::Mu.Configuration.ModeType.Hosted)
                     {
                         _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Car>(container, app.Configuration);
                     }
+
                     _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Register.Register>(container, app.Configuration);
                     _ = global::Mu.Composition.ContainerExtensions.RegisterDefaults(container, app.Configuration);
 
                     if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.Grpc)
                     {
                         _ = global::Microsoft.AspNetCore.Builder.GrpcEndpointRouteBuilderExtensions.MapGrpcService<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(app);
+                    }
+
+                    if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.WebApi)
+                    {
+                        _ = global::Mu.Communications.Ipc.WebApi.Composition.WebApiEndpointRouteBuilderExtensions.MapWebApiService<global::MooVC.Testing.Mechanics.Car.Register.Register, global::MooVC.Testing.Mechanics.Car.Registration, global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service>(
+                            app,
+                            "/Testing/Mechanics/Car/Register",
+                            (service, request, context) => service.Register(request, context));
                     }
 
                     return app;
@@ -118,18 +128,28 @@ public sealed class WhenObserveIsCalled
 
                         var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building features.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Configuration.CustomOptions>(app.Configuration.GetSection(nameof(global::MooVC.Testing.Configuration.CustomOptions))) ?? new {{defaults}}();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Configuration.CustomOptions>(app.Configuration.GetSection(nameof(global::MooVC.Testing.Configuration.CustomOptions)))
+                            ?? new {{defaults}}();
 
                         if (options.Mode == global::Mu.Configuration.ModeType.Hosted)
                         {
                             _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Car>(container, app.Configuration);
                         }
+
                         _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Register.Register>(container, app.Configuration);
                         _ = global::Mu.Composition.ContainerExtensions.RegisterDefaults(container, app.Configuration);
 
                         if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.Grpc)
                         {
                             _ = global::Microsoft.AspNetCore.Builder.GrpcEndpointRouteBuilderExtensions.MapGrpcService<global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Service>(app);
+                        }
+
+                        if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.WebApi)
+                        {
+                            _ = global::Mu.Communications.Ipc.WebApi.Composition.WebApiEndpointRouteBuilderExtensions.MapWebApiService<global::MooVC.Testing.Mechanics.Car.Register.Register, global::MooVC.Testing.Mechanics.Car.Registration, global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Service>(
+                                app,
+                                "/Testing/Mechanics/Car/Register",
+                                (service, request, context) => service.Register(request, context));
                         }
 
                         return app;

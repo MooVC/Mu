@@ -8,7 +8,7 @@ public sealed class WhenObserveIsCalled
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task GivenAFeatureWhenOptionsAreMissingThenConfigurationAndRemoteGrpcOverloadsAreGenerated(bool hasOtherRegistrations)
+    public async Task GivenAFeatureWhenOptionsAreMissingThenConfigurationAndRemoteTransportOverloadsAreGenerated(bool hasOtherRegistrations)
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterIpcClient";
@@ -37,15 +37,23 @@ public sealed class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         options ??= new global::Mu.Configuration.Remote();
 
-                        if (options.Ipc != global::Mu.Configuration.IpcType.Grpc)
+                        if (options.Ipc == global::Mu.Configuration.IpcType.Grpc)
                         {
-                            throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
+                            return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcClient<global::MooVC.Testing.Mechanics.Car.Register.IRegisterService.IGrpc, global::MooVC.Testing.Mechanics.Car.Register.IRegisterService>(
+                                container,
+                                options.Grpc,
+                                (client, scribe, timeout) => new global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Client(client, scribe, timeout));
                         }
 
-                        return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcClient<global::MooVC.Testing.Mechanics.Car.Register.IRegisterService.IGrpc, global::MooVC.Testing.Mechanics.Car.Register.IRegisterService>(
-                            container,
-                            options.Grpc,
-                            (client, scribe, timeout) => new global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Client(client, scribe, timeout));
+                        if (options.Ipc == global::Mu.Configuration.IpcType.WebApi)
+                        {
+                            return global::Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions.RegisterWebApiClient<global::MooVC.Testing.Mechanics.Car.Register.IRegisterService>(
+                                container,
+                                options.WebApi,
+                                (client, scribe) => new global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Client(client, scribe));
+                        }
+
+                        throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
                     }
                 }
             }
@@ -97,15 +105,23 @@ public sealed class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         options ??= new global::Mu.Configuration.Remote();
 
-                        if (options.Ipc != global::Mu.Configuration.IpcType.Grpc)
+                        if (options.Ipc == global::Mu.Configuration.IpcType.Grpc)
                         {
-                            throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
+                            return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcClient<global::MooVC.Testing.Mechanics.Car.Register.IRegisterService.IGrpc, global::MooVC.Testing.Mechanics.Car.Register.IRegisterService>(
+                                container,
+                                options.Grpc,
+                                (client, scribe, timeout) => new global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Client(client, scribe, timeout));
                         }
 
-                        return global::Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions.RegisterGrpcClient<global::MooVC.Testing.Mechanics.Car.Register.IRegisterService.IGrpc, global::MooVC.Testing.Mechanics.Car.Register.IRegisterService>(
-                            container,
-                            options.Grpc,
-                            (client, scribe, timeout) => new global::MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Client(client, scribe, timeout));
+                        if (options.Ipc == global::Mu.Configuration.IpcType.WebApi)
+                        {
+                            return global::Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions.RegisterWebApiClient<global::MooVC.Testing.Mechanics.Car.Register.IRegisterService>(
+                                container,
+                                options.WebApi,
+                                (client, scribe) => new global::MooVC.Testing.Mechanics.Car.Register.RegisterService.WebApi.Client(client, scribe));
+                        }
+
+                        throw new global::System.NotSupportedException("The configured IPC transport is not supported.");
                     }
                 }
             }

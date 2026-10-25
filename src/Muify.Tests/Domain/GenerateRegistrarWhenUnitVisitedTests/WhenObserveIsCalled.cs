@@ -26,6 +26,7 @@ public sealed class WhenObserveIsCalled
                     {
                         _ = global::MooVC.Testing.Mechanics.Car.Car.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
+
                     _ = global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<global::MooVC.Testing.Mechanics.Car.Car, global::MooVC.Testing.Mechanics.Car.Registration>(
                         container,
                         configuration);
@@ -75,10 +76,11 @@ public sealed class WhenObserveIsCalled
                     {
                         _ = global::MooVC.Testing.Mechanics.Car.Car.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
+
                     _ = global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<global::MooVC.Testing.Mechanics.Car.Car, global::MooVC.Testing.Mechanics.Car.Registration>(
                         container,
                         configuration);
-                    global::MooVC.Testing.Mechanics.Car.Allocator.Register(configuration, container);
+                    _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Allocator>(container, configuration);
                 }
             }
             """;
@@ -127,6 +129,7 @@ public sealed class WhenObserveIsCalled
                     {
                         _ = global::MooVC.Testing.Mechanics.Car.Car.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
+
                     _ = global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<global::MooVC.Testing.Mechanics.Car.Car, {{expectedIdentity}}>(
                         container,
                         configuration);

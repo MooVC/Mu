@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Format generated registrars and feature build extensions with consistent spacing between registration stages and wrapped options defaults.
+- Create scoped Web API HTTP clients through `IHttpClientFactory`, using the fully qualified feature service interface as the client name; preserve host-configured headers and handlers, apply feature transport settings, and dispose clients with their scope while pooling handlers.
+- Generate Web API feature services and clients alongside gRPC, with JSON POST routes derived from model, scope, area, unit, and feature names; configure hosted listeners and remote HTTP clients through feature options, preserve request tracing and validation failures, and compose either transport through feature and host build extensions.
+- Register generated transitional services with their `Revision` result contract and preserve aggregate identity and revision references during JSON deserialization.
 - Generate protobuf binders and an exported assembly `Binder : IBinder` for shared model projects outside Unit, Feature, and Host conventions; compose referenced assembly binders once per runtime model before features in hosts and standalone feature executables, preserving custom contracts and binder overrides.
 - Generate and register protobuf binders for feature result/view records and recursively referenced local output DTOs, including collection elements, nested types, and empty results, while preserving custom binders and partial-declaration guards.
 - Support extra project namespace nodes in the model scope, identify units and features by their same-name record's aggregate/causal base or role attribute, and preserve `.Host` project composition without a host class, record, or attribute. Generated feature projects include `OutputType=Exe`; handwritten feature executables set it explicitly because project name length no longer selects their output type. Host projects retain the executable default.

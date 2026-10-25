@@ -56,9 +56,9 @@ public static class IServiceCollectionExtensions
             container.ContainerScope.SetItem(typeof(CompositionContext), composition);
             _ = services.AddSingleton(composition);
 
-            GrpcHostConfiguration configuration = CompositionStartup.Configure(services);
+            IpcHostConfiguration configuration = CompositionStartup.Configure(services);
             container.ContainerScope.SetItem(typeof(IServiceCollection), services);
-            container.ContainerScope.SetItem(typeof(GrpcHostConfiguration), configuration);
+            container.ContainerScope.SetItem(typeof(IpcHostConfiguration), configuration);
 
             container
                 .RegisterScopeManager()
@@ -67,6 +67,7 @@ public static class IServiceCollectionExtensions
 
             _ = services
                 .AddLogging()
+                .AddHttpClient()
                 .AddSimpleInjector(container, integration =>
                 {
                     composition.IntegrationOptions = integration;

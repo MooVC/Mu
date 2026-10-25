@@ -46,6 +46,10 @@
 
             public bool HasServiceContract { get; set; } = true;
 
+            public bool HasWebApiClient { get; set; } = true;
+
+            public bool HasWebApiService { get; set; } = true;
+
             public ImmutableArray<Qualification> Invariants { get; set; } = ImmutableArray<Qualification>.Empty;
 
             [Ignore]

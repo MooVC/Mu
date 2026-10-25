@@ -5,6 +5,7 @@ namespace Muify.Service
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using Muify.Modelling;
     using Muify.Serialization;
     using static Muify.Configuration;
     using static Muify.Service.GenerateBuildExtensionWhenFeatureVisited_Resources;
@@ -26,6 +27,9 @@ namespace Muify.Service
             string defaults = GenerateRegisterModeWhenFeatureVisited.GetDefaultOptions(feature);
             Symbol registrar = (feature._Value.Name, feature.Namespace);
             Symbol service = ($"{feature._Value.Name}Service.Grpc.Service", feature.Namespace);
+            Symbol webApi = ($"{feature._Value.Name}Service.WebApi.Service", feature.Namespace);
+            Symbol request = (feature._Value.Name, feature.Namespace);
+            Symbol result = feature.GetResultSymbol();
 
             if (!feature._Value.Metadata.HasBuilderBuildExtension)
             {
@@ -46,7 +50,8 @@ namespace Muify.Service
                 registration = Snippet.From(
                     Configuration.Options,
                     $"_ = global::Mu.Composition.ContainerExtensions.RegisterOnce<{Render(unit)}>(container, app.Configuration);")
-                    .Block(Configuration.Options, "if (options.Mode == global::Mu.Configuration.ModeType.Hosted)");
+                    .Block(Configuration.Options, "if (options.Mode == global::Mu.Configuration.ModeType.Hosted)")
+                    .Append(Configuration.Options, Snippet.Blank);
             }
 
             Snippet binders = GenerateBinderWhenSharedAssemblyVisited.GetApplicationRegistrations(feature._Root.Metadata.Binders);
@@ -63,21 +68,33 @@ namespace Muify.Service
                     Configuration.Options,
                     "if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.Grpc)");
 
-            Snippet body = Snippet.From(
+            Snippet webApiMapping = Snippet.From(
                 Configuration.Options,
-                GenerateRegisterModeWhenFeatureVisited.GetGuard("app", ObserveApplicationRequired),
-                Snippet.Blank,
-                $"var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException({SymbolDisplay.FormatLiteral(ObserveContainerRequired, quote: true)});",
-                Snippet.Blank,
-                $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(app.Configuration.GetSection(nameof({options}))) ?? {defaults};",
-                Snippet.Blank,
-                registration,
-                $"_ = global::Mu.Composition.ContainerExtensions.RegisterOnce<{Render(registrar)}>(container, app.Configuration);",
-                "_ = global::Mu.Composition.ContainerExtensions.RegisterDefaults(container, app.Configuration);",
-                Snippet.Blank,
-                mapping,
-                Snippet.Blank,
-                "return app;")
+                $"_ = global::Mu.Communications.Ipc.WebApi.Composition.WebApiEndpointRouteBuilderExtensions.MapWebApiService<{Render(request)}, {Render(result)}, {Render(webApi)}>(",
+                "    app,",
+                $"    {SymbolDisplay.FormatLiteral(GenerateWebApiServiceWhenFeatureVisited.GetRoute(feature), quote: true)},",
+                $"    (service, request, context) => service.{feature._Value.Name}(request, context));")
+                .Block(Configuration.Options, "if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.WebApi)");
+
+            Snippet body = Snippet
+                .From(
+                    Configuration.Options,
+                    GenerateRegisterModeWhenFeatureVisited.GetGuard("app", ObserveApplicationRequired),
+                    Snippet.Blank,
+                    $"var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException({SymbolDisplay.FormatLiteral(ObserveContainerRequired, quote: true)});",
+                    Snippet.Blank,
+                    $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(app.Configuration.GetSection(nameof({options})))",
+                    $"    ?? {defaults};",
+                    Snippet.Blank,
+                    registration,
+                    $"_ = global::Mu.Composition.ContainerExtensions.RegisterOnce<{Render(registrar)}>(container, app.Configuration);",
+                    "_ = global::Mu.Composition.ContainerExtensions.RegisterDefaults(container, app.Configuration);",
+                    Snippet.Blank,
+                    mapping,
+                    Snippet.Blank,
+                    webApiMapping,
+                    Snippet.Blank,
+                    "return app;")
                 .Block(Configuration.Options, $"public global::Microsoft.AspNetCore.Builder.WebApplication {method}()");
 
             Snippet content = body
