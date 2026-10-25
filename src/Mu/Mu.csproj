@@ -23,6 +23,17 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ContainerExtensions.Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <Compile Update="Configuration\IConfigurationExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>IConfigurationExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Configuration\IConfigurationExtensions.Resources.resx">
+      <LogicalName>Mu.Configuration.IConfigurationExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>IConfigurationExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <Compile Update="Auditing\InMemoryAuditor.Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>

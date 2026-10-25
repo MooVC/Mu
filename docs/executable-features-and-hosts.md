@@ -47,11 +47,13 @@ Set the feature's `Hosted.Ipc` or `Remote.Ipc` to `WebApi` to select HTTP and JS
 
 Each hosted feature accepts JSON POST requests at `/{model}/{scope...}/{area}/{unit}/{feature}`. The company is omitted, and namespace spelling and scope order are preserved. `MooVC.Testing.Modelling.Account.Open` maps to `/Testing/Modelling/Account/Open`; `MooVC.Testing.Payments.Internal.Modelling.Account.Open` maps to `/Testing/Payments/Internal/Modelling/Account/Open`.
 
-Configuration uses the generated feature options section, just as gRPC does:
+Configuration uses the options record's name with its trailing `Options` suffix removed, just as gRPC does. `OpenOptions` loads from `Open`; a custom `CustomOptions` derivation loads from `Custom`. A name without the suffix is retained. The same convention applies to runtime settings: `AuditOptions`, `MediationOptions`, and `WriteStoreOptions` load from `Audit`, `Mediation`, and `WriteStore`.
+
+For example:
 
 ```json
 {
-  "OpenOptions": {
+  "Open": {
     "Mode": "Hosted",
     "Hosted": {
       "Ipc": "WebApi",
@@ -97,7 +99,7 @@ await using var app = builder.BuildOpen();
 await app.RunAsync();
 ```
 
-Set `OpenOptions.Mode` to `Remote` and `OpenOptions.Remote.Ipc` to `WebApi` for this consumer. Feature options apply the address, timeout, and response buffer limit after the factory's client configuration; configured headers and handlers are preserved. Repeated resolutions within one Simple Injector scope share the feature client and its HTTP client. Different scopes obtain new HTTP clients, disposed with their scope, while the factory pools and renews the underlying handlers. Standalone containers use an explicitly registered `IHttpClientFactory` when supplied and otherwise create a container-owned factory with the same handler pooling behavior.
+Set `Open:Mode` to `Remote` and `Open:Remote:Ipc` to `WebApi` for this consumer. Feature options apply the address, timeout, and response buffer limit after the factory's client configuration; configured headers and handlers are preserved. Repeated resolutions within one Simple Injector scope share the feature client and its HTTP client. Different scopes obtain new HTTP clients, disposed with their scope, while the factory pools and renews the underlying handlers. Standalone containers use an explicitly registered `IHttpClientFactory` when supplied and otherwise create a container-owned factory with the same handler pooling behavior.
 
 Responses contain `isSuccessful`, `value`, and `failures`; each failure includes `errorMessage` and `memberNames`. Successful calls return HTTP 200, and domain validation failures return HTTP 400. The generated client converts either response into `Mu.Result<T>`. Causal identity, proposed time, cancellation, and causation/correlation headers are preserved across the HTTP boundary. Invalid JSON, unsupported content types, and oversized requests produce HTTP errors without executing the feature.
 

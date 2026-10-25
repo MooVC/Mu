@@ -86,13 +86,33 @@ public sealed class WhenRegisterMediatorIsCalled
     }
 
     [Test]
+    public async Task GivenConfigurationThenItsSectionNameOmitsTheOptionsSuffix()
+    {
+        // Arrange
+        const int expectedRequests = 1;
+        const string sectionName = "Mediation";
+        using Container subject = CreateContainer();
+        IConfiguration configuration = Substitute.For<IConfiguration>();
+        IConfigurationSection section = new ConfigurationBuilder().Build().GetSection(sectionName);
+        _ = configuration.GetSection(sectionName).Returns(section);
+
+        // Act
+        Container result = subject.RegisterMediator(configuration);
+
+        // Assert
+        _ = await Assert.That(result).IsSameReferenceAs(subject);
+        _ = configuration.Received(expectedRequests).GetSection(sectionName);
+        _ = configuration.DidNotReceive().GetSection(nameof(MediationOptions));
+    }
+
+    [Test]
     public async Task GivenConfiguredMediatorThenRegistersScopedMediatorAndReturnsContainer()
     {
         // Arrange
         using Container subject = CreateContainer();
         var values = new Dictionary<string, string?>
         {
-            [$"{nameof(MediationOptions)}:{nameof(MediationOptions.Type)}"] = nameof(MediatorType.InMemory),
+            [$"Mediation:{nameof(MediationOptions.Type)}"] = nameof(MediatorType.InMemory),
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
@@ -140,7 +160,7 @@ public sealed class WhenRegisterMediatorIsCalled
         using Container subject = CreateContainer();
         var values = new Dictionary<string, string?>
         {
-            [$"{nameof(MediationOptions)}:{nameof(MediationOptions.Type)}"] = invalidType,
+            [$"Mediation:{nameof(MediationOptions.Type)}"] = invalidType,
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 

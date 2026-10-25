@@ -31,7 +31,7 @@ namespace Muify.Service
                     GetGuard("container", ObserveContainerRequired),
                     GetGuard("configuration", ObserveConfigurationRequired),
                     Snippet.Blank,
-                    $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(configuration.GetSection(nameof({options}))) ?? {defaults};",
+                    $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(global::Mu.Configuration.IConfigurationExtensions.GetSection<{options}>(configuration)) ?? {defaults};",
                     Snippet.Blank,
                     $"return {Render(extensions)}.RegisterMode(container, options);")
                 .Block(Configuration.Options, "public global::SimpleInjector.Container RegisterMode(global::Microsoft.Extensions.Configuration.IConfiguration configuration)");

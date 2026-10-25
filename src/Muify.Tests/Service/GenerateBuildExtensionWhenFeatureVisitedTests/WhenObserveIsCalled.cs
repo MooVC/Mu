@@ -20,7 +20,7 @@ public sealed class WhenObserveIsCalled
 
                     var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building features.");
 
-                    var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(app.Configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions)))
+                    var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(app.Configuration))
                         ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                     if (options.Mode == global::Mu.Configuration.ModeType.Hosted)
@@ -128,7 +128,7 @@ public sealed class WhenObserveIsCalled
 
                         var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building features.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Configuration.CustomOptions>(app.Configuration.GetSection(nameof(global::MooVC.Testing.Configuration.CustomOptions)))
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Configuration.CustomOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Configuration.CustomOptions>(app.Configuration))
                             ?? new {{defaults}}();
 
                         if (options.Mode == global::Mu.Configuration.ModeType.Hosted)

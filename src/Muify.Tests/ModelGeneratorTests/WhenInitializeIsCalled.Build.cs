@@ -36,7 +36,7 @@ public sealed partial class WhenInitializeIsCalled
         const string featureName = "Open";
         const string configurationProperty = "Configuration";
         const string markerName = "RegistrationMarker";
-        const string optionsName = "OpenOptions";
+        const string optionsName = "Open";
         const int expectedRegistrations = 1;
         const int receiveLimit = 1024;
         const int sendLimit = 2048;
@@ -92,10 +92,10 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string firstFeature = "Open";
-        const string firstOptions = "OpenOptions";
+        const string firstOptions = "Open";
         const string firstUnit = "VehicleBuildChainOpen";
         const string secondFeature = "Start";
-        const string secondOptions = "StartOptions";
+        const string secondOptions = "Start";
         const string secondUnit = "VehicleBuildChainStart";
         const string dynamicPort = "0";
         const int fallbackPort = 50051;
@@ -303,7 +303,7 @@ public sealed partial class WhenInitializeIsCalled
                         _ = Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                         container.RegisterInstance(new RegistrationMarker(configuration));
                         var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{{featureName}}Options>(
-                            configuration.GetSection(nameof({{featureName}}Options))) ?? new {{featureName}}Options();
+                            global::Mu.Configuration.IConfigurationExtensions.GetSection<{{featureName}}Options>(configuration)) ?? new {{featureName}}Options();
 
                         if (options.Mode == global::Mu.Configuration.ModeType.Hosted && options.Hosted.Ipc == global::Mu.Configuration.IpcType.Grpc)
                         {

@@ -27,7 +27,7 @@ public sealed class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
                         var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(
-                            configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                            global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterIpcClient(container, options.Remote);
                     }
@@ -95,7 +95,7 @@ public sealed class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
                         var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Configuration.CustomOptions>(
-                            configuration.GetSection(nameof(global::MooVC.Testing.Configuration.CustomOptions))) ?? new global::MooVC.Testing.Configuration.CustomOptions();
+                            global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Configuration.CustomOptions>(configuration)) ?? new global::MooVC.Testing.Configuration.CustomOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterIpcClient(container, options.Remote);
                     }

@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Load configuration sections using options type names without their trailing `Options` suffix, including generated feature options and the shared `Audit`, `Mediation`, and `WriteStore` settings.
 - Format generated registrars and feature build extensions with consistent spacing between registration stages and wrapped options defaults.
 - Create scoped Web API HTTP clients through `IHttpClientFactory`, using the fully qualified feature service interface as the client name; preserve host-configured headers and handlers, apply feature transport settings, and dispose clients with their scope while pooling handlers.
 - Generate Web API feature services and clients alongside gRPC, with JSON POST routes derived from model, scope, area, unit, and feature names; configure hosted listeners and remote HTTP clients through feature options, preserve request tracing and validation failures, and compose either transport through feature and host build extensions.

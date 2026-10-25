@@ -49,7 +49,7 @@ public sealed partial class WhenInitializeIsCalled
         WebApplicationBuilder builder = CreateWebApiBuilder(featureName);
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            [$"{featureName}Options:Hosted:WebApi:MaxRequestBodySize"] = requestLimit.ToString(CultureInfo.InvariantCulture),
+            [$"{featureName}:Hosted:WebApi:MaxRequestBodySize"] = requestLimit.ToString(CultureInfo.InvariantCulture),
         });
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, builder);
         await application.StartAsync();
@@ -185,7 +185,7 @@ public sealed partial class WhenInitializeIsCalled
         WebApplicationBuilder builder = CreateWebApiBuilder(featureName);
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            [$"{featureName}Options:Hosted:WebApi:MaxRequestBodySize"] = requestLimit.ToString(CultureInfo.InvariantCulture),
+            [$"{featureName}:Hosted:WebApi:MaxRequestBodySize"] = requestLimit.ToString(CultureInfo.InvariantCulture),
         });
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, builder);
         Container container = application.GetMuContainer()!;
@@ -196,8 +196,8 @@ public sealed partial class WhenInitializeIsCalled
         WebApplicationBuilder consumerBuilder = CreateWebApiRemoteBuilder(featureName, address);
         _ = consumerBuilder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            [$"{featureName}Options:Remote:WebApi:MaxResponseContentBufferSize"] = responseLimit.ToString(CultureInfo.InvariantCulture),
-            [$"{featureName}Options:Remote:WebApi:Timeout"] = TimeSpan.FromSeconds(timeoutSeconds).ToString(),
+            [$"{featureName}:Remote:WebApi:MaxResponseContentBufferSize"] = responseLimit.ToString(CultureInfo.InvariantCulture),
+            [$"{featureName}:Remote:WebApi:Timeout"] = TimeSpan.FromSeconds(timeoutSeconds).ToString(),
         });
         Type contract = feature.Assembly.GetType($"{featureNamespace}.I{featureName}Service", throwOnError: true)!;
         var clients = new List<HttpClient>();
@@ -365,8 +365,8 @@ public sealed partial class WhenInitializeIsCalled
         });
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            [$"{featureName}Options:Remote:WebApi:MaxResponseContentBufferSize"] = responseLimit.ToString(CultureInfo.InvariantCulture),
-            [$"{featureName}Options:Remote:WebApi:Timeout"] = TimeSpan.FromSeconds(timeoutSeconds).ToString(),
+            [$"{featureName}:Remote:WebApi:MaxResponseContentBufferSize"] = responseLimit.ToString(CultureInfo.InvariantCulture),
+            [$"{featureName}:Remote:WebApi:Timeout"] = TimeSpan.FromSeconds(timeoutSeconds).ToString(),
         });
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, builder);
         Container container = application.GetMuContainer()!;
@@ -577,8 +577,8 @@ public sealed partial class WhenInitializeIsCalled
 
         foreach (string featureName in featureNames)
         {
-            values[$"{featureName}Options:Hosted:Ipc"] = nameof(IpcType.WebApi);
-            values[$"{featureName}Options:Hosted:WebApi:Port"] = dynamicPort;
+            values[$"{featureName}:Hosted:Ipc"] = nameof(IpcType.WebApi);
+            values[$"{featureName}:Hosted:WebApi:Port"] = dynamicPort;
         }
 
         _ = builder.Configuration.AddInMemoryCollection(values);
@@ -622,9 +622,9 @@ public sealed partial class WhenInitializeIsCalled
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            [$"{featureName}Options:Mode"] = nameof(ModeType.Remote),
-            [$"{featureName}Options:Remote:Ipc"] = nameof(IpcType.WebApi),
-            [$"{featureName}Options:Remote:WebApi:Address"] = address,
+            [$"{featureName}:Mode"] = nameof(ModeType.Remote),
+            [$"{featureName}:Remote:Ipc"] = nameof(IpcType.WebApi),
+            [$"{featureName}:Remote:WebApi:Address"] = address,
         });
 
         return builder;

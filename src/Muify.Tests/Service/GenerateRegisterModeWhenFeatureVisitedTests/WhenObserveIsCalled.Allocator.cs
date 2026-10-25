@@ -25,7 +25,7 @@ public sealed partial class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, options);
                     }
@@ -90,7 +90,7 @@ public sealed partial class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, options);
                     }
@@ -158,7 +158,7 @@ public sealed partial class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, options);
                     }
@@ -236,7 +236,7 @@ public sealed partial class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Unregister.UnregisterOptions>(configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Unregister.UnregisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Unregister.UnregisterOptions();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Unregister.UnregisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Unregister.UnregisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Unregister.UnregisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Unregister.ContainerExtensions.RegisterMode(container, options);
                     }
@@ -315,7 +315,7 @@ public sealed partial class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, options);
                     }
@@ -379,7 +379,7 @@ public sealed partial class WhenObserveIsCalled
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
                         _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
 
-                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration.GetSection(nameof(global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions))) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
+                        var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                         return global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, options);
                     }

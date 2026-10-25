@@ -27,7 +27,7 @@ public sealed class WhenAddMuIsCalled
         {
             var values = new Dictionary<string, string?>
             {
-                [$"{nameof(MediationOptions)}:{nameof(MediationOptions.Type)}"] = nameof(MediatorType.InMemory),
+                [$"Mediation:{nameof(MediationOptions.Type)}"] = nameof(MediatorType.InMemory),
             };
             _ = subject.Configuration.AddInMemoryCollection(values);
         }
@@ -66,7 +66,7 @@ public sealed class WhenAddMuIsCalled
         var subject = new HostApplicationBuilder();
         var values = new Dictionary<string, string?>
         {
-            [$"{nameof(MediationOptions)}:{nameof(MediationOptions.Type)}"] = invalidType,
+            [$"Mediation:{nameof(MediationOptions.Type)}"] = invalidType,
         };
         _ = subject.Configuration.AddInMemoryCollection(values);
 

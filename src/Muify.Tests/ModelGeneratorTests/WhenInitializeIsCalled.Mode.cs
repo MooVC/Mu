@@ -83,7 +83,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string description = "Configured feature";
-        const string optionsName = "CustomOptions";
+        const string optionsName = "Custom";
         const string original = "internal sealed record CustomOptions : global::Mu.Configuration.Options;";
         const string positional = "internal sealed record CustomOptions(string Description) : global::Mu.Configuration.Options;";
         const string required = "internal sealed record CustomOptions : global::Mu.Configuration.Options { public required string Description { get; init; } }";
@@ -129,7 +129,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string customUnit = "VehicleCustomMediator";
         const string defaultUnit = "VehicleHosted";
-        const string optionsName = "OpenOptions";
+        const string optionsName = "Open";
         const string transformName = "Transform";
         const int receiveLimit = 1024;
         const int sendLimit = 2048;
@@ -241,7 +241,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string address = "http://localhost:50053";
-        const string optionsName = "OpenOptions";
+        const string optionsName = "Open";
         const string unitName = "VehicleRemote";
         string featureNamespace = GetModeFeatureNamespace(unitName);
         Assembly assembly = await CompileRegistrar(CreateModeFeatureSource(unitName), featureNamespace);
@@ -333,7 +333,7 @@ public sealed partial class WhenInitializeIsCalled
     public async Task GivenInternalCustomOptionsThenTheirNamedSectionIsBoundWithoutExposingTheType()
     {
         // Arrange
-        const string optionsName = "CustomOptions";
+        const string optionsName = "Custom";
         const string unitName = "VehicleInternalOptions";
         string featureNamespace = GetModeFeatureNamespace(unitName);
         Assembly assembly = await CompileRegistrar(CreateModeFeatureSource(unitName, hasCustomOptions: true), featureNamespace);

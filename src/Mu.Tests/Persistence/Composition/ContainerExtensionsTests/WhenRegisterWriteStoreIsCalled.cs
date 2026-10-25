@@ -15,6 +15,26 @@ using DependencyScope = SimpleInjector.Scope;
 public sealed class WhenRegisterWriteStoreIsCalled
 {
     [Test]
+    public async Task GivenConfigurationThenItsSectionNameOmitsTheOptionsSuffix()
+    {
+        // Arrange
+        const int expectedRequests = 1;
+        const string sectionName = "WriteStore";
+        using Container subject = CreateContainer();
+        IConfiguration configuration = Substitute.For<IConfiguration>();
+        IConfigurationSection section = new ConfigurationBuilder().Build().GetSection(sectionName);
+        _ = configuration.GetSection(sectionName).Returns(section);
+
+        // Act
+        Container result = subject.RegisterWriteStore<TestData.TestAggregate, Guid>(configuration);
+
+        // Assert
+        _ = await Assert.That(result).IsSameReferenceAs(subject);
+        _ = configuration.Received(expectedRequests).GetSection(sectionName);
+        _ = configuration.DidNotReceive().GetSection(nameof(WriteStoreOptions));
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task GivenMissingOptionsThenRegistersATransientWriteStoreAndReturnsContainer(bool explicitlyNull)

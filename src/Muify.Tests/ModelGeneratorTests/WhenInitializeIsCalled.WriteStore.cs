@@ -5,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 using Mu.Composition;
 using Mu.Modelling.Services;
 using Mu.Persistence;
-using Mu.Persistence.Configuration;
 using Mu.Serialization;
 using ProtoBuf.Meta;
 using SimpleInjector;
@@ -17,6 +16,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const int expectedConfigurationRequests = 1;
+        const string sectionName = "WriteStore";
         const string unitAssemblyName = "MooVC.Testing.Mechanics.VehicleWriteStore";
         const string unitTypeName = $"{unitAssemblyName}.VehicleWriteStore";
         const string source = """
@@ -49,8 +49,8 @@ public sealed partial class WhenInitializeIsCalled
         Type implementation = typeof(WriteStore<,>).MakeGenericType(aggregate, typeof(Guid));
         Type transform = typeof(ITransform<>).MakeGenericType(aggregate);
         IConfiguration configuration = Substitute.For<IConfiguration>();
-        IConfigurationSection options = new ConfigurationBuilder().Build().GetSection(nameof(WriteStoreOptions));
-        _ = configuration.GetSection(nameof(WriteStoreOptions)).Returns(options);
+        IConfigurationSection options = new ConfigurationBuilder().Build().GetSection(sectionName);
+        _ = configuration.GetSection(sectionName).Returns(options);
         using var container = new Container();
         container.Options.EnableAutoVerification = false;
         container.RegisterInstance(Substitute.For<IStream<Guid>>());
@@ -69,6 +69,6 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(second.GetType()).IsEqualTo(implementation);
         _ = await Assert.That(ReferenceEquals(first, second)).IsFalse();
         _ = await Assert.That(registration.Lifestyle).IsSameReferenceAs(Lifestyle.Transient);
-        _ = configuration.Received(expectedConfigurationRequests).GetSection(nameof(WriteStoreOptions));
+        _ = configuration.Received(expectedConfigurationRequests).GetSection(sectionName);
     }
 }

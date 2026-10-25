@@ -83,7 +83,7 @@ namespace Muify.Service
                     Snippet.Blank,
                     $"var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException({SymbolDisplay.FormatLiteral(ObserveContainerRequired, quote: true)});",
                     Snippet.Blank,
-                    $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(app.Configuration.GetSection(nameof({options})))",
+                    $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(global::Mu.Configuration.IConfigurationExtensions.GetSection<{options}>(app.Configuration))",
                     $"    ?? {defaults};",
                     Snippet.Blank,
                     registration,

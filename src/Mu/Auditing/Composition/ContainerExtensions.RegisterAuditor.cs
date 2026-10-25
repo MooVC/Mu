@@ -3,6 +3,7 @@ namespace Mu.Auditing.Composition;
 using Ardalis.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using Mu.Auditing.Configuration;
+using Mu.Configuration;
 using SimpleInjector;
 using static Mu.Auditing.Composition.ContainerExtensions_Resources;
 
@@ -21,7 +22,7 @@ public static partial class ContainerExtensions
             _ = Guard.Against.Null(configuration, message: RegisterAuditorConfigurationRequired);
 
             AuditOptions? options = configuration
-                .GetSection(nameof(AuditOptions))
+                .GetSection<AuditOptions>()
                 .Get<AuditOptions>();
 
             return container.RegisterAuditor(options: options);

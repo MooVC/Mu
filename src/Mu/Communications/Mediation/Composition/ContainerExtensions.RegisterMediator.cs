@@ -3,6 +3,7 @@ namespace Mu.Communications.Mediation.Composition;
 using Ardalis.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using Mu.Communications.Mediation.Configuration;
+using Mu.Configuration;
 using SimpleInjector;
 using static Mu.Communications.Mediation.Composition.ContainerExtensions_Resources;
 
@@ -21,7 +22,7 @@ public static partial class ContainerExtensions
             _ = Guard.Against.Null(configuration, message: RegisterMediatorConfigurationRequired);
 
             MediationOptions? options = configuration
-                .GetSection(nameof(MediationOptions))
+                .GetSection<MediationOptions>()
                 .Get<MediationOptions>();
 
             return container.RegisterMediator(options: options);

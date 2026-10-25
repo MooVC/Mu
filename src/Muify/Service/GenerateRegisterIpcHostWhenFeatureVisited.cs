@@ -28,7 +28,7 @@ namespace Muify.Service
                 GenerateRegisterModeWhenFeatureVisited.GetGuard("configuration", ObserveConfigurationRequired),
                 Snippet.Blank,
                 $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{Render(options)}>(",
-                $"    configuration.GetSection(nameof({Render(options)}))) ?? {defaults};",
+                $"    global::Mu.Configuration.IConfigurationExtensions.GetSection<{Render(options)}>(configuration)) ?? {defaults};",
                 Snippet.Blank,
                 $"return {Render(extensions)}.RegisterIpcHost(container, options.Hosted);")
                 .Block(Configuration.Options, "public global::SimpleInjector.Container RegisterIpcHost(global::Microsoft.Extensions.Configuration.IConfiguration configuration)");

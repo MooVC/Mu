@@ -79,13 +79,33 @@ public sealed class WhenRegisterAuditorIsCalled
     }
 
     [Test]
+    public async Task GivenConfigurationThenItsSectionNameOmitsTheOptionsSuffix()
+    {
+        // Arrange
+        const int expectedRequests = 1;
+        const string sectionName = "Audit";
+        using var subject = new Container();
+        IConfiguration configuration = Substitute.For<IConfiguration>();
+        IConfigurationSection section = new ConfigurationBuilder().Build().GetSection(sectionName);
+        _ = configuration.GetSection(sectionName).Returns(section);
+
+        // Act
+        Container result = subject.RegisterAuditor(configuration);
+
+        // Assert
+        _ = await Assert.That(result).IsSameReferenceAs(subject);
+        _ = configuration.Received(expectedRequests).GetSection(sectionName);
+        _ = configuration.DidNotReceive().GetSection(nameof(AuditOptions));
+    }
+
+    [Test]
     public async Task GivenConfiguredAuditorThenRegistersSingletonAndReturnsContainer()
     {
         // Arrange
         using var subject = new Container();
         var values = new Dictionary<string, string?>
         {
-            [$"{nameof(AuditOptions)}:{nameof(AuditOptions.Type)}"] = nameof(AuditorType.InMemory),
+            [$"Audit:{nameof(AuditOptions.Type)}"] = nameof(AuditorType.InMemory),
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
@@ -108,7 +128,7 @@ public sealed class WhenRegisterAuditorIsCalled
         using var subject = new Container();
         var values = new Dictionary<string, string?>
         {
-            [$"{nameof(AuditOptions)}:{nameof(AuditOptions.Type)}"] = invalidType,
+            [$"Audit:{nameof(AuditOptions.Type)}"] = invalidType,
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 

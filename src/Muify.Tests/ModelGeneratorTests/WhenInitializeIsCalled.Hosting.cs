@@ -521,7 +521,7 @@ public sealed partial class WhenInitializeIsCalled
         const string dynamicPort = "0";
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         var values = featureNames.ToDictionary(
-            name => $"{name}Options:Hosted:Grpc:Port",
+            name => $"{name}:Hosted:Grpc:Port",
             _ => (string?)dynamicPort);
         _ = builder.Configuration.AddInMemoryCollection(values);
 

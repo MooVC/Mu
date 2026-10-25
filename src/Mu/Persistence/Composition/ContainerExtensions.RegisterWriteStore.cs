@@ -3,6 +3,7 @@
 using Ardalis.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using Mu.Composition;
+using Mu.Configuration;
 using Mu.Modelling.Services;
 using Mu.Modelling.State;
 using Mu.Persistence.Configuration;
@@ -21,7 +22,7 @@ public static partial class ContainerExtensions
             _ = Guard.Against.Null(configuration, message: RegisterWriteStoreConfigurationRequired);
 
             WriteStoreOptions? options = configuration
-                .GetSection(nameof(WriteStoreOptions))
+                .GetSection<WriteStoreOptions>()
                 .Get<WriteStoreOptions>();
 
             return container.RegisterWriteStore<TAggregate, TIdentity>(options: options);
