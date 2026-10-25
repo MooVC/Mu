@@ -24,6 +24,7 @@ public sealed partial class WhenInitializeIsCalled
         string featureNamespace = $"{unitNamespace}.{featureName}";
         HostingProject library = await CompileHostingProject(CreateSharedHostingLibrarySource(libraryNamespace), libraryNamespace);
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         HostingProject feature = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, featureName),
             featureNamespace,
@@ -31,6 +32,7 @@ public sealed partial class WhenInitializeIsCalled
             "Definitions.cs",
             domain.Reference,
             library.Reference);
+
         WebApplicationBuilder builder = CreateHostingBuilder(featureName);
         Type details = library.Assembly.GetType($"{libraryNamespace}.Details", throwOnError: true)!;
         Type internalDetails = library.Assembly.GetType($"{libraryNamespace}.InternalDetails", throwOnError: true)!;
@@ -74,6 +76,7 @@ public sealed partial class WhenInitializeIsCalled
         string hostNamespace = $"{unitNamespace}.Host";
         HostingProject library = await CompileHostingProject(CreateSharedHostingLibrarySource(libraryNamespace), libraryNamespace);
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         HostingProject first = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, firstFeature),
             firstNamespace,
@@ -81,6 +84,7 @@ public sealed partial class WhenInitializeIsCalled
             "Definitions.cs",
             domain.Reference,
             library.Reference);
+
         HostingProject second = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, secondFeature),
             secondNamespace,
@@ -88,6 +92,7 @@ public sealed partial class WhenInitializeIsCalled
             "Definitions.cs",
             domain.Reference,
             library.Reference);
+
         HostingProject host = await CompileHostingProject(
             CreateHostingHostSource(hostNamespace),
             hostNamespace,
@@ -97,6 +102,7 @@ public sealed partial class WhenInitializeIsCalled
             second.Reference,
             library.Reference,
             first.Reference);
+
         WebApplicationBuilder builder = CreateHostingBuilder(firstFeature, secondFeature);
         Type customDetails = library.Assembly.GetType($"{libraryNamespace}.CustomDetails", throwOnError: true)!;
 
@@ -107,6 +113,7 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(customDetails.GetProperty("Bindings")!.GetValue(default)).IsEqualTo(expectedBindings);
         _ = await Assert.That(GetBuildGrpcMethods(application).Select(method => method.ServiceType).Distinct().Count()).IsEqualTo(expectedServices);
         GeneratedSourceResult extension = await Assert.That(host.Result.GeneratedSources.Where(source => source.HintName == $"{hostNamespace}.WebApplicationExtensions.Build{unitName}.g.cs")).HasSingleItem();
+
         string expected = $$"""
             #nullable enable
 
@@ -132,6 +139,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         _ = await Assert.That(extension.SourceText.ToString()).IsEqualTo(expected);
     }
 
@@ -149,6 +157,7 @@ public sealed partial class WhenInitializeIsCalled
         string firstNamespace = $"{unitNamespace}.{firstFeature}";
         string secondNamespace = $"{unitNamespace}.{secondFeature}";
         string hostNamespace = $"{unitNamespace}.Host";
+
         string source = CreateSharedHostingLibrarySource(libraryNamespace) + $$"""
 
             namespace {{libraryNamespace}}
@@ -170,8 +179,10 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject library = await CompileHostingProject(source, libraryNamespace);
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         HostingProject first = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, firstFeature),
             firstNamespace,
@@ -179,6 +190,7 @@ public sealed partial class WhenInitializeIsCalled
             "Definitions.cs",
             domain.Reference,
             library.Reference);
+
         HostingProject second = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, secondFeature),
             secondNamespace,
@@ -186,6 +198,7 @@ public sealed partial class WhenInitializeIsCalled
             "Definitions.cs",
             domain.Reference,
             library.Reference);
+
         HostingProject host = await CompileHostingProject(
             CreateHostingHostSource(hostNamespace),
             hostNamespace,
@@ -195,6 +208,7 @@ public sealed partial class WhenInitializeIsCalled
             library.Reference,
             first.Reference,
             second.Reference);
+
         WebApplicationBuilder builder = CreateHostingBuilder(firstFeature, secondFeature);
         Type binder = library.Assembly.GetType($"{libraryNamespace}.{binderName}", throwOnError: true)!;
         Type customDetails = library.Assembly.GetType($"{libraryNamespace}.CustomDetails", throwOnError: true)!;

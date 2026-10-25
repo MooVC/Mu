@@ -9,6 +9,7 @@ public sealed partial class WhenSerializeIsCalled
     {
         // Arrange
         var defaults = new Options();
+
         Options options = defaults with
         {
             Hosted = defaults.Hosted with

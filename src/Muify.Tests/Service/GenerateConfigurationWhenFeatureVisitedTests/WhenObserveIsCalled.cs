@@ -12,6 +12,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.RegisterOptions";
+
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -44,6 +45,7 @@ public sealed class WhenObserveIsCalled
             """;
 
         var visitor = new GenerateConfigurationWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .IsPartial(true)
             .WithCharacteristics(characteristics => characteristics.IsClass(true).IsRecord(true));
@@ -80,6 +82,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateConfigurationWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .HasBase(true)
             .IsPartial(true)
@@ -103,6 +106,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateConfigurationWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .IsPartial(true)
             .WithCharacteristics(characteristics => characteristics.IsClass(isClass).IsRecord(isRecord));

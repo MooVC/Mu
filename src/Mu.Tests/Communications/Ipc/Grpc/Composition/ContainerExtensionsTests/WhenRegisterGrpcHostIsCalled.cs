@@ -69,12 +69,14 @@ public sealed class WhenRegisterGrpcHostIsCalled
     {
         // Arrange
         using var container = new Container();
+
         var options = new Hosted.GrpcOptions
         {
             EnableDetailedErrors = true,
             MaxReceiveMessageSize = ReceiveLimit,
             MaxSendMessageSize = SendLimit,
         };
+
         var marker = new FirstService();
 
         // Act
@@ -97,6 +99,7 @@ public sealed class WhenRegisterGrpcHostIsCalled
     {
         // Arrange
         var services = new ServiceCollection();
+
         var options = new Hosted.GrpcOptions
         {
             EnableDetailedErrors = true,
@@ -106,6 +109,7 @@ public sealed class WhenRegisterGrpcHostIsCalled
 
         // Act
         _ = services.AddMu(out Container container, integration => _ = integration.Container.RegisterGrpcHost<FirstService>(options));
+
         using (container)
         {
             using ServiceProvider provider = services.BuildServiceProvider();
@@ -124,6 +128,7 @@ public sealed class WhenRegisterGrpcHostIsCalled
         // Arrange
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         _ = builder.Services.AddMu(out Container container);
+
         using (container)
         {
             var options = new Hosted.GrpcOptions { Port = DynamicPort };
@@ -187,6 +192,7 @@ public sealed class WhenRegisterGrpcHostIsCalled
         // Arrange
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         await using WebApplication host = builder.BuildMu(out Container container);
+
         var options = new Hosted.GrpcOptions
         {
             EnableDetailedErrors = true,
@@ -215,12 +221,14 @@ public sealed class WhenRegisterGrpcHostIsCalled
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         await using WebApplication host = builder.BuildMu(out Container container);
         container.Register<GrpcClientFixtures.EchoService>(Lifestyle.Scoped);
+
         _ = container.RegisterGrpcHost<GrpcClientFixtures.EchoService>(new Hosted.GrpcOptions
         {
             MaxReceiveMessageSize = receiveLimit,
             MaxSendMessageSize = sendLimit,
             Port = DynamicPort,
         });
+
         _ = host.MapGrpcService<GrpcClientFixtures.EchoService>();
         await host.StartAsync();
         IServer server = host.Services.GetRequiredService<IServer>();

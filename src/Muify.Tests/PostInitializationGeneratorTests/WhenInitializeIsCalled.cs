@@ -10,6 +10,7 @@ public sealed class WhenInitializeIsCalled
     {
         // Arrange
         const string assemblyName = "Muify.Testing.Generated.Attributes";
+
         string[] expectedHints =
         [
             "Muify.Domain.IdentityAttribute.g.cs",

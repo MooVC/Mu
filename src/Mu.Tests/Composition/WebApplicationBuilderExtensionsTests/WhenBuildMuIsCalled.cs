@@ -106,6 +106,7 @@ public sealed class WhenBuildMuIsCalled
                 integrationContainer = options.Container;
             },
             use: _ => callbacks.Add(UseCallback));
+
         result.Register<TestService>(Lifestyle.Scoped);
 
         // Assert

@@ -47,6 +47,7 @@ namespace Muify.Domain
             registrations.Add(string.Empty);
 
             Symbol extensions = (Name: "ContainerExtensions", Qualifier: "Mu.Persistence.Composition");
+
             Symbol identity = unit._Value.Identity.IsType && unit._Value.Identity.Type.IsUnnamed
                 ? Identity.Default.GetSymbol(unit.Namespace)
                 : unit._Value.Identity.GetSymbol(unit.Namespace);

@@ -20,6 +20,7 @@ public sealed partial class WhenInitializeIsCalled
         const string dependencyProperty = "Dependency";
         const string registrationsProperty = "Registrations";
         const int expectedRegistrations = 1;
+
         const string source = """
             namespace Muify.Domain
             {
@@ -46,6 +47,7 @@ public sealed partial class WhenInitializeIsCalled
                 public sealed partial record Open;
             }
             """;
+
         const string customSource = """
             namespace MooVC.Testing.Mechanics.Car.Open.Custom
             {
@@ -80,14 +82,17 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(hasCustomRoot ? source + customSource : source, featureAssemblyName);
         Type aggregate = assembly.GetType($"{AssemblyName}.Car", throwOnError: true)!;
         Type request = assembly.GetType($"{featureAssemblyName}.Open", throwOnError: true)!;
         Type fact = assembly.GetType($"{featureAssemblyName}.Opened", throwOnError: true)!;
         Type contract = typeof(IRoot<,>).MakeGenericType(aggregate, request);
+
         Type expectedRoot = hasCustomRoot
             ? assembly.GetType($"{featureAssemblyName}.Custom.CustomRoot", throwOnError: true)!
             : typeof(Root<,,>).MakeGenericType(aggregate, fact, request);
+
         IConfiguration configuration = new ConfigurationBuilder().Build();
         using var container = new Container();
         container.Options.DefaultScopedLifestyle = new AsyncScopedLifestyle();
@@ -98,6 +103,7 @@ public sealed partial class WhenInitializeIsCalled
         _ = registrar.Invoke(default, [configuration, container]);
         object root;
         object repeated;
+
         using (Scope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             root = container.GetInstance(contract);
@@ -105,6 +111,7 @@ public sealed partial class WhenInitializeIsCalled
         }
 
         object next;
+
         using (Scope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             next = container.GetInstance(contract);

@@ -22,6 +22,7 @@ public sealed class WhenRegisterMediatorIsCalled
         Container result = explicitlyNull
             ? subject.RegisterMediator(options: default)
             : subject.RegisterMediator();
+
         using DependencyScope scope = AsyncScopedLifestyle.BeginScope(subject);
         IMediator first = subject.GetInstance<IMediator>();
         IMediator second = subject.GetInstance<IMediator>();
@@ -110,10 +111,12 @@ public sealed class WhenRegisterMediatorIsCalled
     {
         // Arrange
         using Container subject = CreateContainer();
+
         var values = new Dictionary<string, string?>
         {
             [$"Mediation:{nameof(MediationOptions.Type)}"] = nameof(MediatorType.InMemory),
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act
@@ -158,10 +161,12 @@ public sealed class WhenRegisterMediatorIsCalled
         // Arrange
         const string invalidType = "UnknownMediator";
         using Container subject = CreateContainer();
+
         var values = new Dictionary<string, string?>
         {
             [$"Mediation:{nameof(MediationOptions.Type)}"] = invalidType,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act

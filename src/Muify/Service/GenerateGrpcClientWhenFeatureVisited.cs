@@ -35,6 +35,7 @@
             Symbol response = Symbol.Undefined
                 .Named((Name: "Result", Qualifier: "Mu"))
                 .WithArguments(result);
+
             Symbol scribe = (Name: "IScribe", Qualifier: "Mu.Communications.Tracing");
 
             Symbol task = Symbol.Undefined

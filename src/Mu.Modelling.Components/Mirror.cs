@@ -22,6 +22,7 @@ internal sealed class Mirror(IHttpClientFactory factory)
         }
 
         HttpClient httpClient = factory.CreateClient(nameof(Mirror));
+
         ImmutableArray<string> paths = await GetPaths(httpClient, options._Value.Github, cancellationToken)
             .ConfigureAwait(false);
 

@@ -12,6 +12,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
         // Arrange
         string applicationReceiver = hasCompatibleReceiver ? "WebApplication" : "WebApplicationBuilder";
         string builderReceiver = hasCompatibleReceiver ? "WebApplicationBuilder" : "WebApplication";
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car
             {

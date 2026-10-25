@@ -35,6 +35,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateBaseWhenUnitVisited();
+
         Unit car = TestData.Single.Units._Value[0].WithMetadata(metadata => metadata
             .IsPartial(true)
             .HasBase(true));
@@ -53,6 +54,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateBaseWhenUnitVisited();
+
         Unit car = TestData.Single.Units._Value[0].WithMetadata(metadata => metadata
             .IsPartial(false)
             .HasBase(false));

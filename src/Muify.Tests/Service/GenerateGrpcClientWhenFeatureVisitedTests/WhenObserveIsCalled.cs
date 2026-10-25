@@ -11,6 +11,7 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.RegisterService.Grpc.Client";
+
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 

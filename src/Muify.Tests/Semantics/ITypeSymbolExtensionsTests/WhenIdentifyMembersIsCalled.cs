@@ -12,6 +12,7 @@ public sealed class WhenIdentifyMembersIsCalled
         const string assemblyName = "CancellationTests";
         const string typeName = "Example.Parent";
         const string expectedMessage = "The operation to identify members was canceled.";
+
         const string source = """
             namespace Example
             {

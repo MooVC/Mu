@@ -114,6 +114,7 @@ public sealed class WhenRegisterDefaultsIsCalled
         IMediator expectedMediator = Substitute.For<IMediator>();
         Registration audit = Lifestyle.Singleton.CreateRegistration(() => expectedAuditor, container);
         Registration mediation = Lifestyle.Scoped.CreateRegistration(() => expectedMediator, container);
+
         container.ResolveUnregisteredType += (_, arguments) =>
         {
             if (arguments.UnregisteredServiceType == typeof(IAuditor))

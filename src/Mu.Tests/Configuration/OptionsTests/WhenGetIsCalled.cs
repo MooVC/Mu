@@ -17,6 +17,7 @@ public sealed partial class WhenGetIsCalled
         const int expectedTimeoutSeconds = 45;
         const string sectionName = "TestFeature";
         const string timeout = "00:00:45";
+
         var values = new Dictionary<string, string?>
         {
             [$"{sectionName}:{nameof(Options.Hosted)}:{nameof(Hosted.Ipc)}"] = nameof(IpcType.WebApi),
@@ -27,6 +28,7 @@ public sealed partial class WhenGetIsCalled
             [$"{sectionName}:{nameof(Options.Remote)}:{nameof(Remote.WebApi)}:{nameof(Remote.WebApiOptions.MaxResponseContentBufferSize)}"] = expectedBufferLimit.ToString(CultureInfo.InvariantCulture),
             [$"{sectionName}:{nameof(Options.Remote)}:{nameof(Remote.WebApi)}:{nameof(Remote.WebApiOptions.Timeout)}"] = timeout,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act
@@ -56,6 +58,7 @@ public sealed partial class WhenGetIsCalled
         const int expectedTimeoutSeconds = 45;
         const string sectionName = "TestFeature";
         const string timeout = "00:00:45";
+
         var values = new Dictionary<string, string?>
         {
             [$"{sectionName}:{nameof(TestFeatureOptions.Description)}"] = expectedDescription,
@@ -71,6 +74,7 @@ public sealed partial class WhenGetIsCalled
             [$"{sectionName}:{nameof(Options.Remote)}:{nameof(Remote.Grpc)}:{nameof(Remote.GrpcOptions.MaxSendMessageSize)}"] = expectedRemoteSendLimit.ToString(CultureInfo.InvariantCulture),
             [$"{sectionName}:{nameof(Options.Remote)}:{nameof(Remote.Grpc)}:{nameof(Remote.GrpcOptions.Timeout)}"] = timeout,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act
@@ -102,10 +106,12 @@ public sealed partial class WhenGetIsCalled
         const int expectedReceiveLimit = 4 * 1024 * 1024;
         const int expectedPort = 50051;
         const int expectedTimeoutSeconds = 30;
+
         var values = new Dictionary<string, string?>
         {
             [nameof(Options.Mode)] = nameof(ModeType.Remote),
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act

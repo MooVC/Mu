@@ -106,10 +106,12 @@ public sealed class WhenObserveIsCalled
         const string allocatorName = "FeatureAllocator";
         var visitor = new GenerateRegistrarWhenUnitIdentityVisited();
         Model model = TestData.Single.Model;
+
         Unit car = TestData.Single.Car._Value.WithMetadata(metadata => metadata.WithAllocator(allocator => allocator
             .HasRegistrar(false)
             .IsPartial(true)
             .WithDefinition((Name: allocatorName, Qualifier: allocatorNamespace))));
+
         Model.Graph.Areas.Area.Units.Unit unit = new(TestData.Single.Units, 0, model, car);
         Model.Graph.Areas.Area.Units.Unit.Identity identity = new(unit, model, unit._Value.Identity);
 

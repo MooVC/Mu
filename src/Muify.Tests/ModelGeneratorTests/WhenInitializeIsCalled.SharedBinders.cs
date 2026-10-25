@@ -21,6 +21,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string expectedBinderHint = "MooVC.Testing.Shared.Contracts.Details.Binder.g.cs";
         const string expectedAssemblyBinderHint = "MooVC.Testing.Shared.Contracts.Binder.g.cs";
+
         string source = $$"""
             namespace {{SharedAssemblyName}};
 
@@ -29,6 +30,7 @@ public sealed partial class WhenInitializeIsCalled
                 public string Value { get; init; }
             }
             """;
+
         string expectedBinder = $$"""
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -47,6 +49,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         const string expectedAssemblyBinder = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -84,6 +87,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Shared.Contracts.Envelope.Details.Binder.g.cs";
+
         string source = $$"""
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -92,6 +96,7 @@ public sealed partial class WhenInitializeIsCalled
                 internal sealed partial record Details(string Value);
             }
             """;
+
         string expected = $$"""
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -157,6 +162,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string suppressedHint = "MooVC.Testing.Shared.Contracts.Envelope.Details.Binder.g.cs";
         const int expectedSourceCount = 2;
+
         const string source = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -182,6 +188,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string expectedHint = "MooVC.Testing.Shared.Contracts.Binder.g.cs";
         const int expectedSourceCount = 3;
+
         const string source = """
             namespace MooVC.Testing.Shared.Contracts
             {
@@ -196,6 +203,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         const string expected = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -234,6 +242,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Shared.Contracts.Binder.g.cs";
+
         const string source = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -245,6 +254,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         const string expected = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -279,6 +289,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Shared.Contracts.Details.Binder.g.cs";
+
         const string source = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -309,6 +320,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string expectedHint = "MooVC.Testing.Shared.Contracts.Details.Binder.g.cs";
         const int expectedSourceCount = 2;
+
         const string source = """
             namespace MooVC.Testing.Shared.Contracts;
 
@@ -339,6 +351,7 @@ public sealed partial class WhenInitializeIsCalled
 
             public sealed partial record Details(string Value);
             """;
+
         _ = GenerateSharedSources(source, out Compilation generated);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
 
@@ -356,11 +369,13 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string assemblyName = "MooVC.Testing.Shared.EmptyContracts";
+
         const string source = """
             namespace MooVC.Testing.Shared.EmptyContracts;
 
             internal sealed partial record Details;
             """;
+
         Assembly assembly = await CompileRegistrar(source, assemblyName);
         Type assemblyBinder = assembly.GetType($"{assemblyName}.Binder", throwOnError: true)!;
         Type details = assembly.GetType($"{assemblyName}.Details", throwOnError: true)!;
@@ -383,6 +398,7 @@ public sealed partial class WhenInitializeIsCalled
         const string expectedValue = "Roadster";
         const int expectedCustomTag = 13;
         const int expectedGeneratedTag = 4;
+
         string source = $$"""
             namespace MooVC.Testing.Shared.RoundtripContracts;
 
@@ -402,6 +418,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, assemblyName);
         Type assemblyBinder = assembly.GetType($"{assemblyName}.Binder", throwOnError: true)!;
         Type payload = assembly.GetType($"{assemblyName}.Payload", throwOnError: true)!;
@@ -446,6 +463,7 @@ public sealed partial class WhenInitializeIsCalled
             [CSharpSyntaxTree.ParseText(source)],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out generated, out _);
 

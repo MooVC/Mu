@@ -70,6 +70,7 @@ public sealed partial class WhenParseModelIsCalled
         const string assemblyName = "MooVC.Testing.Mechanics.Car.Open";
         const string rootNamespace = "Custom.Component";
         const string buildName = "BuildOpen";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -82,6 +83,7 @@ public sealed partial class WhenParseModelIsCalled
                 public sealed partial record Open;
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(assemblyName, source);
 
         // Act
@@ -160,6 +162,7 @@ public sealed partial class WhenParseModelIsCalled
         MetadataReference inaccessible = await CreateApplicationReference(inaccessibleAssemblyName, CreateHostedReferenceSource(inaccessibleAssemblyName, inaccessibleMethod, isAccessible: false));
         MetadataReference invalid = await CreateApplicationReference(invalidAssemblyName, CreateHostedReferenceSource(invalidAssemblyName, invalidMethod));
         CSharpCompilation compilation = CreateApplicationCompilation(HostAssemblyName, CreateHostSource(HostAssemblyName)).AddReferences(second, unrelated, first, inaccessible, invalid);
+
         Qualification[] expected =
         [
             (Name: "Read", Qualifier: secondAssemblyName),
@@ -181,6 +184,7 @@ public sealed partial class WhenParseModelIsCalled
         // Arrange
         const string featureNamespace = "MooVC.Testing.Platform.Mechanics.Car.Open";
         const string method = "public static global::Microsoft.AspNetCore.Builder.WebApplication BuildOpen(this global::Microsoft.AspNetCore.Builder.WebApplication app) { return app; }";
+
         const string expectedWithFeature = """
             #nullable enable
 
@@ -204,6 +208,7 @@ public sealed partial class WhenParseModelIsCalled
                 }
             }
             """;
+
         const string expectedWithoutFeature = """
             #nullable enable
 
@@ -227,6 +232,7 @@ public sealed partial class WhenParseModelIsCalled
                 }
             }
             """;
+
         string[] aliases = includesGlobal ? ["featureOnly", "global"] : ["featureOnly"];
         MetadataReference reference = (await CreateApplicationReference(featureNamespace, CreateHostedReferenceSource(featureNamespace, method))).WithAliases(aliases);
         CSharpCompilation compilation = CreateApplicationCompilation(HostAssemblyName, CreateHostSource(HostAssemblyName)).AddReferences(reference);
@@ -255,17 +261,20 @@ public sealed partial class WhenParseModelIsCalled
         // Arrange
         const string unitNamespace = "MooVC.Testing.Platform.Mechanics.Car";
         const string featureNamespace = $"{unitNamespace}.Open";
+
         const string unitSource = $$"""
             namespace {{unitNamespace}};
 
             public sealed record Car;
             """;
+
         const string featureSource = $$"""
             namespace {{featureNamespace}};
 
             [global::Muify.Service.NonMutational]
             public sealed partial record Open;
             """;
+
         MetadataReference reference = await CreateApplicationReference(unitNamespace, hasUnit ? unitSource : string.Empty);
         CSharpCompilation compilation = CreateApplicationCompilation(featureNamespace, featureSource, OutputKind.ConsoleApplication).AddReferences(reference);
 
@@ -308,6 +317,7 @@ public sealed partial class WhenParseModelIsCalled
                 }
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(HostAssemblyName, source);
 
         // Act
@@ -334,6 +344,7 @@ public sealed partial class WhenParseModelIsCalled
         const string assemblyName = "MooVC.Testing.Mechanics.Car.Open";
         const string buildName = "BuildOpen";
         const string incompatibleOptions = "public sealed record OpenOptions;";
+
         const string customBuilder = """
             public static class WebApplicationBuilderExtensions
             {
@@ -344,9 +355,11 @@ public sealed partial class WhenParseModelIsCalled
                 }
             }
             """;
+
         string modifier = isPartial ? "partial" : string.Empty;
         string options = hasIncompatibleOptions ? incompatibleOptions : string.Empty;
         string builder = hasCustomBuilder ? customBuilder : string.Empty;
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -362,6 +375,7 @@ public sealed partial class WhenParseModelIsCalled
                 {{builder}}
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(assemblyName, source, OutputKind.ConsoleApplication);
 
         // Act
@@ -380,6 +394,7 @@ public sealed partial class WhenParseModelIsCalled
     {
         // Arrange
         const string assemblyName = "MooVC.Testing.Mechanics.Car.Open";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -396,6 +411,7 @@ public sealed partial class WhenParseModelIsCalled
                 }
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(assemblyName, source, OutputKind.ConsoleApplication);
 
         // Act
@@ -415,6 +431,7 @@ public sealed partial class WhenParseModelIsCalled
         const string assemblyName = "MooVC.Testing.Mechanics.Car.Open";
         const string buildName = "BuildOpen";
         const string expectedCall = "global::MooVC.Testing.Mechanics.Car.Open.WebApplicationExtensions.BuildOpen(app)";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -438,6 +455,7 @@ public sealed partial class WhenParseModelIsCalled
                 }
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(assemblyName, source, OutputKind.ConsoleApplication);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
 

@@ -102,6 +102,7 @@ public sealed class WhenGetSectionIsCalled
         {
             [expectedSection] = ConfiguredValue,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act

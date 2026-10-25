@@ -15,6 +15,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
         // Arrange
         const string expectedName = "Register.Result";
         const string expectedContainer = "Register";
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -68,6 +69,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string contractsNamespace = "MooVC.Testing.Contracts";
+
         const string source = """
             #nullable enable
 
@@ -88,6 +90,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 }
             }
             """;
+
         Qualification[] expected =
         [
             (Name: "Register.Result", Qualifier: AssemblyName),
@@ -120,6 +123,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
 
             public sealed partial record Details(string Value);
             """;
+
         Qualification[] expected =
         [
             (Name: "Register.Result", Qualifier: AssemblyName),
@@ -149,6 +153,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
 
             public sealed partial record View(Register? Request);
             """;
+
         Qualification[] expected =
         [
             (Name: "View", Qualifier: AssemblyName),
@@ -167,6 +172,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string expectedName = "Value";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -201,6 +207,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string expectedName = "Envelope.Branch.View";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -217,6 +224,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 }
             }
             """;
+
         string[] expectedContainers = ["Envelope.Branch", "Envelope"];
 
         // Act
@@ -240,6 +248,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string resultName = "Register.Result";
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -264,6 +273,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string expectedName = "Register.Result";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -306,6 +316,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 public sealed record View(string Value) : Mu.Serialization.IBinder;
             }
             """;
+
         Qualification[] expected =
         [
             (Name: "Register.Result", Qualifier: AssemblyName),
@@ -329,6 +340,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string expectedName = "View";
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -357,6 +369,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
         // Arrange
         const string expectedName = "View";
         const string externalAssemblyName = "MooVC.Testing.Views";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -365,6 +378,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 public sealed partial record Result(View View);
             }
             """;
+
         string externalSource = $$"""
             namespace Mu.Serialization
             {
@@ -376,11 +390,13 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 {{declaration}}
             }
             """;
+
         var external = CSharpCompilation.Create(
             externalAssemblyName,
             [CSharpSyntaxTree.ParseText(externalSource)],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         var compilation = CSharpCompilation.Create(
             AssemblyName,
             [CSharpSyntaxTree.ParseText(SupportSource), CSharpSyntaxTree.ParseText(source)],

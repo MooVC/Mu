@@ -32,6 +32,7 @@ public sealed class WhenApplyIsCalled
             new TestData.AlternateFact(),
             TestData.CreateReference(),
             TestData.PreparedAt);
+
         var subject = new Policy<TestData.TestFact, Guid>([]);
 
         // Act

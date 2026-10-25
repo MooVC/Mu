@@ -27,6 +27,7 @@ public sealed class WhenHasApplicationExtensionIsCalled
         // Arrange
         const string methodName = "BuildOpen";
         const string extensionName = "WebApplicationExtensions";
+
         string source = $$"""
             namespace {{AssemblyName}};
 
@@ -37,16 +38,20 @@ public sealed class WhenHasApplicationExtensionIsCalled
                 {{members}}
             }
             """;
+
         string trustedAssemblies = (string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty;
+
         MetadataReference[] references = trustedAssemblies.Split(Path.PathSeparator)
             .Where(path => !string.IsNullOrWhiteSpace(path))
             .Select(path => MetadataReference.CreateFromFile(path))
             .ToArray();
+
         var compilation = CSharpCompilation.Create(
             AssemblyName,
             [CSharpSyntaxTree.ParseText(source)],
             references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         INamedTypeSymbol extensions = compilation.GetTypeByMetadataName($"{AssemblyName}.{extensionName}")!;
 
         // Act

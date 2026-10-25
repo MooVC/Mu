@@ -12,6 +12,7 @@ public sealed class WhenApplyIsCalled
         TestData.TestAggregate aggregate = TestData.CreateAggregate();
         var mutation = new TestData.TestMutation();
         var transform = new TestData.TestTransform();
+
         var subject = new Root<TestData.TestAggregate, TestData.TestFact, TestData.TestMutation>(
             [],
             [transform]);
@@ -31,6 +32,7 @@ public sealed class WhenApplyIsCalled
         // Arrange
         ValidationResult failure = TestData.CreateFailure();
         var invariant = new TestData.TestInvariant<TestData.TestMutation>(failure);
+
         var subject = new Root<TestData.TestAggregate, TestData.TestFact, TestData.TestMutation>(
             [invariant],
             [new TestData.TestTransform()]);

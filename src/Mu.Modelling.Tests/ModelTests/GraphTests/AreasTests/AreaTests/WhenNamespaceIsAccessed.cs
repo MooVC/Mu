@@ -36,6 +36,7 @@ public sealed class WhenNamespaceIsAccessed
             .For(CompanyNameValue)
             .Named(ModelNameValue)
             .ScopedWithin(scope);
+
         var areas = new AreasGraph(model, model.Areas);
         var area = new AreaGraph(areas, 0, model, model.Areas[0]);
         var units = new UnitsGraph(area, model, area._Value.Units);

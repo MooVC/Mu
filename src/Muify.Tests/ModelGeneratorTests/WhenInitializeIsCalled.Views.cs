@@ -16,6 +16,7 @@ public sealed partial class WhenInitializeIsCalled
         const string expectedSummary = "Available cars";
         const string expectedValue = "Roadster";
         const int expectedItems = 1;
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -38,6 +39,7 @@ public sealed partial class WhenInitializeIsCalled
                 public sealed partial record Owner(string Name);
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, featureAssemblyName);
         Type request = assembly.GetType($"{featureAssemblyName}.ReadView", throwOnError: true)!;
         Type view = assembly.GetType($"{featureAssemblyName}.ReadView+Result", throwOnError: true)!;
@@ -80,6 +82,7 @@ public sealed partial class WhenInitializeIsCalled
         const string featureAssemblyName = "MooVC.Testing.Mechanics.Car.ReadCustomView";
         const int expectedDetailsTag = 13;
         const int expectedResultTag = 11;
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -120,6 +123,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, featureAssemblyName);
         Type request = assembly.GetType($"{featureAssemblyName}.ReadCustomView", throwOnError: true)!;
         Type view = assembly.GetType($"{featureAssemblyName}.ReadCustomView+Result", throwOnError: true)!;
@@ -145,6 +149,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         string featureAssemblyName = $"MooVC.Testing.Mechanics.Car.{featureName}";
         string partialModifier = isPartialResult ? "partial " : string.Empty;
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -167,6 +172,7 @@ public sealed partial class WhenInitializeIsCalled
                 public sealed record Owner(string Name);
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, featureAssemblyName);
         Type request = assembly.GetType($"{featureAssemblyName}.{featureName}", throwOnError: true)!;
         Type view = assembly.GetType($"{featureAssemblyName}.{featureName}+Result", throwOnError: true)!;
@@ -196,6 +202,7 @@ public sealed partial class WhenInitializeIsCalled
         const int expectedRevisionTag = 2;
         const int expectedValueTag = 1;
         string featureAssemblyName = $"MooVC.Testing.Mechanics.Car.{featureName}";
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -219,11 +226,13 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, featureAssemblyName);
         Type aggregate = assembly.GetType($"{AssemblyName}.Car", throwOnError: true)!;
         Type details = assembly.GetType($"{AssemblyName}.Details", throwOnError: true)!;
         Type request = assembly.GetType($"{featureAssemblyName}.{featureName}", throwOnError: true)!;
         Type view = assembly.GetType($"{featureAssemblyName}.{featureName}+Result", throwOnError: true)!;
+
         (int Tag, string Name)[] expectedAggregateFields =
         [
             (expectedPropositionsTag, "Propositions"),
@@ -239,8 +248,10 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(RuntimeTypeModel.Default.IsDefined(aggregate)).IsTrue();
         _ = await Assert.That(RuntimeTypeModel.Default.IsDefined(details)).IsTrue();
         _ = await Assert.That(RuntimeTypeModel.Default.IsDefined(view)).IsTrue();
+
         _ = await Assert.That(RuntimeTypeModel.Default[aggregate].GetFields().Select(field => (Tag: field.FieldNumber, field.Name)))
             .IsEquivalentTo(expectedAggregateFields);
+
         ValueMember detailsField = await Assert.That(RuntimeTypeModel.Default[details].GetFields()).HasSingleItem();
         _ = await Assert.That(detailsField.FieldNumber).IsEqualTo(expectedValueTag);
         _ = await Assert.That(detailsField.Name).IsEqualTo("Value");
@@ -254,6 +265,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string featureAssemblyName = "MooVC.Testing.Mechanics.Car.ReadEmptyView";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -272,6 +284,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, featureAssemblyName);
         Type request = assembly.GetType($"{featureAssemblyName}.ReadEmptyView", throwOnError: true)!;
         Type view = assembly.GetType($"{featureAssemblyName}.ReadEmptyView+Result", throwOnError: true)!;

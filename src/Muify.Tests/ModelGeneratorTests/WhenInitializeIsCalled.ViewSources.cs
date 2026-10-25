@@ -13,6 +13,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string resultDeclaration = "public sealed partial record Result(string Value);";
         const string expectedHint = "MooVC.Testing.Mechanics.Car.ReadSourceView.ReadSourceView.Result.Binder.g.cs";
+
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.ReadSourceView;
 
@@ -54,12 +55,14 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string resultDeclaration = "public sealed partial record Result(Envelope.View View);";
         const string expectedHint = "MooVC.Testing.Mechanics.Car.ReadSourceView.Envelope.View.Binder.g.cs";
+
         string referenceDeclaration = $$"""
             public {{declaration}} Envelope
             {
                 public sealed partial record View(string Value);
             }
             """;
+
         string expected = $$"""
             namespace MooVC.Testing.Mechanics.Car.ReadSourceView;
 
@@ -99,6 +102,7 @@ public sealed partial class WhenInitializeIsCalled
         const string resultDeclaration = "public sealed partial record Result(View View);";
         const string referenceDeclaration = "public readonly partial record struct View(string Value);";
         const string expectedHint = "MooVC.Testing.Mechanics.Car.ReadSourceView.View.Binder.g.cs";
+
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.ReadSourceView;
 
@@ -141,6 +145,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         const string referenceDeclaration = """
             public sealed partial record View(string Value) : global::Mu.Serialization.IBinder
             {
@@ -150,6 +155,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         string[] suppressedHints =
         [
             "MooVC.Testing.Mechanics.Car.ReadSourceView.ReadSourceView.Result.Binder.g.cs",
@@ -171,6 +177,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string resultDeclaration = "public sealed partial record Result(Envelope.View View);";
         const string suppressedHint = "MooVC.Testing.Mechanics.Car.ReadSourceView.Envelope.View.Binder.g.cs";
+
         const string referenceDeclaration = """
             public sealed class Envelope
             {
@@ -209,11 +216,13 @@ public sealed partial class WhenInitializeIsCalled
                 {{referenceDeclaration}}
             }
             """;
+
         var compilation = CSharpCompilation.Create(
             ViewSourceAssemblyName,
             [CSharpSyntaxTree.ParseText(source)],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out generated, out _);
 

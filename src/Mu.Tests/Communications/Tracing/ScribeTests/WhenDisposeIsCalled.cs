@@ -168,6 +168,7 @@ public sealed class WhenDisposeIsCalled
             using IDisposable child = subject.Next(second, out _);
             throw failure;
         });
+
         using IDisposable sibling = subject.Next(third, out Ledger restored);
 
         // Assert

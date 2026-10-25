@@ -150,12 +150,14 @@ public sealed partial class WhenInitializeIsCalled
         Type rootContract = typeof(IRoot<,>).MakeGenericType(aggregate, request);
         Type invariantContract = typeof(IInvariant<,>).MakeGenericType(aggregate, request);
         Type transformContract = typeof(ITransform<,>).MakeGenericType(aggregate, fact);
+
         var values = new Dictionary<string, string?>
         {
             [$"{optionsName}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.EnableDetailedErrors)}"] = bool.TrueString,
             [$"{optionsName}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.MaxReceiveMessageSize)}"] = receiveLimit.ToString(CultureInfo.InvariantCulture),
             [$"{optionsName}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.MaxSendMessageSize)}"] = sendLimit.ToString(CultureInfo.InvariantCulture),
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         using Container container = CreateModeContainer(aggregate);
         IMediator customMediator = Substitute.For<IMediator>();
@@ -163,6 +165,7 @@ public sealed partial class WhenInitializeIsCalled
         if (hasCustomMediator)
         {
             Registration registration = Lifestyle.Singleton.CreateRegistration(() => customMediator, container);
+
             container.RegisterConditional<IMediator>(
                 registration,
                 context => context.HasConsumer && context.Consumer.ImplementationType == grpcService);
@@ -185,10 +188,12 @@ public sealed partial class WhenInitializeIsCalled
         {
             first = container.GetInstance(grpcService);
             repeated = container.GetInstance(grpcService);
+
             InstanceProducer mediatorProducer = container.GetRegistration(grpcService, throwOnFailure: true)!
                 .GetRelationships()
                 .Single(relationship => relationship.Dependency.ServiceType == typeof(IMediator))
                 .Dependency;
+
             mediator = mediatorProducer.GetInstance();
             root = container.GetInstance(rootContract);
             handler = container.GetInstance(handlerContract);
@@ -203,6 +208,7 @@ public sealed partial class WhenInitializeIsCalled
         }
 
         object next;
+
         using (DependencyScope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             next = container.GetInstance(grpcService);
@@ -255,11 +261,13 @@ public sealed partial class WhenInitializeIsCalled
         Type grpcContract = publicContract.GetNestedType("IGrpc", BindingFlags.Public)!;
         Type expectedClient = assembly.GetType($"{featureNamespace}.OpenService+Grpc+Client", throwOnError: true)!;
         Type grpcService = assembly.GetType($"{featureNamespace}.OpenService+Grpc+Service", throwOnError: true)!;
+
         var values = new Dictionary<string, string?>
         {
             [$"{optionsName}:{nameof(Options.Mode)}"] = nameof(ModeType.Remote),
             [$"{optionsName}:{nameof(Options.Remote)}:{nameof(Remote.Grpc)}:{nameof(Remote.GrpcOptions.Address)}"] = address,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         using Container container = CreateModeContainer(aggregate);
 
@@ -278,6 +286,7 @@ public sealed partial class WhenInitializeIsCalled
 
         object next;
         object nextProxy;
+
         using (DependencyScope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             next = container.GetInstance(publicContract);
@@ -326,19 +335,23 @@ public sealed partial class WhenInitializeIsCalled
         string featureNamespace = GetModeFeatureNamespace(unitName);
         Assembly assembly = await CompileRegistrar(CreateModeFeatureSource(unitName), featureNamespace);
         Type aggregate = assembly.GetType($"{ModeAreaNamespace}.{unitName}.{unitName}", throwOnError: true)!;
+
         var options = new Options
         {
             Mode = mode,
             Hosted = new Hosted { Ipc = ipc },
             Remote = new Remote { Ipc = ipc },
         };
+
         using Container container = CreateModeContainer(aggregate);
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             [$"Open:{nameof(Options.Mode)}"] = modeValue,
             [$"Open:{nameof(Options.Hosted)}:{nameof(Hosted.Ipc)}"] = ipcValue,
             [$"Open:{nameof(Options.Remote)}:{nameof(Remote.Ipc)}"] = ipcValue,
         }).Build();
+
         object argument = fromConfiguration ? configuration : options;
         Type argumentType = fromConfiguration ? typeof(IConfiguration) : typeof(Options);
 
@@ -362,10 +375,12 @@ public sealed partial class WhenInitializeIsCalled
         Type grpcService = assembly.GetType($"{featureNamespace}.OpenService+Grpc+Service", throwOnError: true)!;
         Type settingsType = typeof(GrpcServiceOptions<>).MakeGenericType(grpcService);
         Type settingsContract = typeof(IOptions<>).MakeGenericType(settingsType);
+
         var values = new Dictionary<string, string?>
         {
             [$"{optionsName}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.EnableDetailedErrors)}"] = bool.TrueString,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         using Container container = CreateModeContainer(aggregate);
 
@@ -387,11 +402,13 @@ public sealed partial class WhenInitializeIsCalled
         const string extensionHint = ".ContainerExtensions.Register";
         const int expectedExtensionCount = 3;
         string featureNamespace = GetModeFeatureNamespace(unitName);
+
         var compilation = CSharpCompilation.Create(
             featureNamespace,
             [CSharpSyntaxTree.ParseText(CreateModeFeatureSource(unitName))],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation generated, out _);
         GeneratorRunResult initial = driver.GetRunResult().Results.Single();
@@ -443,6 +460,7 @@ public sealed partial class WhenInitializeIsCalled
     private static string CreateModeFeatureSource(string unitName, bool hasCustomOptions = false)
     {
         string unitNamespace = $"{ModeAreaNamespace}.{unitName}";
+
         string customOptions = hasCustomOptions
             ? "internal sealed record CustomOptions : global::Mu.Configuration.Options;"
             : string.Empty;

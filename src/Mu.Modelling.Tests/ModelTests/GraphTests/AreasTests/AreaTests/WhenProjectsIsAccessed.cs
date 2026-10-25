@@ -45,6 +45,7 @@ public sealed class WhenProjectsIsAccessed
             .For("Company")
             .Named("Model")
             .ScopedWithin("Extra.One");
+
         var areas = new AreasGraph(model, model.Areas);
         var area = new AreaGraph(areas, 0, model, model.Areas[0]);
         var units = new UnitsGraph(area, model, area._Value.Units);

@@ -40,12 +40,14 @@ public sealed partial class WhenInitializeIsCalled
         string unitNamespace = $"{HostingAreaNamespace}.{unitName}";
         string featureNamespace = $"{unitNamespace}.{featureName}";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         HostingProject feature = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, featureName),
             featureNamespace,
             OutputKind.ConsoleApplication,
             "Definitions.cs",
             domain.Reference);
+
         WebApplicationBuilder builder = CreateHostingBuilder(featureName);
 
         // Act
@@ -95,19 +97,23 @@ public sealed partial class WhenInitializeIsCalled
         string secondNamespace = $"{unitNamespace}.{secondFeature}";
         string hostNamespace = $"{unitNamespace}.Host";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName, countBindings: true, areaNamespace: areaNamespace), unitNamespace);
+
         HostingProject first = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, firstFeature),
             firstNamespace,
             OutputKind.ConsoleApplication,
             "Definitions.cs",
             domain.Reference);
+
         HostingProject second = await CompileHostingProject(
             CreateHostingFeatureSource(unitNamespace, secondFeature),
             secondNamespace,
             OutputKind.ConsoleApplication,
             "Definitions.cs",
             domain.Reference);
+
         HostingProject unrelated = await CompileHostingProject($"namespace {unrelatedName}; public sealed class Dependency;", unrelatedName);
+
         HostingProject host = await CompileHostingProject(
             CreateHostingHostSource(hostNamespace),
             hostNamespace,
@@ -117,6 +123,7 @@ public sealed partial class WhenInitializeIsCalled
             second.Reference,
             unrelated.Reference,
             first.Reference);
+
         WebApplicationBuilder builder = CreateHostingBuilder(firstFeature, secondFeature);
 
         // Act
@@ -148,6 +155,7 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(aggregate.GetProperty("Name")!.GetValue(firstAggregate)).IsEqualTo(HostingPayload);
         _ = await Assert.That(aggregate.GetProperty("Name")!.GetValue(secondAggregate)).IsEqualTo(HostingPayload);
         GeneratedSourceResult extension = await Assert.That(host.Result.GeneratedSources.Where(source => source.HintName == $"{hostNamespace}.WebApplicationExtensions.Build{unitName}.g.cs")).HasSingleItem();
+
         string expected = $$"""
             #nullable enable
 
@@ -172,6 +180,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         _ = await Assert.That(extension.SourceText.ToString()).IsEqualTo(expected);
     }
 
@@ -201,6 +210,7 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(host.Result.GeneratedSources.Select(source => source.HintName)).Contains($"{hostNamespace}.WebApplicationExtensions.Build{extensionName}.g.cs");
         _ = await Assert.That(host.Assembly.EntryPoint).IsNotNull();
         GeneratedSourceResult program = await Assert.That(host.Result.GeneratedSources.Where(source => source.HintName == $"{hostNamespace}.Program.g.cs")).HasSingleItem();
+
         string expected = $$"""
             #nullable enable
 
@@ -216,6 +226,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         _ = await Assert.That(program.SourceText.ToString()).IsEqualTo(expected);
     }
 
@@ -231,9 +242,11 @@ public sealed partial class WhenInitializeIsCalled
         string featureNamespace = $"{unitNamespace}.{featureName}";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
         string source = CreateHostingFeatureSource(unitNamespace, featureName);
+
         string entryPoint = kind == "top-level"
             ? "global::System.Console.WriteLine(global::System.String.Empty);"
             : "namespace Custom { internal static class EntryPoint { public static void Main() { } } }";
+
         source = kind == "top-level" ? entryPoint + Environment.NewLine + source : source + Environment.NewLine + entryPoint;
         string path = kind == "file" ? "Program.cs" : "Definitions.cs";
 
@@ -307,6 +320,7 @@ public sealed partial class WhenInitializeIsCalled
         string receiver = isBuilder ? "WebApplicationBuilder" : "WebApplication";
         string result = isBuilder ? "global::Mu.Composition.WebApplicationBuilderExtensions.BuildMu(app)" : "app";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         string source = CreateHostingFeatureSource(unitNamespace, featureName) + $$"""
 
             namespace {{featureNamespace}}
@@ -324,6 +338,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject feature = await CompileHostingProject(source, featureNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
         WebApplicationBuilder builder = CreateHostingBuilder(featureName);
 
@@ -349,6 +364,7 @@ public sealed partial class WhenInitializeIsCalled
         string unitNamespace = $"{HostingAreaNamespace}.{unitName}";
         string featureNamespace = $"{unitNamespace}.{featureName}";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         string source = CreateHostingFeatureSource(unitNamespace, featureName) + $$"""
 
             namespace {{featureNamespace}}
@@ -366,6 +382,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject feature = await CompileHostingProject(source, featureNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
         WebApplicationBuilder builder = CreateHostingBuilder(featureName);
 
@@ -407,6 +424,7 @@ public sealed partial class WhenInitializeIsCalled
         string result = isBuilder ? "global::Mu.Composition.WebApplicationBuilderExtensions.BuildMu(app)" : "app";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
         HostingProject feature = await CompileHostingProject(CreateHostingFeatureSource(unitNamespace, featureName), featureNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
+
         string source = $$"""
             namespace {{hostNamespace}}
             {
@@ -423,6 +441,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject host = await CompileHostingProject(source, hostNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference, feature.Reference);
         WebApplicationBuilder builder = CreateHostingBuilder(featureName);
 
@@ -447,6 +466,7 @@ public sealed partial class WhenInitializeIsCalled
         string unitNamespace = $"{HostingAreaNamespace}.{unitName}";
         string featureNamespace = $"{unitNamespace}.{featureName}";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
+
         string source = CreateHostingFeatureSource(unitNamespace, featureName) + $$"""
 
             namespace {{featureNamespace}}
@@ -478,6 +498,7 @@ public sealed partial class WhenInitializeIsCalled
         string featureNamespace = $"{unitNamespace}.{featureName}";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
         HostingProject feature = await CompileHostingProject(CreateHostingFeatureSource(unitNamespace, featureName), featureNamespace, OutputKind.ConsoleApplication, "Definitions.cs", domain.Reference);
+
         HostingProject project = isHost
             ? await CompileHostingProject(CreateHostingHostSource($"{unitNamespace}.Host"), $"{unitNamespace}.Host", OutputKind.ConsoleApplication, "Definitions.cs", domain.Reference, feature.Reference)
             : feature;
@@ -502,6 +523,7 @@ public sealed partial class WhenInitializeIsCalled
             [CSharpSyntaxTree.ParseText(source, path: path)],
             _references.Concat(references),
             new CSharpCompilationOptions(outputKind));
+
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation generated, out _);
         GeneratorRunResult result = driver.GetRunResult().Results.Single();
@@ -520,9 +542,11 @@ public sealed partial class WhenInitializeIsCalled
     {
         const string dynamicPort = "0";
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
+
         var values = featureNames.ToDictionary(
             name => $"{name}:Hosted:Grpc:Port",
             _ => (string?)dynamicPort);
+
         _ = builder.Configuration.AddInMemoryCollection(values);
 
         return builder;
@@ -531,6 +555,7 @@ public sealed partial class WhenInitializeIsCalled
     private static string CreateHostingDomainSource(string unitName, bool countBindings = false, string areaNamespace = HostingAreaNamespace)
     {
         string binderContract = countBindings ? ", global::Mu.Serialization.IBinder" : string.Empty;
+
         string binder = countBindings
             ? $$"""
                 public static int Bindings { get; private set; }
@@ -631,10 +656,12 @@ public sealed partial class WhenInitializeIsCalled
         object request = Activator.CreateInstance(requestType)!;
         requestType.GetProperty("Name")!.SetValue(request, HostingPayload);
         using GrpcChannel channel = GrpcChannel.ForAddress(address);
+
         MethodInfo creation = typeof(GrpcClientFactory).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Single(method => method.Name == nameof(GrpcClientFactory.CreateGrpcService)
                 && method.IsGenericMethodDefinition
                 && method.GetParameters()[0].ParameterType == typeof(ChannelBase));
+
         object client = creation.MakeGenericMethod(service).Invoke(default, [channel, default])!;
         var pending = (ValueTask<Result<Guid>>)service.GetMethod(featureName)!.Invoke(client, [request, default(CallContext)])!;
 

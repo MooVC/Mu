@@ -84,6 +84,7 @@ namespace Muify.Service
             {
                 // Builder omits an empty public constructor as undefined, so remove its initializer after rendering.
                 CompilationUnitSyntax declaration = SyntaxFactory.ParseCompilationUnit(source);
+
                 ConstructorDeclarationSyntax constructor = declaration.DescendantNodes()
                     .OfType<ConstructorDeclarationSyntax>()
                     .Single(candidate => candidate.ParameterList.Parameters.Count == 0);

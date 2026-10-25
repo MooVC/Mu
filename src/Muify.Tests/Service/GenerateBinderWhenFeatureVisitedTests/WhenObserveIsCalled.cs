@@ -11,6 +11,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.Register.Binder";
+
         string expected = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 

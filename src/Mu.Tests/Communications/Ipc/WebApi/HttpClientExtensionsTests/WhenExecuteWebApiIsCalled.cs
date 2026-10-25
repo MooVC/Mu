@@ -132,11 +132,13 @@ public sealed class WhenExecuteWebApiIsCalled
         // Arrange
         const int bufferLimit = 1;
         using var handler = new FixedHandler(HttpStatusCode.OK, NullValue);
+
         using var client = new HttpClient(handler)
         {
             BaseAddress = new Uri("http://localhost"),
             MaxResponseContentBufferSize = bufferLimit,
         };
+
         var scribe = new Scribe();
         var request = new TestQuery();
 
@@ -153,11 +155,13 @@ public sealed class WhenExecuteWebApiIsCalled
         // Arrange
         const int timeoutMilliseconds = 100;
         using var handler = new WaitingHandler();
+
         using var client = new HttpClient(handler)
         {
             BaseAddress = new Uri("http://localhost"),
             Timeout = TimeSpan.FromMilliseconds(timeoutMilliseconds),
         };
+
         var scribe = new Scribe();
         var request = new TestQuery();
 

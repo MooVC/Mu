@@ -31,6 +31,7 @@ namespace Muify.Service
             Symbol response = Symbol.Undefined
                 .Named((Name: "Result", Qualifier: "Mu"))
                 .WithArguments(result);
+
             Symbol scope = (Name: "Scope", Qualifier: "Mu.Auditing");
             Symbol scribe = (Name: "IScribe", Qualifier: "Mu.Communications.Tracing");
 

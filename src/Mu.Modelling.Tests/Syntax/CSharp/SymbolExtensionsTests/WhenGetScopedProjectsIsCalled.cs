@@ -33,6 +33,7 @@ public sealed class WhenGetScopedProjectsIsCalled
     {
         // Arrange
         const string dependency = "Company.Model.Extra.One.Area.Other";
+
         Symbol[] symbols =
         [
             (Name: "Value", Qualifier: dependency),
@@ -43,6 +44,7 @@ public sealed class WhenGetScopedProjectsIsCalled
             (Name: "OtherCompany", Qualifier: "Other.Model.Extra.One.Area.Other"),
             (Name: "OtherArea", Qualifier: "Company.Model.Extra.One.OtherArea.Other"),
         ];
+
         Qualifier[] expected = [dependency];
 
         // Act
@@ -58,11 +60,13 @@ public sealed class WhenGetScopedProjectsIsCalled
         // Arrange
         const string modelPrefix = "Company.Model.Extra.One";
         const string areaPrefix = "Company.Model.Extra.One.Area";
+
         Symbol[] symbols =
         [
             (Name: "ModelValue", Qualifier: modelPrefix),
             (Name: "AreaValue", Qualifier: areaPrefix),
         ];
+
         Qualifier[] expected = [areaPrefix];
 
         // Act

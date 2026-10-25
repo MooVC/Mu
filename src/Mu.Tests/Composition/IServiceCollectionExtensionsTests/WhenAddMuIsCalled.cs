@@ -22,6 +22,7 @@ public sealed class WhenAddMuIsCalled
         // Arrange
         var services = new ServiceCollection();
         _ = services.AddMu(out Container container);
+
         using (container)
         {
             container.Register<TestGrpcService>(Lifestyle.Scoped);
@@ -52,8 +53,10 @@ public sealed class WhenAddMuIsCalled
     {
         // Arrange
         var services = new ServiceCollection();
+
         Action<SimpleInjectorAddOptions>? options = configureOptions ? _ => { }
         : default;
+
         _ = services.AddMu(out Container container, options: options);
         _ = container.RegisterMediator();
         IHandler<TestQuery, string> handler = Substitute.For<IHandler<TestQuery, string>>();
@@ -76,6 +79,7 @@ public sealed class WhenAddMuIsCalled
 
         // Assert
         _ = await Assert.That(result).IsSameReferenceAs(expected);
+
         _ = await handler.Received(1).Handle(
             Arg.Is<Intent<TestQuery>>(intent => ReferenceEquals(intent.UseCase, useCase)),
             source.Token);

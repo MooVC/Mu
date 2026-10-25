@@ -32,6 +32,7 @@ public sealed class WhenDeserializeIsCalled
         const int port = 7000;
         const long bufferSize = 1024;
         const int timeoutSeconds = 45;
+
         var options = new Options
         {
             Hosted = new Hosted
@@ -50,6 +51,7 @@ public sealed class WhenDeserializeIsCalled
                 },
             },
         };
+
         string serialized = JsonSerializer.Serialize(options);
 
         // Act

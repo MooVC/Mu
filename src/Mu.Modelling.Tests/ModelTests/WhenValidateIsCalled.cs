@@ -57,6 +57,7 @@ public sealed class WhenValidateIsCalled
             .For(CompanyNameValue)
             .Named(ModelNameValue)
             .ScopedWithin(scope);
+
         var context = new ValidationContext(subject);
         var results = new List<ValidationResult>();
 
@@ -77,6 +78,7 @@ public sealed class WhenValidateIsCalled
             .For(CompanyNameValue)
             .Named(ModelNameValue)
             .ScopedWithin(InvalidScopeValue);
+
         var context = new ValidationContext(subject);
         var results = new List<ValidationResult>();
 

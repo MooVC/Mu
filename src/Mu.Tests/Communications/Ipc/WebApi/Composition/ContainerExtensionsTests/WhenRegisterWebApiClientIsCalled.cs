@@ -213,9 +213,11 @@ public sealed class WhenRegisterWebApiClientIsCalled
         // Arrange
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         using var handler = new RecordingHandler();
+
         _ = builder.Services
             .AddHttpClient(typeof(Client).FullName!, http => http.DefaultRequestHeaders.Add(HeaderName, HeaderValue))
             .ConfigurePrimaryHttpMessageHandler(() => handler);
+
         await using WebApplication host = builder.BuildMu(out Container container);
         container.Options.EnableAutoVerification = false;
         Remote.WebApiOptions options = CreateOptions();

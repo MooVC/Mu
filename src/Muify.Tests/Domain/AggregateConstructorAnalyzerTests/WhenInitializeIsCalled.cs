@@ -269,6 +269,7 @@ public sealed class WhenInitializeIsCalled
 
             public sealed partial record Wheel(int Size);
             """;
+
         string attributeSource = $$"""
             namespace Testing.Wheel;
 
@@ -277,6 +278,7 @@ public sealed class WhenInitializeIsCalled
             [Feature]
             public sealed partial record Wheel;
             """;
+
         string baseSource = hasGeneratedBase
             ? "namespace Testing.Wheel; public sealed partial record Wheel : Mu.Modelling.Behavior.Query<Mu.Modelling.State.Aggregate>;"
             : string.Empty;
@@ -305,6 +307,7 @@ public sealed class WhenInitializeIsCalled
 
             public sealed partial record Wheel(int Size) : {{baseType}};
             """;
+
         const string constructorSource = """
             namespace Testing.Wheel;
 
@@ -334,6 +337,7 @@ public sealed class WhenInitializeIsCalled
 
             public sealed partial record Wheel(int Size);
             """;
+
         const string attributeSource = """
             namespace Testing.Wheel;
 
@@ -342,6 +346,7 @@ public sealed class WhenInitializeIsCalled
             [Unit]
             public sealed partial record Wheel;
             """;
+
         string baseSource = hasGeneratedBase
             ? "namespace Testing.Wheel; public sealed partial record Wheel : Mu.Modelling.State.Aggregate;"
             : string.Empty;
@@ -367,6 +372,7 @@ public sealed class WhenInitializeIsCalled
             [Unit<int>]
             public sealed partial record Wheel(int Size);
             """;
+
         const string constructorSource = """
             namespace Testing.Wheel;
 

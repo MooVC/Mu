@@ -33,12 +33,14 @@ public sealed partial class WhenInitializeIsCalled
         bool isTransitional = kind == "Transitional";
         string arguments = isTransitional ? "Car, System.Guid" : "Car";
         string inheritance = generateBase ? string.Empty : $": {kind}<{arguments}>";
+
         string attribute = (generateBase, kind) switch
         {
             (false, _) => string.Empty,
             (true, "Query") => "[NonMutational]",
             _ => $"[{kind}<Registered>]",
         };
+
         const string unitAttribute = "[Unit<System.Guid>]";
 
         string source = $$"""

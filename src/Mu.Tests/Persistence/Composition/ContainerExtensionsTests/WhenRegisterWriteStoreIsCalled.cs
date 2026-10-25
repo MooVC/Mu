@@ -48,6 +48,7 @@ public sealed class WhenRegisterWriteStoreIsCalled
         Container result = explicitlyNull
             ? container.RegisterWriteStore<TestData.TestAggregate, Guid>(options: default)
             : container.RegisterWriteStore<TestData.TestAggregate, Guid>();
+
         IWriteStore<TestData.TestAggregate, Guid> first = container.GetInstance<IWriteStore<TestData.TestAggregate, Guid>>();
         IWriteStore<TestData.TestAggregate, Guid> second = container.GetInstance<IWriteStore<TestData.TestAggregate, Guid>>();
 
@@ -185,6 +186,7 @@ public sealed class WhenRegisterWriteStoreIsCalled
         using Container container = CreateContainer();
         IWriteStore<TestData.TestAggregate, Guid> expected = Substitute.For<IWriteStore<TestData.TestAggregate, Guid>>();
         Registration registration = Lifestyle.Singleton.CreateRegistration(() => expected, container);
+
         container.ResolveUnregisteredType += (_, arguments) =>
         {
             if (arguments.UnregisteredServiceType == typeof(IWriteStore<TestData.TestAggregate, Guid>))

@@ -47,10 +47,12 @@ public sealed partial class WhenInitializeIsCalled
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
         HostingProject feature = await CompileHostingProject(CreateWebApiFeatureSource(unitNamespace, featureName), featureNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
         WebApplicationBuilder builder = CreateWebApiBuilder(featureName);
+
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             [$"{featureName}:Hosted:WebApi:MaxRequestBodySize"] = requestLimit.ToString(CultureInfo.InvariantCulture),
         });
+
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, builder);
         await application.StartAsync();
         using var client = new HttpClient { BaseAddress = new Uri(GetHostingAddress(application)) };
@@ -81,6 +83,7 @@ public sealed partial class WhenInitializeIsCalled
         const int expectedItems = 1;
         string unitNamespace = $"{HostingAreaNamespace}.{unitName}";
         string featureNamespace = $"{unitNamespace}.{featureName}";
+
         string source = $$"""
             namespace {{featureNamespace}}
             {
@@ -118,6 +121,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
         HostingProject feature = await CompileHostingProject(source, featureNamespace, OutputKind.ConsoleApplication, "Definitions.cs", domain.Reference);
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, CreateWebApiBuilder(featureName));
@@ -176,17 +180,21 @@ public sealed partial class WhenInitializeIsCalled
         string featureNamespace = $"{unitNamespace}.{featureName}";
         string expectedRoute = $"{routePrefix}/{unitName}/{featureName}";
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName, areaNamespace: areaNamespace), unitNamespace);
+
         HostingProject feature = await CompileHostingProject(
             CreateWebApiFeatureSource(unitNamespace, featureName),
             featureNamespace,
             OutputKind.ConsoleApplication,
             "Definitions.cs",
             domain.Reference);
+
         WebApplicationBuilder builder = CreateWebApiBuilder(featureName);
+
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             [$"{featureName}:Hosted:WebApi:MaxRequestBodySize"] = requestLimit.ToString(CultureInfo.InvariantCulture),
         });
+
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, builder);
         Container container = application.GetMuContainer()!;
         container.RegisterInstance(AuditOptions.Default);
@@ -194,14 +202,17 @@ public sealed partial class WhenInitializeIsCalled
         await application.StartAsync();
         string address = GetHostingAddress(application);
         WebApplicationBuilder consumerBuilder = CreateWebApiRemoteBuilder(featureName, address);
+
         _ = consumerBuilder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             [$"{featureName}:Remote:WebApi:MaxResponseContentBufferSize"] = responseLimit.ToString(CultureInfo.InvariantCulture),
             [$"{featureName}:Remote:WebApi:Timeout"] = TimeSpan.FromSeconds(timeoutSeconds).ToString(),
         });
+
         Type contract = feature.Assembly.GetType($"{featureNamespace}.I{featureName}Service", throwOnError: true)!;
         var clients = new List<HttpClient>();
         var tracking = new WebApiTrackingHandler(headerName);
+
         _ = consumerBuilder.Services
             .AddHttpClient(contract.FullName!, client =>
             {
@@ -209,6 +220,7 @@ public sealed partial class WhenInitializeIsCalled
                 clients.Add(client);
             })
             .AddHttpMessageHandler(() => tracking);
+
         await using WebApplication consumer = consumerBuilder.BuildMu(out Container clientContainer);
         _ = InvokeModeRegistration(feature.Assembly, featureNamespace, clientContainer, consumer.Configuration, typeof(IConfiguration));
         _ = clientContainer.RegisterDefaults(consumer.Configuration);
@@ -260,9 +272,11 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(entries.Select(entry => entry.Message.Ledger.Correlation)).IsEquivalentTo([successfulIdentity, failedIdentity]);
         _ = await Assert.That(entries.All(entry => entry.Outcome is not null && entry.Cause is null)).IsTrue();
         _ = await Assert.That(clients.Count).IsEqualTo(expectedRequests);
+
         _ = await Assert.That(clients.All(client => client.BaseAddress == new Uri(address)
             && client.MaxResponseContentBufferSize == responseLimit
             && client.Timeout == TimeSpan.FromSeconds(timeoutSeconds))).IsTrue();
+
         _ = await Assert.That(tracking.Headers).IsEquivalentTo(Enumerable.Repeat(headerValue, expectedRequests));
         _ = await Assert.That(cancellationFailure is OperationCanceledException).IsTrue();
         _ = await Assert.That(container.GetRegistration(service, throwOnFailure: true)!.Lifestyle).IsSameReferenceAs(container.Options.DefaultScopedLifestyle);
@@ -284,6 +298,7 @@ public sealed partial class WhenInitializeIsCalled
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName, countBindings: true), unitNamespace);
         HostingProject first = await CompileHostingProject(CreateHostingFeatureSource(unitNamespace, firstFeature), firstNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
         HostingProject second = await CompileHostingProject(CreateHostingFeatureSource(unitNamespace, secondFeature), secondNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
+
         HostingProject host = await CompileHostingProject(
             CreateHostingHostSource(hostNamespace),
             hostNamespace,
@@ -292,6 +307,7 @@ public sealed partial class WhenInitializeIsCalled
             domain.Reference,
             second.Reference,
             first.Reference);
+
         WebApplicationBuilder builder = CreateWebApiBuilder(firstFeature, secondFeature);
         await using WebApplication application = InvokeHostingBuild(host, hostNamespace, unitName, builder);
         await application.StartAsync();
@@ -299,6 +315,7 @@ public sealed partial class WhenInitializeIsCalled
         WebApplicationBuilder consumerBuilder = CreateWebApiRemoteBuilder(firstFeature, address);
         await using WebApplication consumer = consumerBuilder.BuildMu(out Container container);
         _ = InvokeModeRegistration(first.Assembly, firstNamespace, container, consumer.Configuration, typeof(IConfiguration));
+
         var remote = new Options
         {
             Mode = ModeType.Remote,
@@ -308,6 +325,7 @@ public sealed partial class WhenInitializeIsCalled
                 WebApi = new Remote.WebApiOptions { Address = new Uri(address) },
             },
         };
+
         _ = InvokeModeRegistration(second.Assembly, secondNamespace, container, remote, typeof(Options));
         _ = container.RegisterDefaults(consumer.Configuration);
 
@@ -321,11 +339,13 @@ public sealed partial class WhenInitializeIsCalled
 
         // Assert
         _ = await Assert.That(host.Assembly.EntryPoint).IsNotNull();
+
         _ = await Assert.That(routes).IsEquivalentTo(
         [
             $"/Testing/Executables/{unitName}/{firstFeature}",
             $"/Testing/Executables/{unitName}/{secondFeature}",
         ]);
+
         _ = await Assert.That(bindings).IsEqualTo(expectedBindings);
         _ = await Assert.That(firstResult.IsSuccessful).IsTrue();
         _ = await Assert.That(secondResult.IsSuccessful).IsTrue();
@@ -355,6 +375,7 @@ public sealed partial class WhenInitializeIsCalled
         WebApplicationBuilder builder = CreateWebApiRemoteBuilder(featureName, address);
         var clients = new List<HttpClient>();
         var defaults = new Remote.WebApiOptions();
+
         _ = builder.Services.AddHttpClient(contract.FullName!, client =>
         {
             client.BaseAddress = defaults.Address;
@@ -363,11 +384,13 @@ public sealed partial class WhenInitializeIsCalled
             client.DefaultRequestHeaders.Add(headerName, headerValue);
             clients.Add(client);
         });
+
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             [$"{featureName}:Remote:WebApi:MaxResponseContentBufferSize"] = responseLimit.ToString(CultureInfo.InvariantCulture),
             [$"{featureName}:Remote:WebApi:Timeout"] = TimeSpan.FromSeconds(timeoutSeconds).ToString(),
         });
+
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, builder);
         Container container = application.GetMuContainer()!;
 
@@ -401,9 +424,11 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(ReferenceEquals(next, first)).IsFalse();
         _ = await Assert.That(clients).IsEquivalentTo([firstHttpClient, nextHttpClient]);
         _ = await Assert.That(ReferenceEquals(firstHttpClient, nextHttpClient)).IsFalse();
+
         _ = await Assert.That(clients.All(client => client.BaseAddress == new Uri(address)
             && client.MaxResponseContentBufferSize == responseLimit
             && client.Timeout == TimeSpan.FromSeconds(timeoutSeconds))).IsTrue();
+
         _ = await Assert.That(clients.Select(client => client.DefaultRequestHeaders.GetValues(headerName).Single())).IsEquivalentTo([headerValue, headerValue]);
         _ = await Assert.That(container.ContainerScope.GetDisposables().OfType<HttpClient>()).IsEmpty();
         _ = await Assert.That(container.GetRegistration(contract, throwOnFailure: true)!.Lifestyle).IsSameReferenceAs(container.Options.DefaultScopedLifestyle);
@@ -430,6 +455,7 @@ public sealed partial class WhenInitializeIsCalled
         const ulong expectedReturnedRevision = 18;
         string unitNamespace = $"{HostingAreaNamespace}.{unitName}";
         string featureNamespace = $"{unitNamespace}.{featureName}";
+
         string transitionSource = $$"""
             namespace Muify.Service
             {
@@ -469,6 +495,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
         HostingProject feature = await CompileHostingProject(transitionSource, featureNamespace, OutputKind.ConsoleApplication, "Definitions.cs", domain.Reference);
         await using WebApplication application = InvokeHostingBuild(feature, featureNamespace, featureName, CreateWebApiBuilder(featureName));
@@ -531,6 +558,7 @@ public sealed partial class WhenInitializeIsCalled
         string kind = isService ? "Service" : "Client";
         string contract = isService ? string.Empty : $": I{featureName}Service";
         string context = isService ? "global::Microsoft.AspNetCore.Http.HttpContext context" : "global::System.Threading.CancellationToken cancellationToken";
+
         string source = CreateHostingFeatureSource(unitNamespace, featureName) + $$"""
 
             namespace {{featureNamespace}}
@@ -556,6 +584,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unitName), unitNamespace);
 
         // Act
@@ -620,6 +649,7 @@ public sealed partial class WhenInitializeIsCalled
     private static WebApplicationBuilder CreateWebApiRemoteBuilder(string featureName, string address)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
+
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             [$"{featureName}:Mode"] = nameof(ModeType.Remote),

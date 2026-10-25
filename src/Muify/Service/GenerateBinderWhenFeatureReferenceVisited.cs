@@ -74,9 +74,11 @@
 
             int lineStart = content.LastIndexOf('\n', declaration.SpanStart) + 1;
             string indentation = content.Substring(lineStart, declaration.SpanStart - lineStart);
+
             string lineBreak = declaration.Identifier.TrailingTrivia
                 .First(trivia => trivia.RawKind == (int)SyntaxKind.EndOfLineTrivia)
                 .ToString();
+
             Symbol binder = (Name: "IBinder", Qualifier: "Mu.Serialization");
 
             return content.Insert(declaration.Identifier.Span.End, $"{lineBreak}{indentation}    : {Configuration.Render(binder)}");

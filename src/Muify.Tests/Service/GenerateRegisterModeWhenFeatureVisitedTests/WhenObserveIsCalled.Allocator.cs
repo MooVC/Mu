@@ -123,11 +123,14 @@ public sealed partial class WhenObserveIsCalled
                 }
             }
             """;
+
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
+
         Unit car = TestData.Single.Car._Value
             .IdentifiedBy((Qualification)typeof(Guid))
             .WithMetadata(metadata => metadata.WithAllocator(allocator => allocator
                 .WithDefinition((Name: "Allocator", Qualifier: TestData.Single.Car.Namespace))));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = DefineAllocatorFeature(car, TestData.Single.Register._Value);
 
         // Act
@@ -191,6 +194,7 @@ public sealed partial class WhenObserveIsCalled
                 }
             }
             """;
+
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
         Unit car = TestData.Single.Car._Value.IdentifiedBy((Qualification)(name, qualifier));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = DefineAllocatorFeature(car, TestData.Single.Register._Value);
@@ -269,6 +273,7 @@ public sealed partial class WhenObserveIsCalled
                 }
             }
             """;
+
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
         Unit car = TestData.Single.Car._Value.IdentifiedBy((Qualification)typeof(Guid));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = DefineAllocatorFeature(car, TestData.Single.Unregister._Value);
@@ -347,10 +352,13 @@ public sealed partial class WhenObserveIsCalled
                 }
             }
             """;
+
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
         Unit car = TestData.Single.Car._Value.IdentifiedBy((Qualification)typeof(Guid));
+
         Feature request = TestData.Single.Register._Value.WithMetadata(metadata => metadata
             .WithService((Name: "Service", Qualifier: TestData.Single.Register.Namespace)));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = DefineAllocatorFeature(car, request);
 
         // Act
@@ -410,10 +418,13 @@ public sealed partial class WhenObserveIsCalled
                 }
             }
             """;
+
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
         Unit car = TestData.Single.Car._Value.IdentifiedBy((Qualification)typeof(Guid));
+
         Feature request = TestData.Single.Register._Value.WithMetadata(metadata => metadata
             .WithHandler((Name: "Handler", Qualifier: TestData.Single.Register.Namespace)));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = DefineAllocatorFeature(car, request);
 
         // Act
@@ -429,6 +440,7 @@ public sealed partial class WhenObserveIsCalled
         Model model = TestData.Single.Model;
         Model.Graph.Areas.Area.Units.Unit unit = new(TestData.Single.Units, 0, model, car);
         Model.Graph.Areas.Area.Units.Unit.Features features = new(unit, model, car.Features);
+
         Feature definition = request.WithMetadata(metadata => metadata
             .IsPartial(true)
             .HasRegistrar(false));

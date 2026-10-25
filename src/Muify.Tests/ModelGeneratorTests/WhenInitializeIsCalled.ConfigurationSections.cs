@@ -53,6 +53,7 @@ public sealed partial class WhenInitializeIsCalled
         Type service = assembly.GetType($"{featureNamespace}.{featureName}Service+WebApi+Service", throwOnError: true)!;
         Type contract = assembly.GetType($"{featureNamespace}.I{featureName}Service", throwOnError: true)!;
         Type expectedClient = assembly.GetType($"{featureNamespace}.{featureName}Service+WebApi+Client", throwOnError: true)!;
+
         var settings = new Dictionary<string, string?>
         {
             [$"{sectionName}:Hosted:Ipc"] = nameof(IpcType.WebApi),
@@ -61,6 +62,7 @@ public sealed partial class WhenInitializeIsCalled
             [$"{sectionName}:Remote:Ipc"] = nameof(IpcType.WebApi),
             [$"{sectionName}:Remote:WebApi:Address"] = clientAddress,
         };
+
         string legacySection = string.IsNullOrEmpty(optionsTypeName) ? generatedOptionsName : optionsTypeName;
 
         if (legacySection != sectionName)

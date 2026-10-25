@@ -12,6 +12,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterIpcClient";
+
         const string expected = """
             #nullable enable
 
@@ -60,10 +61,12 @@ public sealed class WhenObserveIsCalled
             """;
 
         var visitor = new GenerateRegisterIpcClientWhenFeatureVisited();
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata
             .HasBase(false)
             .HasIpcHostRegistration(hasOtherRegistrations)
             .HasModeRegistration(hasOtherRegistrations));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
         // Act
@@ -80,6 +83,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expectedHint = "MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterIpcClient";
+
         const string expected = """
             #nullable enable
 
@@ -128,11 +132,13 @@ public sealed class WhenObserveIsCalled
             """;
 
         var visitor = new GenerateRegisterIpcClientWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .HasBase(true)
             .HasOptionsBase(true)
             .WithCharacteristics(characteristics => characteristics.IsClass(true).IsRecord(true))
             .WithQualification((Name: "CustomOptions", Qualifier: "MooVC.Testing.Configuration"));
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata.WithOptions(options));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 

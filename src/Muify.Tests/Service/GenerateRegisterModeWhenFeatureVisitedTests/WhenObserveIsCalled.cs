@@ -166,12 +166,15 @@ public sealed partial class WhenObserveIsCalled
                 }
             }
             """;
+
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .HasBase(true)
             .HasOptionsBase(true)
             .WithCharacteristics(characteristics => characteristics.IsClass(true).IsRecord(true))
             .WithQualification((Name: "CustomOptions", Qualifier: "MooVC.Testing.Configuration"));
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata.WithOptions(options));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
@@ -188,10 +191,12 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .IsPartial(true)
             .WithCharacteristics(characteristics => characteristics.IsClass(true).IsRecord(true))
             .WithQualification((Name: "RegisterOptions", Qualifier: TestData.Single.Register.Namespace));
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata.WithOptions(options));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
@@ -212,11 +217,13 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .HasBase(hasBase)
             .IsPartial(isPartial)
             .WithCharacteristics(characteristics => characteristics.IsClass(isClass).IsRecord(isRecord))
             .WithQualification((Name: "RegisterOptions", Qualifier: TestData.Single.Register.Namespace));
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata.WithOptions(options));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
@@ -236,10 +243,12 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata
             .HasBase(false)
             .HasRegistrar(hasRegistrar)
             .IsPartial(isPartial));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
         // Act
@@ -255,12 +264,14 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
+
         Poco options = Poco.Undefined
             .HasBase(true)
             .HasOptionsBase(true)
             .IsAccessible(false)
             .WithCharacteristics(characteristics => characteristics.IsClass(true).IsRecord(true))
             .WithQualification((Name: "PrivateOptions", Qualifier: TestData.Single.Register.Namespace));
+
         Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata.WithOptions(options));
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 

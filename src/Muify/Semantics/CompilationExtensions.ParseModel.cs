@@ -33,6 +33,7 @@ namespace Muify.Semantics
             {
                 string[] hostSegments = hostNamespace.Split('.');
                 string buildName = $"Build{hostSegments[hostSegments.Length - 2]}";
+
                 Model host = Model.Undefined
                     .For(hostSegments[0])
                     .Named(hostSegments[1])
@@ -101,6 +102,7 @@ namespace Muify.Semantics
             ImmutableArray<Qualification> features = feature.IsUndefined
                 ? ImmutableArray<Qualification>.Empty
                 : ImmutableArray.Create(definition.ToQualification());
+
             bool canBuild = HasCustomFeatureBuildMethod(feature) || CanGenerateFeatureBuildMethod(feature);
             string featureBuildName = !feature.IsUndefined && canBuild ? $"Build{feature.Name}" : string.Empty;
 

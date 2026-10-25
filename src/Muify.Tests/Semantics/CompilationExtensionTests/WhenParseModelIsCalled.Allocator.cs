@@ -15,6 +15,7 @@ public sealed partial class WhenParseModelIsCalled
         const string domainAllocatorName = "DomainAllocator";
         const string featureAllocatorName = "FeatureAllocator";
         const string featureAssemblyName = "MooVC.Testing.Mechanics.Car.Register";
+
         const string domainSource = """
             namespace MooVC.Testing.Mechanics.Car;
 
@@ -24,6 +25,7 @@ public sealed partial class WhenParseModelIsCalled
             [Unit<Guid>]
             public sealed record Car;
             """;
+
         const string domainAllocatorSource = """
             namespace MooVC.Testing.Mechanics.Car;
 
@@ -32,6 +34,7 @@ public sealed partial class WhenParseModelIsCalled
 
             public sealed class DomainAllocator : IAllocator<Guid>;
             """;
+
         const string featureSource = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -43,6 +46,7 @@ public sealed partial class WhenParseModelIsCalled
 
             public sealed class FeatureAllocator : IAllocator<Guid>;
             """;
+
         var domain = CSharpCompilation.Create(
             AssemblyName,
             [
@@ -53,6 +57,7 @@ public sealed partial class WhenParseModelIsCalled
             ],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         var compilation = CSharpCompilation.Create(
             featureAssemblyName,
             [
@@ -62,6 +67,7 @@ public sealed partial class WhenParseModelIsCalled
             ],
             _references.Append(domain.ToMetadataReference()),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         Service expected = Service.Undefined
             .HasRegistrar(false)
             .WithDefinition((

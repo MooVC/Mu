@@ -124,6 +124,7 @@ public sealed class WhenRegisterGrpcClientIsCalled
     {
         // Arrange
         using Container container = CreateContainer(out IScribe scribe);
+
         var options = new Remote.GrpcOptions
         {
             Address = new Uri(FirstAddress),
@@ -190,6 +191,7 @@ public sealed class WhenRegisterGrpcClientIsCalled
         const int dynamicPort = 0;
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         _ = builder.Services.AddMu(out Container serverContainer);
+
         using (serverContainer)
         {
             _ = serverContainer.RegisterGrpcHost<EchoService>(new Hosted.GrpcOptions { Port = dynamicPort });
@@ -203,12 +205,14 @@ public sealed class WhenRegisterGrpcClientIsCalled
             string address = server.Features.Get<IServerAddressesFeature>()!.Addresses.Single();
             var endpoint = new UriBuilder(address) { Host = HostName };
             using Container clientContainer = CreateContainer(out _);
+
             var options = new Remote.GrpcOptions
             {
                 Address = endpoint.Uri,
                 MaxReceiveMessageSize = receiveLimit,
                 MaxSendMessageSize = sendLimit,
             };
+
             _ = clientContainer.RegisterGrpcClient<IFirstContract, FirstClient>(options, (proxy, scribe, timeout) => new(proxy, scribe, timeout));
             using DependencyScope scope = AsyncScopedLifestyle.BeginScope(clientContainer);
             FirstClient client = clientContainer.GetInstance<FirstClient>();

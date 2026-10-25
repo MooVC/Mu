@@ -22,6 +22,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new Project();
+
         Model model = Model.Undefined
             .Defines(area => area
                 .Named(AreaName)
@@ -34,6 +35,7 @@ public sealed class WhenObserveIsCalled
             .For(CompanyName)
             .Named(ModelName)
             .ScopedWithin(scope);
+
         var services = new ServiceCollection();
         _ = services.AddSingleton<IModelVisitor<FeatureGraph, File>>(visitor);
         _ = services.AddModelNavigator();

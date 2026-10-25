@@ -35,6 +35,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 public sealed class OtherAggregateRoot : IRoot<object, Register>;
             }
             """;
+
         const string customSource = """
             namespace MooVC.Testing.Mechanics.Car.Register.Custom
             {
@@ -44,6 +45,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 }
             }
             """;
+
         Qualification expected = hasRoot
             ? (Name: "Policies.Root", Qualifier: $"{AssemblyName}.Custom")
             : Qualification.Unnamed;

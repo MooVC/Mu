@@ -46,6 +46,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string expectedName = "RegisterOptions";
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car.Register;
 
@@ -171,21 +172,25 @@ public sealed partial class WhenParseFeatureModelIsCalled
     {
         // Arrange
         const string optionsAssemblyName = "MooVC.Testing.Configuration";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
             public sealed record Register;
             """;
+
         string optionsSource = $$"""
             namespace {{optionsNamespace}};
 
             {{declaration}}
             """;
+
         var external = CSharpCompilation.Create(
             optionsAssemblyName,
             [CSharpSyntaxTree.ParseText(OptionsSupportSource), CSharpSyntaxTree.ParseText(optionsSource)],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         var compilation = CSharpCompilation.Create(
             AssemblyName,
             [CSharpSyntaxTree.ParseText(SupportSource), CSharpSyntaxTree.ParseText(OptionsSupportSource), CSharpSyntaxTree.ParseText(source)],

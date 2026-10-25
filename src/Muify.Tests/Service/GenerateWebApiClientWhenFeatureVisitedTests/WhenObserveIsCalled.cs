@@ -22,6 +22,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         string expectedHint = $"{domainNamespace}.{featureName}.{featureName}Service.WebApi.Client";
+
         string expected = $$"""
             namespace {{domainNamespace}}.{{featureName}};
 

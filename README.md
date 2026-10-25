@@ -20,6 +20,10 @@ Mu must support building features as self-contained, end-to-end vertical slices.
 
 Mu must embrace automation wherever possible, enabling engineers to concentrate on expressing the domain. The framework should streamline repetitive tasks and provide support for comprehensive automated testing to reduce overhead, increase confidence and accelerate delivery.
 
+## Solution generation
+
+`Mu.Modelling.Components` includes a `Solution` visitor for the model's `Areas` node. It emits a root-level `{Company}.{Model}.slnx`, including `Model.Scope` in the name when set, such as `MooVC.Testing.Payments.Internal.slnx`. The solution contains every generated area, unit, and feature project under the `/src/` solution folder, using the same scoped project names and `src/{Project}/{Project}.csproj` paths as the project visitors. Entries are deduplicated and ordered by project name. An undefined model emits nothing; a named model without projects emits an empty solution.
+
 ## Application composition
 
 `IServiceCollection.AddMu()` registers the shared application services in Simple Injector: the container itself as `IServiceProvider` and singleton `IScribe` and `IScopeManager` implementations. It also configures logging and the asynchronous scoped lifestyle. `WebApplicationBuilder.BuildMu()` uses these shared registrations. `IHostApplicationBuilder.AddMu()` also reads the `Audit` and `Mediation` configuration sections into their corresponding options records to register the auditor and mediator.

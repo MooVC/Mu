@@ -51,6 +51,7 @@ namespace Muify.Serialization
                 $"_ = {Configuration.Render(type)}.Bind(model);")
                 .Block(Configuration.Options, $"if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<{Configuration.Render(type)}>(model))")
                 .ToString()).ToArray();
+
             Snippet bindings = Snippet.From(Configuration.Options, registrations)
                 .Append(Configuration.Options, Snippet.Blank)
                 .Append(Configuration.Options, "return model;");

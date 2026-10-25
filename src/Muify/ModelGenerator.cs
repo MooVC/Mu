@@ -19,6 +19,7 @@ namespace Muify
         {
             IncrementalValueProvider<string> namespaces = context.AnalyzerConfigOptionsProvider.Select((provider, _) =>
                 provider.GlobalOptions.TryGetValue("build_property.RootNamespace", out string rootNamespace) ? rootNamespace : string.Empty);
+
             IncrementalValueProvider<Model> models = context.CompilationProvider.Combine(namespaces)
                 .Select((input, cancellationToken) => input.Left.ParseModel(input.Right, cancellationToken));
 

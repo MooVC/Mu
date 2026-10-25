@@ -21,6 +21,7 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         string expectedHint = $"{domainNamespace}.{featureName}.{featureName}Service.WebApi.Service";
+
         string ledgerCall = featureIndex == 1
             ? "ToLedger(context, register);"
             : $$"""
@@ -28,6 +29,7 @@ public sealed class WhenObserveIsCalled
                                     context,
                                     {{requestName}});
                 """;
+
         string expected = $$"""
             namespace {{domainNamespace}}.{{featureName}};
 

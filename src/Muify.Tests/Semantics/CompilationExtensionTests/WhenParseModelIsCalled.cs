@@ -120,6 +120,7 @@ public sealed partial class WhenParseModelIsCalled
     {
         // Arrange
         const string ReferenceAssemblyName = "Referenced.Assembly";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car;
 

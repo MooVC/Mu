@@ -18,6 +18,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string featureAssemblyName = "MooVC.Testing.Mechanics.Car.Open";
         const int expectedRegistrations = 1;
+
         const string source = """
             namespace Muify.Domain
             {
@@ -44,6 +45,7 @@ public sealed partial class WhenInitializeIsCalled
                 public sealed partial record Open;
             }
             """;
+
         const string customSource = """
             namespace MooVC.Testing.Mechanics.Car.Open
             {
@@ -127,6 +129,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(hasCustomComponents ? source + customSource : source, featureAssemblyName);
         Type aggregate = assembly.GetType($"{AssemblyName}.Car", throwOnError: true)!;
         Type request = assembly.GetType($"{featureAssemblyName}.Open", throwOnError: true)!;
@@ -145,6 +148,7 @@ public sealed partial class WhenInitializeIsCalled
         object[] repeatedInvariants;
         object[] repeatedTransforms;
         object[] transforms;
+
         using (Scope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             invariants = container.GetAllInstances(invariantContract).ToArray();

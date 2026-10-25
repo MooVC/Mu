@@ -19,6 +19,7 @@ public sealed class WhenRegisterAuditorIsCalled
         Container result = explicitlyNull
             ? subject.RegisterAuditor(options: default)
             : subject.RegisterAuditor();
+
         IAuditor first = subject.GetInstance<IAuditor>();
         IAuditor second = subject.GetInstance<IAuditor>();
 
@@ -103,10 +104,12 @@ public sealed class WhenRegisterAuditorIsCalled
     {
         // Arrange
         using var subject = new Container();
+
         var values = new Dictionary<string, string?>
         {
             [$"Audit:{nameof(AuditOptions.Type)}"] = nameof(AuditorType.InMemory),
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act
@@ -126,10 +129,12 @@ public sealed class WhenRegisterAuditorIsCalled
         // Arrange
         const string invalidType = "UnknownAuditor";
         using var subject = new Container();
+
         var values = new Dictionary<string, string?>
         {
             [$"Audit:{nameof(AuditOptions.Type)}"] = invalidType,
         };
+
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act

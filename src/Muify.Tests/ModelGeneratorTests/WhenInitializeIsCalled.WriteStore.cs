@@ -19,6 +19,7 @@ public sealed partial class WhenInitializeIsCalled
         const string sectionName = "WriteStore";
         const string unitAssemblyName = "MooVC.Testing.Mechanics.VehicleWriteStore";
         const string unitTypeName = $"{unitAssemblyName}.VehicleWriteStore";
+
         const string source = """
             namespace Muify.Domain
             {
@@ -43,6 +44,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         Assembly assembly = await CompileRegistrar(source, unitAssemblyName);
         Type aggregate = assembly.GetType(unitTypeName, throwOnError: true)!;
         Type contract = typeof(IWriteStore<,>).MakeGenericType(aggregate, typeof(Guid));

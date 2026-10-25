@@ -49,6 +49,7 @@ public sealed partial class WhenInitializeIsCalled
         Type marker = assembly.GetType($"{featureNamespace}.{markerName}", throwOnError: true)!;
         Type service = assembly.GetType($"{featureNamespace}.{featureName}Service+Grpc+Service", throwOnError: true)!;
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
+
         var settings = new Dictionary<string, string?>
         {
             [$"{optionsName}:{nameof(Options.Mode)}"] = mode.ToString(),
@@ -58,6 +59,7 @@ public sealed partial class WhenInitializeIsCalled
             [$"{optionsName}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.MaxReceiveMessageSize)}"] = receiveLimit.ToString(),
             [$"{optionsName}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.MaxSendMessageSize)}"] = sendLimit.ToString(),
         };
+
         _ = builder.Configuration.AddInMemoryCollection(settings);
         await using WebApplication application = builder.BuildMu(out Container container);
 
@@ -110,11 +112,13 @@ public sealed partial class WhenInitializeIsCalled
         Type firstService = firstAssembly.GetType($"{firstNamespace}.{firstFeature}Service+Grpc+Service", throwOnError: true)!;
         Type secondService = secondAssembly.GetType($"{secondNamespace}.{secondFeature}Service+Grpc+Service", throwOnError: true)!;
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
+
         var settings = new Dictionary<string, string?>
         {
             [$"{firstOptions}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.Port)}"] = dynamicPort,
             [$"{secondOptions}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.Port)}"] = dynamicPort,
         };
+
         _ = builder.Configuration.AddInMemoryCollection(settings);
         await using WebApplication application = builder.BuildMu(out Container container);
         RegisterBuildWriteStore(container, firstAggregate);
@@ -197,6 +201,7 @@ public sealed partial class WhenInitializeIsCalled
         string unitName = isPublic ? "VehicleBuildPublic" : "VehicleBuildPrivate";
         string featureNamespace = GetBuildFeatureNamespace(unitName, featureName);
         string visibility = isPublic ? "public" : "private";
+
         string source = CreateBuildFeatureSource(unitName, featureName) + $$"""
 
             namespace {{featureNamespace}}
@@ -212,6 +217,7 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         CSharpCompilation compilation = CreateBuildCompilation(source, featureNamespace);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
 
@@ -275,9 +281,11 @@ public sealed partial class WhenInitializeIsCalled
     private static string CreateBuildFeatureSource(string unitName, string featureName, bool hasCustomRegistrar = false)
     {
         string unitNamespace = $"{BuildAreaNamespace}.{unitName}";
+
         string requestDeclaration = hasCustomRegistrar
             ? $"public sealed record {featureName} : global::Mu.Modelling.Behavior.Creational<global::{unitNamespace}.{unitName}>, global::Mu.Serialization.IBinder, global::Mu.Composition.IRegistrar"
             : $"public sealed partial record {featureName}";
+
         string registrar = hasCustomRegistrar
             ? $$"""
                 {

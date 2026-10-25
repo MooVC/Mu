@@ -126,8 +126,10 @@ public sealed partial class WhenInitializeIsCalled
                 public sealed record CustomOptions : OptionsBase;
             }
             """;
+
         CSharpCompilation compilation = CreateOptionsCompilation(string.Empty)
             .AddSyntaxTrees(CSharpSyntaxTree.ParseText(source));
+
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
 
         // Act
@@ -141,6 +143,7 @@ public sealed partial class WhenInitializeIsCalled
     private static CSharpCompilation CreateOptionsCompilation(string declaration, bool isPartialFeature = true)
     {
         string partial = isPartialFeature ? "partial" : string.Empty;
+
         string source = $$"""
             namespace MooVC.Testing.Mechanics.Car
             {

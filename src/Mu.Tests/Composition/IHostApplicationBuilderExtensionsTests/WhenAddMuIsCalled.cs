@@ -29,12 +29,14 @@ public sealed class WhenAddMuIsCalled
             {
                 [$"Mediation:{nameof(MediationOptions.Type)}"] = nameof(MediatorType.InMemory),
             };
+
             _ = subject.Configuration.AddInMemoryCollection(values);
         }
 
         IHandler<TestQuery, string> handler = Substitute.For<IHandler<TestQuery, string>>();
         var useCase = new TestQuery(TestData.Identity, TestData.ProposedAt);
         Result<string> expected = TestData.ResultValue;
+
         _ = handler
             .Handle(Arg.Any<Intent<TestQuery>>(), Arg.Any<CancellationToken>())
             .Returns(call => Task.FromResult(((Intent<TestQuery>)call[0]).Yields(expected)));
@@ -53,6 +55,7 @@ public sealed class WhenAddMuIsCalled
         _ = await Assert.That(mediator).IsTypeOf<InMemoryMediator>();
         _ = await Assert.That(auditor).IsTypeOf<InMemoryAuditor>();
         _ = await Assert.That(result).IsSameReferenceAs(expected);
+
         _ = await handler.Received(1).Handle(
             Arg.Is<Intent<TestQuery>>(intent => ReferenceEquals(intent.UseCase, useCase)),
             CancellationToken.None);
@@ -64,10 +67,12 @@ public sealed class WhenAddMuIsCalled
         // Arrange
         const string invalidType = "UnknownMediator";
         var subject = new HostApplicationBuilder();
+
         var values = new Dictionary<string, string?>
         {
             [$"Mediation:{nameof(MediationOptions.Type)}"] = invalidType,
         };
+
         _ = subject.Configuration.AddInMemoryCollection(values);
 
         // Act

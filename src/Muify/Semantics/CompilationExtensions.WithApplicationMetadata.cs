@@ -93,6 +93,7 @@ namespace Muify.Semantics
             INamedTypeSymbol applicationExtensions = compilation.Assembly.GetTypeByMetadataName($"{applicationNamespace}.WebApplicationExtensions");
             INamedTypeSymbol builderExtensions = compilation.Assembly.GetTypeByMetadataName($"{applicationNamespace}.WebApplicationBuilderExtensions");
             INamedTypeSymbol binder = compilation.Assembly.GetTypeByMetadataName($"{applicationNamespace}.Binder");
+
             ImmutableArray<Poco> sharedTypes = isSharedProject
                 ? compilation.GetSharedTypes(applicationNamespace)
                 : ImmutableArray<Poco>.Empty;

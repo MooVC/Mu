@@ -67,6 +67,7 @@ public sealed partial class WhenInitializeIsCalled
         Result<Guid> result;
         Exception? directFailure;
         Exception? unrelatedFailure;
+
         using (Scope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             result = await ExecuteAllocatedFeature(container, request);
@@ -98,6 +99,7 @@ public sealed partial class WhenInitializeIsCalled
         container.Options.DefaultScopedLifestyle = new AsyncScopedLifestyle();
         container.Options.EnableAutoVerification = false;
         Registration registration = Lifestyle.Singleton.CreateRegistration(() => allocator, container);
+
         container.RegisterConditional<IAllocator<Guid>>(
             registration,
             context => context.HasConsumer && context.Consumer.ImplementationType == consumer);
@@ -149,6 +151,7 @@ public sealed partial class WhenInitializeIsCalled
         // Arrange
         const string allocatorName = "GuidAllocator";
         const string registrarHint = $"{AllocatorFeatureAssemblyName}.ContainerExtensions.RegisterMode.g.cs";
+
         const string domainSource = """
             namespace Muify.Domain
             {
@@ -163,6 +166,7 @@ public sealed partial class WhenInitializeIsCalled
                 public sealed record Car : Mu.Modelling.State.Aggregate;
             }
             """;
+
         const string featureSource = """
             namespace Muify.Service
             {
@@ -195,20 +199,24 @@ public sealed partial class WhenInitializeIsCalled
                 }
             }
             """;
+
         var domain = CSharpCompilation.Create(
             AssemblyName,
             [CSharpSyntaxTree.ParseText(domainSource)],
             _references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         using var stream = new MemoryStream();
         var emitted = domain.Emit(stream);
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         stream.Position = 0;
+
         var compilation = CSharpCompilation.Create(
             AllocatorFeatureAssemblyName,
             [CSharpSyntaxTree.ParseText(featureSource)],
             _references.Append(MetadataReference.CreateFromStream(stream)),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
 
         // Act

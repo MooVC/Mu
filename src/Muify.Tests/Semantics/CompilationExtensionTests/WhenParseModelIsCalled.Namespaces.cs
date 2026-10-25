@@ -36,6 +36,7 @@ public sealed partial class WhenParseModelIsCalled
         string unitNamespace = $"{areaNamespace}.{unitName}";
         string attribute = hasAttribute ? "[global::Muify.Domain.Unit<global::System.Guid>]" : string.Empty;
         string inheritance = hasAttribute ? string.Empty : ": IntermediateAggregate";
+
         string source = $$"""
             namespace {{unitNamespace}};
 
@@ -44,6 +45,7 @@ public sealed partial class WhenParseModelIsCalled
             {{attribute}}
             public sealed partial record Car {{inheritance}};
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(unitNamespace, source)
             .AddSyntaxTrees(CSharpSyntaxTree.ParseText(AttributeSource));
 
@@ -77,6 +79,7 @@ public sealed partial class WhenParseModelIsCalled
         string unitNamespace = $"{areaNamespace}.Car";
         string featureNamespace = $"{unitNamespace}.{featureName}";
         string attribute = kind == "NonMutational" ? "NonMutational" : $"{kind}<Changed>";
+
         string source = $$"""
             namespace {{unitNamespace}}
             {
@@ -91,6 +94,7 @@ public sealed partial class WhenParseModelIsCalled
                 public sealed record Changed;
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(featureNamespace, source);
 
         // Act
@@ -129,6 +133,7 @@ public sealed partial class WhenParseModelIsCalled
         string unitNamespace = $"{areaNamespace}.Car";
         string featureNamespace = $"{unitNamespace}.Open";
         string inheritance = isIndirect ? "IntermediateRequest" : "global::Mu.Modelling.Behavior.Causal";
+
         string source = $$"""
             namespace Mu.Modelling.Behavior
             {
@@ -147,6 +152,7 @@ public sealed partial class WhenParseModelIsCalled
                 public sealed partial record Open : {{inheritance}};
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(featureNamespace, source);
 
         // Act
@@ -201,6 +207,7 @@ public sealed partial class WhenParseModelIsCalled
         const string areaNamespace = "MooVC.Testing.Platform.Payments.Mechanics";
         const string unitNamespace = $"{areaNamespace}.Car";
         string projectNamespace = isFeature ? $"{unitNamespace}.Open" : unitNamespace;
+
         const string source = $$"""
             namespace {{unitNamespace}}
             {
@@ -213,6 +220,7 @@ public sealed partial class WhenParseModelIsCalled
                 public sealed partial record Open;
             }
             """;
+
         CSharpCompilation compilation = CreateApplicationCompilation(assemblyName, source);
 
         // Act
@@ -232,11 +240,13 @@ public sealed partial class WhenParseModelIsCalled
     {
         // Arrange
         const string referenceAssemblyName = "External.Domain";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car;
 
             public sealed record Car : global::Mu.Modelling.State.Aggregate;
             """;
+
         MetadataReference reference = await CreateApplicationReference(referenceAssemblyName, source);
         CSharpCompilation compilation = CreateApplicationCompilation(AssemblyName).AddReferences(reference);
 

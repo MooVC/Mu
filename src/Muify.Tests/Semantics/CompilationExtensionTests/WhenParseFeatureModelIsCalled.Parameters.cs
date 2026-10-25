@@ -11,6 +11,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
         // Arrange
         const string privatePayload = "PrivatePayload";
         const string publicPayload = "PublicPayload";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {
@@ -34,6 +35,7 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 }
             }
             """;
+
         string[] expected = [privatePayload, publicPayload];
 
         // Act

@@ -30,6 +30,7 @@ The project enforces strong C# coding conventions through `.editorconfig`, [Styl
 - Avoid `#region` pragmas.
 - Avoid abrieviations in names, except for well-known acronyms (e.g., `Http`, `Xml`).
 - Avoid placing a newline character at the end of files.
+- Separate multiline statements from neighboring statements with a blank line. Do not add a blank line before the first statement or after the last statement in a block. This rule applies to repository source, not generated code.
 - Avoid qualified types, use `using` directives instead or an alias if necessary.
 - Avoid single-letter names, even for loop variables.
 - File may not end with a newline character.

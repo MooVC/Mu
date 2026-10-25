@@ -70,6 +70,7 @@ public sealed partial class WhenInitializeIsCalled
     {
         // Arrange
         const string featureAssemblyName = "MooVC.Testing.Mechanics.Car.Search";
+
         const string source = """
             namespace MooVC.Testing.Mechanics.Car
             {

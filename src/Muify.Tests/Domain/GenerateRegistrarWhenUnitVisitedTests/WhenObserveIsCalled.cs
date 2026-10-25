@@ -138,11 +138,13 @@ public sealed class WhenObserveIsCalled
             """;
 
         var visitor = new GenerateRegistrarWhenUnitVisited();
+
         Unit car = TestData.Single.Car._Value
             .IdentifiedBy(identity is null ? Qualification.Unnamed : (Qualification)identity)
             .WithMetadata(metadata => metadata
                 .IsPartial(true)
                 .HasRegistrar(false));
+
         Model.Graph.Areas.Area.Units.Unit unit = new(TestData.Single.Units, 0, TestData.Single.Model, car);
 
         // Act

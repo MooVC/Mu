@@ -25,6 +25,7 @@
             Symbol response = Symbol.Undefined
                 .Named((Name: "Result", Qualifier: "Mu"))
                 .WithArguments(result);
+
             Symbol contract = ($"I{feature._Value.Name}Service", Qualifier.Unqualified);
             Symbol guard = (Name: "Guard", Qualifier: "Ardalis.GuardClauses");
 

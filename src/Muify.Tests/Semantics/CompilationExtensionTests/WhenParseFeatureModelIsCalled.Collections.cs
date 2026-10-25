@@ -71,16 +71,19 @@ public sealed partial class WhenParseFeatureModelIsCalled
                 }
             }
             """;
+
         Qualification[] expectedInvariants =
         [
             (Name: "PlainInvariant", Qualifier: AssemblyName),
             (Name: "Rules.Check", Qualifier: AssemblyName),
         ];
+
         Qualification[] expectedTransforms =
         [
             (Name: "CustomTransform", Qualifier: $"{AssemblyName}.Custom"),
             (Name: "PlainTransform", Qualifier: AssemblyName),
         ];
+
         Qualification[] expectedRegistrars =
         [
             (Name: "CustomTransform", Qualifier: $"{AssemblyName}.Custom"),
