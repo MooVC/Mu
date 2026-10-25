@@ -50,7 +50,7 @@ public sealed class WhenRegisterAuditorIsCalled
     public async Task GivenUndefinedAuditorTypeThenRegistersDefaultAuditor()
     {
         // Arrange
-        const int undefinedType = int.MaxValue;
+        const string undefinedType = "CustomAuditor";
         using var subject = new Container();
         var options = new AuditOptions { Type = (AuditorType)undefinedType };
 
@@ -121,7 +121,7 @@ public sealed class WhenRegisterAuditorIsCalled
     }
 
     [Test]
-    public async Task GivenInvalidConfiguredTypeThenThrowsInvalidOperationException()
+    public async Task GivenCustomConfiguredTypeThenRegistersDefaultAuditor()
     {
         // Arrange
         const string invalidType = "UnknownAuditor";
@@ -133,10 +133,11 @@ public sealed class WhenRegisterAuditorIsCalled
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act
-        Exception? exception = Capture(() => _ = subject.RegisterAuditor(configuration));
+        _ = subject.RegisterAuditor(configuration);
+        IAuditor auditor = subject.GetInstance<IAuditor>();
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<InvalidOperationException>();
+        _ = await Assert.That(auditor).IsTypeOf<InMemoryAuditor>();
     }
 
     [Test]

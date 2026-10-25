@@ -1,7 +1,18 @@
 ﻿namespace Mu.Configuration;
 
-public enum ModeType
+using System.ComponentModel;
+using Monify;
+
+[Monify<string>]
+[TypeConverter(typeof(StringValueTypeConverter<ModeType>))]
+public sealed partial record ModeType
 {
-    Hosted = 0,
-    Remote = 1,
+    public static readonly ModeType Hosted = new(nameof(Hosted));
+
+    public static readonly ModeType Remote = new(nameof(Remote));
+
+    public override string ToString()
+    {
+        return _value;
+    }
 }

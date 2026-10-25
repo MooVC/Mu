@@ -59,7 +59,7 @@ public sealed class WhenAddMuIsCalled
     }
 
     [Test]
-    public async Task GivenInvalidConfiguredMediatorTypeThenThrowsInvalidOperationException()
+    public async Task GivenCustomConfiguredMediatorTypeThenRegistersDefaultMediator()
     {
         // Arrange
         const string invalidType = "UnknownMediator";
@@ -71,23 +71,14 @@ public sealed class WhenAddMuIsCalled
         _ = subject.Configuration.AddInMemoryCollection(values);
 
         // Act
-        Exception? exception = Capture(() => _ = subject.AddMu());
+        using Container container = subject.AddMu();
+        container.RegisterInstance<IHandler<TestQuery, string>>(Substitute.For<IHandler<TestQuery, string>>());
+        using IHost host = subject.Build();
+        _ = host.Services.UseSimpleInjector(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
+        IMediator mediator = container.GetInstance<IMediator>();
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<InvalidOperationException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(mediator).IsTypeOf<InMemoryMediator>();
     }
 }

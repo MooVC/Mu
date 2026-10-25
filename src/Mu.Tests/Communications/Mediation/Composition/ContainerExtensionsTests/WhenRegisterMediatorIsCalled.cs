@@ -55,7 +55,7 @@ public sealed class WhenRegisterMediatorIsCalled
     public async Task GivenUndefinedMediatorTypeThenRegistersDefaultMediator()
     {
         // Arrange
-        const int undefinedType = int.MaxValue;
+        const string undefinedType = "CustomMediator";
         using Container subject = CreateContainer();
         var options = new MediationOptions { Type = (MediatorType)undefinedType };
 
@@ -153,7 +153,7 @@ public sealed class WhenRegisterMediatorIsCalled
     }
 
     [Test]
-    public async Task GivenInvalidConfiguredTypeThenThrowsInvalidOperationException()
+    public async Task GivenCustomConfiguredTypeThenRegistersDefaultMediator()
     {
         // Arrange
         const string invalidType = "UnknownMediator";
@@ -165,10 +165,12 @@ public sealed class WhenRegisterMediatorIsCalled
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Act
-        Exception? exception = Capture(() => _ = subject.RegisterMediator(configuration));
+        _ = subject.RegisterMediator(configuration);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(subject);
+        IMediator mediator = subject.GetInstance<IMediator>();
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<InvalidOperationException>();
+        _ = await Assert.That(mediator).IsTypeOf<InMemoryMediator>();
     }
 
     [Test]

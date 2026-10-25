@@ -2,7 +2,7 @@ namespace Mu.Configuration.OptionsTests;
 
 using System.Text.Json;
 
-public sealed class WhenSerializeIsCalled
+public sealed partial class WhenSerializeIsCalled
 {
     [Test]
     public async Task GivenDisabledMessageLimitsWhenDeserializedThenHostedAndRemoteLimitsRemainNull()

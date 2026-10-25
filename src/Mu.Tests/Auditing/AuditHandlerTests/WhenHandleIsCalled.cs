@@ -3,10 +3,47 @@ namespace Mu.Auditing.AuditHandlerTests;
 using Mu.Auditing.Configuration;
 using Mu.Communications.Mediation;
 using Mu.Communications.Messaging;
+using Mu.Modelling.Behavior;
 using Mu.Testing;
 
 public sealed class WhenHandleIsCalled
 {
+    [Test]
+    [Arguments(false, nameof(AuditOperationScope.All), Scope.Internal, true)]
+    [Arguments(false, nameof(AuditOperationScope.All), Scope.External, true)]
+    [Arguments(false, nameof(AuditOperationScope.External), Scope.Internal, false)]
+    [Arguments(false, nameof(AuditOperationScope.External), Scope.External, true)]
+    [Arguments(true, nameof(AuditOperationScope.All), Scope.Internal, true)]
+    [Arguments(true, nameof(AuditOperationScope.All), Scope.External, true)]
+    [Arguments(true, nameof(AuditOperationScope.External), Scope.Internal, false)]
+    [Arguments(true, nameof(AuditOperationScope.External), Scope.External, true)]
+    public async Task GivenAnOperationSelectionWhenItsScopeMatchesThenAuditingFollowsTheConfiguredPolicy(bool isMutational, string selectedScope, Scope scope, bool expectedAudit)
+    {
+        // Arrange
+        const int expectedCalls = 1;
+        IAuditor auditor = Substitute.For<IAuditor>();
+        IScopeManager manager = Substitute.For<IScopeManager>();
+        _ = manager.Scope.Returns(scope);
+        IHandler<UseCase, string> next = Substitute.For<IHandler<UseCase, string>>();
+        UseCase useCase = isMutational ? new TestData.TestMutation() : new TestQuery();
+        var intent = new Intent<UseCase>(TestData.CreateLedger(), TestData.PreparedAt, useCase);
+        Outcome<string> outcome = intent.Yields<string>(TestData.ResultValue);
+        var operation = new AuditOperationScope(selectedScope);
+        var options = new AuditOptions { Mutational = operation, NonMutational = operation };
+        _ = next.Handle(intent, CancellationToken.None).Returns(Task.FromResult(outcome));
+        _ = auditor.Capture(intent, CancellationToken.None).Returns(Task.FromResult(TestData.Identity));
+        var subject = new AuditHandler<UseCase, string>(auditor, options, manager, next);
+
+        // Act
+        Outcome<string> result = await subject.Handle(intent, CancellationToken.None);
+
+        // Assert
+        _ = await Assert.That(result).IsSameReferenceAs(outcome);
+        _ = await next.Received(expectedCalls).Handle(intent, CancellationToken.None);
+        _ = await auditor.Received(expectedAudit ? expectedCalls : 0).Capture(intent, CancellationToken.None);
+        await auditor.Received(expectedAudit ? expectedCalls : 0).Complete(TestData.Identity, outcome, CancellationToken.None);
+    }
+
     [Test]
     public async Task GivenNextHandlerSucceedsThenCaptureAndCompleteAreCalled()
     {

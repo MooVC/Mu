@@ -1,8 +1,20 @@
 namespace Mu.Configuration;
 
-public enum IpcType
+using System.ComponentModel;
+using Monify;
+
+[Monify<string>]
+[TypeConverter(typeof(StringValueTypeConverter<IpcType>))]
+public sealed partial record IpcType
 {
-    None = 0,
-    Grpc = 1,
-    WebApi = 2,
+    public static readonly IpcType Grpc = new(nameof(Grpc));
+
+    public static readonly IpcType None = new(nameof(None));
+
+    public static readonly IpcType WebApi = new(nameof(WebApi));
+
+    public override string ToString()
+    {
+        return _value;
+    }
 }

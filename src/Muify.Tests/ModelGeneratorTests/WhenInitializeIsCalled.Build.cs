@@ -26,11 +26,11 @@ public sealed partial class WhenInitializeIsCalled
     private const string BuildExtensionType = "WebApplicationExtensions";
 
     [Test]
-    [Arguments(ModeType.Hosted, IpcType.Grpc)]
-    [Arguments(ModeType.Hosted, IpcType.None)]
-    [Arguments(ModeType.Remote, IpcType.Grpc)]
-    [Arguments(ModeType.Remote, IpcType.None)]
-    public async Task GivenAnExplicitCustomRegistrarWhenModeAndIpcAreConfiguredThenOnlyHostedGrpcMapsItsEndpoints(ModeType mode, IpcType ipc)
+    [Arguments(nameof(ModeType.Hosted), nameof(IpcType.Grpc))]
+    [Arguments(nameof(ModeType.Hosted), nameof(IpcType.None))]
+    [Arguments(nameof(ModeType.Remote), nameof(IpcType.Grpc))]
+    [Arguments(nameof(ModeType.Remote), nameof(IpcType.None))]
+    public async Task GivenAnExplicitCustomRegistrarWhenModeAndIpcAreConfiguredThenOnlyHostedGrpcMapsItsEndpoints(string modeValue, string ipcValue)
     {
         // Arrange
         const string featureName = "Open";
@@ -40,6 +40,8 @@ public sealed partial class WhenInitializeIsCalled
         const int expectedRegistrations = 1;
         const int receiveLimit = 1024;
         const int sendLimit = 2048;
+        ModeType mode = modeValue;
+        IpcType ipc = ipcValue;
         string unitName = $"VehicleBuild{mode}{ipc}";
         string featureNamespace = GetBuildFeatureNamespace(unitName, featureName);
         Assembly assembly = await CompileRegistrar(CreateBuildFeatureSource(unitName, featureName, hasCustomRegistrar: true), featureNamespace);

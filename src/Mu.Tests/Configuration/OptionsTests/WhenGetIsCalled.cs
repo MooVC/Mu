@@ -4,7 +4,7 @@ using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Mu.Testing;
 
-public sealed class WhenGetIsCalled
+public sealed partial class WhenGetIsCalled
 {
     [Test]
     public async Task GivenFeatureSettingsThenInheritedHostedAndRemoteWebApiSettingsAreBound()

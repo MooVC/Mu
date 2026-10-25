@@ -1,7 +1,19 @@
 ﻿namespace Mu.Auditing.Configuration;
 
-public enum AuditOperationScope
+using System.ComponentModel;
+using Monify;
+using Mu.Configuration;
+
+[Monify<string>]
+[TypeConverter(typeof(StringValueTypeConverter<AuditOperationScope>))]
+public sealed partial record AuditOperationScope
 {
-    All = 0,
-    External = 1,
+    public static readonly AuditOperationScope All = new(nameof(All));
+
+    public static readonly AuditOperationScope External = new(nameof(External));
+
+    public override string ToString()
+    {
+        return _value;
+    }
 }

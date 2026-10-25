@@ -29,6 +29,10 @@ public sealed partial class WhenInitializeIsCalled
 
     private const string ModeRegistrationMethod = "RegisterMode";
 
+    private const string UnsupportedIpc = "CustomIpc";
+
+    private const string UnsupportedMode = "CustomMode";
+
     [Test]
     [Arguments(false)]
     [Arguments(true)]
@@ -300,16 +304,25 @@ public sealed partial class WhenInitializeIsCalled
     }
 
     [Test]
-    [Arguments(ModeType.Hosted, IpcType.None)]
-    [Arguments(ModeType.Remote, IpcType.None)]
-    [Arguments((ModeType)int.MaxValue, IpcType.Grpc)]
-    public async Task GivenUnsupportedModeOrIpcThenRegistrationThrowsNotSupportedException(ModeType mode, IpcType ipc)
+    [Arguments(nameof(ModeType.Hosted), nameof(IpcType.None), false)]
+    [Arguments(nameof(ModeType.Hosted), nameof(IpcType.None), true)]
+    [Arguments(nameof(ModeType.Remote), nameof(IpcType.None), false)]
+    [Arguments(nameof(ModeType.Remote), nameof(IpcType.None), true)]
+    [Arguments(nameof(ModeType.Hosted), UnsupportedIpc, false)]
+    [Arguments(nameof(ModeType.Hosted), UnsupportedIpc, true)]
+    [Arguments(nameof(ModeType.Remote), UnsupportedIpc, false)]
+    [Arguments(nameof(ModeType.Remote), UnsupportedIpc, true)]
+    [Arguments(UnsupportedMode, nameof(IpcType.Grpc), false)]
+    [Arguments(UnsupportedMode, nameof(IpcType.Grpc), true)]
+    public async Task GivenUnsupportedModeOrIpcThenRegistrationThrowsNotSupportedException(string modeValue, string ipcValue, bool fromConfiguration)
     {
         // Arrange
         const string unitPrefix = "VehicleUnsupported";
         const string ipcMessage = "The configured IPC transport is not supported.";
         const string modeMessage = "The configured feature mode is not supported.";
-        string unitName = $"{unitPrefix}{mode}";
+        ModeType mode = modeValue;
+        IpcType ipc = ipcValue;
+        string unitName = $"{unitPrefix}{modeValue}{ipcValue}{fromConfiguration}";
         string featureNamespace = GetModeFeatureNamespace(unitName);
         Assembly assembly = await CompileRegistrar(CreateModeFeatureSource(unitName), featureNamespace);
         Type aggregate = assembly.GetType($"{ModeAreaNamespace}.{unitName}.{unitName}", throwOnError: true)!;
@@ -320,13 +333,21 @@ public sealed partial class WhenInitializeIsCalled
             Remote = new Remote { Ipc = ipc },
         };
         using Container container = CreateModeContainer(aggregate);
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [$"Open:{nameof(Options.Mode)}"] = modeValue,
+            [$"Open:{nameof(Options.Hosted)}:{nameof(Hosted.Ipc)}"] = ipcValue,
+            [$"Open:{nameof(Options.Remote)}:{nameof(Remote.Ipc)}"] = ipcValue,
+        }).Build();
+        object argument = fromConfiguration ? configuration : options;
+        Type argumentType = fromConfiguration ? typeof(IConfiguration) : typeof(Options);
 
         // Act
-        Exception? failure = CaptureModeFailure(() => _ = InvokeModeRegistration(assembly, featureNamespace, container, options, typeof(Options)));
+        Exception? failure = CaptureModeFailure(() => _ = InvokeModeRegistration(assembly, featureNamespace, container, argument, argumentType));
 
         // Assert
         _ = await Assert.That(failure).IsTypeOf<NotSupportedException>();
-        _ = await Assert.That(failure!.Message).IsEqualTo(mode is ModeType.Hosted or ModeType.Remote ? ipcMessage : modeMessage);
+        _ = await Assert.That(failure!.Message).IsEqualTo(mode == ModeType.Hosted || mode == ModeType.Remote ? ipcMessage : modeMessage);
     }
 
     [Test]

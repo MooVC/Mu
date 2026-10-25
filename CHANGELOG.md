@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Replace configuration selection enums with string-backed `Monify<string>` records and public static readonly instances, preserving named selections in configuration and JSON while allowing custom string values.
 - Load configuration sections using options type names without their trailing `Options` suffix, including generated feature options and the shared `Audit`, `Mediation`, and `WriteStore` settings.
 - Format generated registrars and feature build extensions with consistent spacing between registration stages and wrapped options defaults.
 - Create scoped Web API HTTP clients through `IHttpClientFactory`, using the fully qualified feature service interface as the client name; preserve host-configured headers and handlers, apply feature transport settings, and dispose clients with their scope while pooling handlers.

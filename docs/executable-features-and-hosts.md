@@ -41,6 +41,8 @@ await app.RunAsync();
 
 Hosted features run their domain registrar before their feature registrar. Missing persistence services use an in-memory stream and reflection-based aggregate replay; missing shared services use the in-memory auditor and mediator. Feature options determine whether the application hosts a mapped gRPC or Web API service or consumes a remote feature. Configuration sections, including transport ports, limits, addresses, and timeouts, are read from the builder's configuration.
 
+Mode, IPC transport, auditor, mediator, write-store, and audit-operation selections use string-backed records annotated with `Monify<string>`. Each defined selection has a public static readonly instance, including `ModeType.Hosted`, `ModeType.Remote`, `IpcType.None`, `IpcType.Grpc`, and `IpcType.WebApi`. Use these instances in code and their string names in configuration. JSON serializes selections as strings; numeric enum values are no longer used. Custom strings remain available for application-specific selections, and generated mode and IPC registrations reject values they do not support.
+
 ## Web API transport
 
 Set the feature's `Hosted.Ipc` or `Remote.Ipc` to `WebApi` to select HTTP and JSON. gRPC remains the default. Muify generates `{Feature}Service.WebApi.Service` and `{Feature}Service.WebApi.Client`, preserving existing implementations of those types. The client implements the same `I{Feature}Service` interface used by the other transports. Existing IPC registrations and application build extensions can still override the generated composition.
