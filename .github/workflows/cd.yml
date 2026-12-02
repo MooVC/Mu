@@ -18,14 +18,16 @@ env:
 
 permissions:
   contents: read
-  packages: write
-  pull-requests: write
 
 jobs:
 
   build:
     name: Build, Test & Publish
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
     outputs:
       semantic: ${{ steps.version.outputs.semantic }}
 
@@ -108,15 +110,25 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+    - name: Log in to NuGet with Trusted Publishing
+      if: ${{ github.event_name != 'workflow_dispatch' || !inputs.deprecate_only }}
+      id: nuget_login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+
     - name: Publish Packages to NuGet
       if: ${{ github.event_name != 'workflow_dispatch' || !inputs.deprecate_only }}
       run: dotnet nuget push './artifacts/Mu*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
       env:
-        NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
 
   unlist:
     name: Unlist Previous Pre-release Package Versions
     runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
     needs: build
     if: ${{ needs.build.result == 'success' }}
     env:
@@ -129,13 +141,13 @@ jobs:
         name: nuget-packages
         path: ./artifacts
 
-    - name: Unlist Previous Pre-release Versions on NuGet
-      env:
-        NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    - name: Find Previous Pre-release Versions to Unlist
+      id: unlist_candidates
       run: |
         $ErrorActionPreference = 'Stop'
         $currentVersion = ($env:CURRENT_VERSION -split '\+')[0].ToLowerInvariant()
         $packages = Get-ChildItem -Path ./artifacts -Filter Mu*.nupkg
+        $packagesToUnlist = @()
         if (-not $packages) {
           throw 'No NuGet packages found to determine package IDs.'
         }
@@ -234,11 +246,43 @@ jobs:
               continue
             }
 
-            Write-Host "Unlisting $packageId $previousVersionText."
-            dotnet nuget delete $packageId $previousVersionText --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --non-interactive
-            if ($LASTEXITCODE -ne 0) {
-              throw "Unable to unlist $packageId $previousVersionText."
+            $packagesToUnlist += [pscustomobject]@{
+              PackageId = $packageId
+              Version = $previousVersionText
             }
+          }
+        }
+
+        $unlistPath = Join-Path $env:RUNNER_TEMP 'nuget-unlist.json'
+        ConvertTo-Json -InputObject $packagesToUnlist | Set-Content -LiteralPath $unlistPath -Encoding utf8
+        if ($packagesToUnlist.Count -gt 0) {
+          'has_unlists=true' >> $env:GITHUB_OUTPUT
+        }
+      shell: pwsh
+
+    - name: Log in to NuGet with Trusted Publishing
+      if: ${{ steps.unlist_candidates.outputs.has_unlists == 'true' }}
+      id: nuget_login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+
+    - name: Unlist Previous Pre-release Versions on NuGet
+      if: ${{ steps.unlist_candidates.outputs.has_unlists == 'true' }}
+      env:
+        NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $unlistPath = Join-Path $env:RUNNER_TEMP 'nuget-unlist.json'
+        $packagesToUnlist = Get-Content -LiteralPath $unlistPath -Raw | ConvertFrom-Json
+
+        foreach ($package in $packagesToUnlist) {
+          $packageId = $package.PackageId
+          $previousVersionText = $package.Version
+          Write-Host "Unlisting $packageId $previousVersionText."
+          dotnet nuget delete $packageId $previousVersionText --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --non-interactive
+          if ($LASTEXITCODE -ne 0) {
+            throw "Unable to unlist $packageId $previousVersionText."
           }
         }
       shell: pwsh

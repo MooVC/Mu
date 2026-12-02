@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Keep Muify's immutable collections dependency compatible with Visual Studio's Roslyn host so feature generation produces domain events such as `Opened` in the editor.
 - Generate root-level SLNX solution files from the model, including scoped area, unit, and feature projects with deterministic ordering and deduplicated paths.
 - Replace configuration selection enums with string-backed `Monify<string>` records and public static readonly instances, preserving named selections in configuration and JSON while allowing custom string values.
 - Load configuration sections using options type names without their trailing `Options` suffix, including generated feature options and the shared `Audit`, `Mediation`, and `WriteStore` settings.

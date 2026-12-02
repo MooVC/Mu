@@ -20,6 +20,7 @@ All types of contributions are encouraged and valued. See the [Table of Contents
   - [Suggesting Enhancements](#suggesting-enhancements)
   - [Your First Code Contribution](#your-first-code-contribution)
   - [Improving The Documentation](#improving-the-documentation)
+- [Publishing Releases](#publishing-releases)
 - [Styleguides](#styleguides)
   - [Commit Messages](#commit-messages)
 - [Join The Project Team](#join-the-project-team)
@@ -193,6 +194,19 @@ All tests should pass if the setup is correct.
 Contributions to the documentation are crucial in making Mu more accessible and useful to everyone. While the [README.md](README.md) provides basic usage examples, there is significant potential for improvement.
 
 All public and internal methods in the code are commented to aid in the extension and maintenance of the library. However, a dedicated contributor's guide would be a valuable addition to help new contributors navigate the project more effectively.
+
+## Publishing Releases
+
+The [CD workflow](workflows/cd.yml) uses [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for publishing packages and unlisting previous prerelease versions. GitHub Packages uses the workflow's `GITHUB_TOKEN`.
+
+Before running a release, configure the following:
+
+1. On nuget.org, create a trusted publishing policy for the account or organization that owns the `Mu*` packages. Set **Repository Owner** to `MooVC`, **Repository** to `Mu`, and **Workflow File** to `cd.yml` (without `.github/workflows/`). Leave **Environment** empty because the workflow does not declare one. Allow publishing packages/new versions and unlisting/relisting package versions for the owned `Mu*` packages.
+2. Set the GitHub repository or organization Actions variable `NUGET_USER` to the individual NuGet profile name that created the policy. Use the profile name, rather than an email address or the package-owner organization name.
+
+The workflow requests a short-lived API key immediately before publishing and a separate key after all package-indexing waits, immediately before unlisting. Both jobs have `id-token: write` to request GitHub OIDC tokens. The stored `NUGET_API_KEY` secret is no longer used and can be removed after the first successful release with trusted publishing.
+
+Manual runs with `deprecate_only` enabled still build, test, and pack the release, skip publishing, and unlist previous prerelease versions using trusted publishing.
 
 ## Styleguides
 
