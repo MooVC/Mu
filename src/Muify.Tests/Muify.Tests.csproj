@@ -25,17 +25,9 @@
     <PackageReference Include="System.Collections.Immutable" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Mu.Modelling\Mu.Modelling.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\Mu.Modelling.Testing\Mu.Modelling.Testing.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
     <ProjectReference Include="..\Mu\Mu.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="Mu.Modelling">
-      <HintPath>..\Mu.Modelling\bin\$(Configuration)\netstandard2.0\Mu.Modelling.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="Mu.Modelling.Testing">
-      <HintPath>..\Mu.Modelling.Testing\bin\$(Configuration)\netstandard2.0\Mu.Modelling.Testing.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Service\GenerateBuildExtensionWhenFeatureVisitedTests\" />

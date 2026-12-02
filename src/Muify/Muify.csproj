@@ -9,7 +9,7 @@
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnalyzerDependencies</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Ardalis.GuardClauses" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="Ardalis.GuardClauses" VersionOverride="5.0.0" GeneratePathProperty="true" PrivateAssets="all" />
     <PackageReference Include="MooVC" GeneratePathProperty="true" PrivateAssets="all" />
     <PackageReference Include="MooVC.Modelling" GeneratePathProperty="true" PrivateAssets="all" />
     <PackageReference Include="MooVC.Syntax" GeneratePathProperty="true" PrivateAssets="all" />
