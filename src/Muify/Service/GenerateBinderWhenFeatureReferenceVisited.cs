@@ -1,10 +1,7 @@
 ﻿namespace Muify.Service
 {
     using System.Collections.Generic;
-    using System.Linq;
     using System.Text.RegularExpressions;
-    using Microsoft.CodeAnalysis.CSharp;
-    using Microsoft.CodeAnalysis.CSharp.Syntax;
     using MooVC;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
@@ -48,7 +45,6 @@
                 .ToSnippet(Configuration.Options);
 
             content = NormalizeRecordStructDeclarations(content);
-            content = ApplyBinderInterface(content, poco);
 
             yield return new File(content, $"{poco.Qualification.Qualifier}.{poco.Qualification.Moniker}.Binder");
         }
@@ -56,32 +52,6 @@
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature.Metadata.References.Poco poco)
         {
             return Generate(poco._Value);
-        }
-
-        private static string ApplyBinderInterface(string content, Poco poco)
-        {
-            if (!poco.Characteristics.IsStruct)
-            {
-                return content;
-            }
-
-            // MooVC's struct renderer omits interfaces, so preserve its output and add the binder contract.
-            TypeDeclarationSyntax declaration = CSharpSyntaxTree.ParseText(content)
-                .GetRoot()
-                .DescendantNodes()
-                .OfType<TypeDeclarationSyntax>()
-                .Single(type => GetMoniker(type) == poco.Qualification.Moniker.ToString());
-
-            int lineStart = content.LastIndexOf('\n', declaration.SpanStart) + 1;
-            string indentation = content.Substring(lineStart, declaration.SpanStart - lineStart);
-
-            string lineBreak = declaration.Identifier.TrailingTrivia
-                .First(trivia => trivia.RawKind == (int)SyntaxKind.EndOfLineTrivia)
-                .ToString();
-
-            Symbol binder = (Name: "IBinder", Qualifier: "Mu.Serialization");
-
-            return content.Insert(declaration.Identifier.Span.End, $"{lineBreak}{indentation}    : {Configuration.Render(binder)}");
         }
 
         private static Snippet ApplyBindings(Poco poco)
@@ -137,17 +107,6 @@
             }
 
             return Builder.New<Definition>().For<Class>(_ => (Class)declaration);
-        }
-
-        private static string GetMoniker(TypeDeclarationSyntax declaration)
-        {
-            IEnumerable<string> names = declaration.Ancestors()
-                .OfType<TypeDeclarationSyntax>()
-                .Reverse()
-                .Select(type => type.Identifier.ValueText)
-                .Append(declaration.Identifier.ValueText);
-
-            return string.Join(".", names);
         }
 
         private static Name GetName(Poco poco)

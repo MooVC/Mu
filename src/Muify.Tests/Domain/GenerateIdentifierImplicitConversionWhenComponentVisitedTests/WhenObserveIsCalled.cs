@@ -17,7 +17,7 @@ public sealed class WhenObserveIsCalled
 
             partial class Wheel
             {
-                public static implicit operator Locations(Wheel subject)
+                public static implicit operator global::MooVC.Testing.Mechanics.Car.Locations(Wheel subject)
                 {
                     _ = Guard.Against.Null(subject, message: "The subject to convert to its identifier must be provided.");
 

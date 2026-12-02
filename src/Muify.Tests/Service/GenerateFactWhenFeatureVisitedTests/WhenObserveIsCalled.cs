@@ -44,7 +44,7 @@ public sealed class WhenObserveIsCalled
 
                 public string Model { get; init; }
 
-                public static implicit operator Registered(Register subject)
+                public static implicit operator Registered(global::MooVC.Testing.Mechanics.Car.Register.Register subject)
                 {
                     return new Registered(subject.Doors, subject.Make, subject.Model);
                 }
@@ -90,7 +90,7 @@ public sealed class WhenObserveIsCalled
                 {
                 }
 
-                public static implicit operator Registered(Register subject)
+                public static implicit operator Registered(global::MooVC.Testing.Mechanics.Car.Register.Register subject)
                 {
                     return new Registered();
                 }
