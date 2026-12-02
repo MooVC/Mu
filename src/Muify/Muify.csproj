@@ -1,0 +1,214 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <GetTargetPathDependsOn>$(GetTargetPathDependsOn);GetDependencyTargetPaths</GetTargetPathDependsOn>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoPackageAnalysis>true</NoPackageAnalysis>
+    <NoWarn>$(NoWarn);NU1608;SA1315</NoWarn>
+    <IsRoslynProject>true</IsRoslynProject>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnalyzerDependencies</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ardalis.GuardClauses" VersionOverride="5.0.0" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="MooVC" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="MooVC.Modelling" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="MooVC.Syntax" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="MooVC.Syntax.CSharp" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="System.Collections.Immutable" GeneratePathProperty="true" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mu.Modelling\Mu.Modelling.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\build\Mu.Executables.props" Pack="true" PackagePath="build\Muify.props;buildTransitive\Muify.props" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Domain\AggregateConstructorAnalyzer.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AggregateConstructorAnalyzer.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Domain\GenerateIdentifierImplicitConversionWhenComponentVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateIdentifierImplicitConversionWhenComponentVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Domain\IdentityAttributeAnalyzer.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>IdentityAttributeAnalyzer.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Domain\UnitAttributeAnalyzer.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>UnitAttributeAnalyzer.Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Domain\AggregateConstructorAnalyzer.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>AggregateConstructorAnalyzer.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Domain\GenerateIdentifierImplicitConversionWhenComponentVisited.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateIdentifierImplicitConversionWhenComponentVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Domain\IdentityAttributeAnalyzer.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>IdentityAttributeAnalyzer.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Domain\UnitAttributeAnalyzer.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>UnitAttributeAnalyzer.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="Microsoft.CodeAnalysis.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <Target Name="GetDependencyTargetPaths" Condition="'$(IncludeAnalyzerDependencies)' == 'true'" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <TargetPathWithTargetPlatformMoniker Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' AND '%(ReferenceCopyLocalPaths.Filename)' != '$(AssemblyName)' AND !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Microsoft.CodeAnalysis'))" IncludeRuntimeDependency="false" />
+    </ItemGroup>
+  </Target>
+  <Target Name="PackAnalyzerDependencies" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_AnalyzerDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' AND '%(ReferenceCopyLocalPaths.Filename)' != '$(AssemblyName)' AND !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Microsoft.CodeAnalysis'))" />
+      <TfmSpecificPackageFile Include="$(OutputPath)\$(AssemblyName).pdb" PackagePath="analyzers/dotnet/cs" />
+      <TfmSpecificPackageFile Include="@(_AnalyzerDependency)" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <Compile Update="Semantics\ITypeSymbolExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ITypeSymbolExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Semantics\ITypeSymbolExtensions.Resources.resx">
+      <LogicalName>Muify.Semantics.ITypeSymbolExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ITypeSymbolExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Service\GenerateGrpcClientWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateGrpcClientWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateGrpcClientWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateGrpcClientWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateGrpcClientWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateWebApiClientWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateWebApiClientWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateWebApiClientWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateWebApiClientWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateWebApiClientWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateWebApiServiceWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateWebApiServiceWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateWebApiServiceWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateWebApiServiceWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateWebApiServiceWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateGrpcServiceWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateGrpcServiceWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateGrpcServiceWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateGrpcServiceWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateGrpcServiceWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateServiceWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateServiceWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateServiceWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateServiceWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateServiceWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Service\GenerateRegisterModeWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateRegisterModeWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateRegisterModeWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateRegisterModeWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateRegisterModeWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateRegisterIpcHostWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateRegisterIpcHostWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateRegisterIpcHostWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateRegisterIpcHostWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateRegisterIpcHostWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Service\GenerateRegisterIpcClientWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateRegisterIpcClientWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateRegisterIpcClientWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateRegisterIpcClientWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateRegisterIpcClientWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Service\GenerateBuildExtensionWhenFeatureVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateBuildExtensionWhenFeatureVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Service\GenerateBuildExtensionWhenFeatureVisited.Resources.resx">
+      <LogicalName>Muify.Service.GenerateBuildExtensionWhenFeatureVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateBuildExtensionWhenFeatureVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Hosting\GenerateBuildExtensionWhenHostVisited.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerateBuildExtensionWhenHostVisited.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Hosting\GenerateBuildExtensionWhenHostVisited.Resources.resx">
+      <LogicalName>Muify.Hosting.GenerateBuildExtensionWhenHostVisited.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerateBuildExtensionWhenHostVisited.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,157 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+    <LangVersion Condition="'$(TargetFramework)' == 'netstandard2.0'">7.3</LangVersion>
+    <LangVersion Condition="'$(TargetFramework)' != 'netstandard2.0'">latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>IDE0161</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Mu.Modelling.Testing</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Muify</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Muify.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Fluentify">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Monify">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="MooVC.Modelling" />
+    <PackageReference Include="MooVC.Syntax.CSharp" />
+    <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="Valuify">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Model.Graph.Areas.Area.cs">
+      <DependentUpon>Model.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Graph.Areas.Area.Components.Component.cs">
+      <DependentUpon>Model.Graph.Areas.Area.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Graph.Areas.Area.Lists.List.cs">
+      <DependentUpon>Model.Graph.Areas.Area.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Graph.Areas.Area.Units.Unit.cs">
+      <DependentUpon>Model.Graph.Areas.Area.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Graph.Areas.Area.Units.Unit.Components.Component.cs">
+      <DependentUpon>Model.Graph.Areas.Area.Units.Unit.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Graph.Areas.Area.Units.Unit.Features.Feature.cs">
+      <DependentUpon>Model.Graph.Areas.Area.Units.Unit.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Graph.Areas.Area.Units.Unit.Lists.List.cs">
+      <DependentUpon>Model.Graph.Areas.Area.Units.Unit.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Model.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Model.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\ClassExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ClassExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\FieldExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>FieldExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\ParameterExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ParameterExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\PropertyExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PropertyExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\RecordExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>RecordExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\StructExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>StructExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\CSharp\SymbolExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>SymbolExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Syntax\Project\ProjectExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ProjectExtensions.Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Model.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Model.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\ClassExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ClassExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\FieldExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>FieldExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\ParameterExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ParameterExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\PropertyExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>PropertyExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\RecordExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>RecordExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\StructExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>StructExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\CSharp\SymbolExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>SymbolExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Syntax\Project\ProjectExtensions.Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ProjectExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Identity.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Identity.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Identity.Resources.resx">
+      <LogicalName>Mu.Modelling.Identity.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Identity.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

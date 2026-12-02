@@ -1,0 +1,59 @@
+﻿namespace Mu.Modelling.Components.Domain;
+
+using System.Collections.Immutable;
+using MooVC;
+using MooVC.Modelling;
+using MooVC.Syntax;
+using MooVC.Syntax.Project;
+using Mu.Modelling.Components.Syntax.Project;
+using Builder = MooVC.Syntax.Builder;
+using Extensions = MooVC.Syntax.CSharp.Extensions;
+using Template = MooVC.Syntax.Project.Project;
+
+internal sealed class Project
+    : IModelVisitor<Model.Graph.Areas.Area, File>,
+      IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
+{
+    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area area, CancellationToken cancellationToken)
+    {
+        return Create(area._Value.Description, kernel: string.Empty, area.ProjectName, area.Projects);
+    }
+
+    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit, CancellationToken cancellationToken)
+    {
+        string kernel = string.Empty;
+
+        if (unit.HasKernel)
+        {
+            kernel = unit.KernelName;
+        }
+
+        return Create(unit._Value.Description, kernel, unit.ProjectName, unit.Projects);
+    }
+
+    private static async IAsyncEnumerable<File> Create(Description description, string kernel, string project, ImmutableArray<Qualifier> projects)
+    {
+        string content = Builder
+            .New<Template>()
+            .DescribedAs(description)
+            .ForkOn(
+                _ => string.IsNullOrEmpty(kernel),
+                @true: _ => _,
+                @false: kernel => kernel.WithItemGroups(group => group
+                    .WithProject($"{Folders.Source}/{kernel}/{kernel}.{Extensions.Project}")))
+            .ForkOn(
+                _ => projects.IsDefaultOrEmpty,
+                @true: _ => _,
+                @false: project => project
+                    .WithItemGroups(group => group
+                        .Enumerate(project => group.WithProject($"{Folders.Source}/{project}/{project}.{Extensions.Project}"), projects)))
+            .WithItemGroups(group => group
+                .WithPackage(nameof(Mu))
+                .WithPackage("Muify", muify => muify
+                    .WithMetadata("PrivateAssets", "all")
+                    .WithMetadata("IncludeAssets", "runtime; build; native; contentfiles; analyzers; buildtransitive")))
+            .ToString();
+
+        yield return new File(content, Extensions.Project, project, $"{Folders.Source}/{project}/");
+    }
+}

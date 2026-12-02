@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RoslynVersion>5.12.0</RoslynVersion>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ardalis.GuardClauses" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
+      <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="$(RoslynVersion)" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" VersionOverride="$(RoslynVersion)" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" VersionOverride="$(RoslynVersion)" PrivateAssets="all" />
+    <PackageReference Include="MooVC" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
+      <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="MooVC.Modelling" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
+      <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="MooVC.Syntax" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
+      <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="MooVC.Syntax.CSharp" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
+      <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.Collections.Immutable" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mu.Modelling\Mu.Modelling.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\Mu.Modelling.Testing\Mu.Modelling.Testing.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\Mu\Mu.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Service\GenerateBuildExtensionWhenFeatureVisitedTests\" />
+  </ItemGroup>
+</Project>
