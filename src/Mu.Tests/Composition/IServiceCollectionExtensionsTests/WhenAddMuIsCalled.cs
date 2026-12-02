@@ -54,8 +54,9 @@ public sealed class WhenAddMuIsCalled
         // Arrange
         var services = new ServiceCollection();
 
-        Action<SimpleInjectorAddOptions>? options = configureOptions ? _ => { }
-        : default;
+        Action<SimpleInjectorAddOptions>? options = configureOptions
+            ? _ => { }
+            : default;
 
         _ = services.AddMu(out Container container, options: options);
         _ = container.RegisterMediator();

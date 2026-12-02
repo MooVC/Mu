@@ -26,11 +26,14 @@ public static class Response
 
         return new()
         {
-            Failures = [.. result.Failures.Select(failure => new Response<T>.Failure
-            {
-                ErrorMessage = failure.ErrorMessage,
-                MemberNames = [.. failure.MemberNames],
-            })],
+            Failures =
+            [
+                .. result.Failures.Select(failure => new Response<T>.Failure
+                {
+                    ErrorMessage = failure.ErrorMessage,
+                    MemberNames = [.. failure.MemberNames],
+                }),
+            ],
         };
     }
 }

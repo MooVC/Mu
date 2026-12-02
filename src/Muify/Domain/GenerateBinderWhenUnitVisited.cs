@@ -1,7 +1,6 @@
 namespace Muify.Domain
 {
     using System.Collections.Generic;
-    using System.Linq;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;

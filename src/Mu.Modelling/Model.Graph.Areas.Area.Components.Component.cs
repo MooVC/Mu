@@ -4,7 +4,7 @@
 
     public partial class Model
     {
-        public static partial class Graph
+        public partial class Graph
         {
             public partial class Areas
             {
