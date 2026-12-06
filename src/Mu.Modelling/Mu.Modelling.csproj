@@ -29,6 +29,7 @@
     </PackageReference>
     <PackageReference Include="MooVC.Modelling" />
     <PackageReference Include="MooVC.Syntax.CSharp" />
+    <PackageReference Include="System.Collections.Immutable" />
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="Valuify">
       <PrivateAssets>all</PrivateAssets>
