@@ -18,7 +18,7 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0" />
     <PackageVersion Include="Monify" Version="1.9.1" />
-    <PackageVersion Include="MooVC" Version="10.1.1" />
+    <PackageVersion Include="MooVC" Version="10.1.2" />
     <PackageVersion Include="MooVC.Modelling" Version="10.1.2" />
     <PackageVersion Include="MooVC.Syntax" Version="10.1.2" />
     <PackageVersion Include="MooVC.Syntax.CSharp" Version="10.1.2" />
