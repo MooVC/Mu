@@ -6,6 +6,7 @@ using global::Grpc.AspNetCore.Server;
 using global::Grpc.Core;
 using global::Grpc.Net.Client;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,8 @@ public sealed class WhenRegisterGrpcHostIsCalled
     private const int DynamicPort = 0;
 
     private const string HostName = "localhost";
+
+    private const int MaximumPortAttempts = 3;
 
     private const string PayloadValue = "A message that exceeds the configured hosted message-size limit.";
 
@@ -153,35 +156,48 @@ public sealed class WhenRegisterGrpcHostIsCalled
     [Arguments(true)]
     public async Task GivenTwoServicesAfterTheApplicationIsBuiltThenEachDistinctConfiguredPortIsStarted(bool sharePort)
     {
-        // Arrange
-        WebApplicationBuilder builder = WebApplication.CreateBuilder();
-        await using WebApplication host = builder.BuildMu(out Container container);
-        int firstPort = GetAvailablePort();
-        int secondPort = sharePort ? firstPort : GetAvailablePort();
-
-        while (!sharePort && secondPort == firstPort)
+        for (int attempt = 1; attempt <= MaximumPortAttempts; attempt++)
         {
-            secondPort = GetAvailablePort();
+            // Arrange
+            WebApplicationBuilder builder = WebApplication.CreateBuilder();
+            await using WebApplication host = builder.BuildMu(out Container container);
+            using TcpListener firstListener = ReservePort();
+            using TcpListener? secondListener = sharePort ? null : ReservePort();
+            int firstPort = ((IPEndPoint)firstListener.LocalEndpoint).Port;
+            int secondPort = secondListener is null ? firstPort : ((IPEndPoint)secondListener.LocalEndpoint).Port;
+            var first = new Hosted.GrpcOptions { Port = firstPort };
+            var second = new Hosted.GrpcOptions { Port = secondPort };
+
+            // Act
+            _ = container.RegisterGrpcHost<FirstService>(first);
+            _ = container.RegisterGrpcHost<SecondService>(second);
+            bool wasLocked = container.IsLocked;
+            firstListener.Stop();
+            secondListener?.Stop();
+
+            try
+            {
+                await host.StartAsync();
+            }
+            catch (IOException exception) when (attempt < MaximumPortAttempts && exception.InnerException is AddressInUseException)
+            {
+                // A different process may claim a port between releasing it and Kestrel binding.
+                // Retry only that specific collision, with a new host and new reservations.
+                continue;
+            }
+
+            IServer server = host.Services.GetRequiredService<IServer>();
+            ICollection<string> addresses = server.Features.Get<IServerAddressesFeature>()!.Addresses;
+            int[] ports = addresses.Select(address => new Uri(address).Port).ToArray();
+
+            // Assert
+            _ = await Assert.That(wasLocked).IsFalse();
+            _ = await Assert.That(builder.Services.IsReadOnly).IsTrue();
+            _ = await Assert.That(ports.Length).IsEqualTo(sharePort ? 1 : 2);
+            _ = await Assert.That(ports).Contains(firstPort);
+            _ = await Assert.That(ports).Contains(secondPort);
+            return;
         }
-
-        var first = new Hosted.GrpcOptions { Port = firstPort };
-        var second = new Hosted.GrpcOptions { Port = secondPort };
-
-        // Act
-        _ = container.RegisterGrpcHost<FirstService>(first);
-        _ = container.RegisterGrpcHost<SecondService>(second);
-        bool wasLocked = container.IsLocked;
-        await host.StartAsync();
-        IServer server = host.Services.GetRequiredService<IServer>();
-        ICollection<string> addresses = server.Features.Get<IServerAddressesFeature>()!.Addresses;
-        int[] ports = addresses.Select(address => new Uri(address).Port).ToArray();
-
-        // Assert
-        _ = await Assert.That(wasLocked).IsFalse();
-        _ = await Assert.That(builder.Services.IsReadOnly).IsTrue();
-        _ = await Assert.That(ports.Length).IsEqualTo(sharePort ? 1 : 2);
-        _ = await Assert.That(ports).Contains(firstPort);
-        _ = await Assert.That(ports).Contains(secondPort);
     }
 
     [Test]
@@ -268,14 +284,14 @@ public sealed class WhenRegisterGrpcHostIsCalled
         }
     }
 
-    private static int GetAvailablePort()
+    private static TcpListener ReservePort()
     {
-        var listener = new TcpListener(IPAddress.Loopback, DynamicPort);
+        TcpListener listener = Socket.OSSupportsIPv6
+            ? TcpListener.Create(DynamicPort)
+            : new TcpListener(IPAddress.Any, DynamicPort);
         listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
 
-        return port;
+        return listener;
     }
 
     public sealed class FirstService
