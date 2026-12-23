@@ -42,6 +42,7 @@ jobs:
       with:
         dotnet-version: |
           10.0.x
+          11.0.x
 
     - name: Cache NuGet Packages
       uses: actions/cache@v6.1.0
@@ -96,6 +97,10 @@ jobs:
 
     - name: Pack Solution
       run: dotnet pack ${{ env.solution }} --configuration ${{ env.configuration }} --no-build --output ./artifacts -p:Version=${{ env.semantic }} -p:PackageVersion=${{ env.semantic }} -p:BuildProjectReferences=false
+
+    - name: Generate, build and run a scaffolded application
+      shell: pwsh
+      run: ./scripts/Test-Scaffold.ps1 -Packages ./artifacts -Version ${{ env.semantic }}
 
     - name: Upload Packages
       uses: actions/upload-artifact@v7

@@ -3,7 +3,6 @@ namespace Muify.ModelGeneratorTests;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Net;
-using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -509,8 +508,7 @@ public sealed partial class WhenInitializeIsCalled
         var expectedTargetIdentity = Guid.Parse(targetIdentityText);
         DateTimeOffset expectedProposed = DateTimeOffset.Parse(proposedText, CultureInfo.InvariantCulture);
         DateTimeOffset expectedReturnedAt = DateTimeOffset.Parse(returnedAtText, CultureInfo.InvariantCulture);
-        ConstructorInfo constructor = typeof(Reference<Guid>).GetConstructor(BindingFlags.NonPublic | BindingFlags.Instance, binder: default, [typeof(Guid), typeof(ulong)], modifiers: default)!;
-        var target = (Reference<Guid>)constructor.Invoke([expectedTargetIdentity, expectedTargetRevision]);
+        var target = new Reference<Guid>(expectedTargetIdentity, expectedTargetRevision);
         Type requestType = feature.Assembly.GetType($"{featureNamespace}.{featureName}", throwOnError: true)!;
         Type contract = feature.Assembly.GetType($"{featureNamespace}.I{featureName}Service", throwOnError: true)!;
         object request = Activator.CreateInstance(requestType)!;

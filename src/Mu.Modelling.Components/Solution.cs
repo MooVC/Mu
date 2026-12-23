@@ -11,11 +11,11 @@ using ModellingFeature = Mu.Modelling.Feature;
 internal sealed class Solution
     : IModelVisitor<Model.Graph.Areas, File>
 {
-    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas areas, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        Model model = areas._Root;
+        Model model = instance._Root;
 
         if (model.IsUndefined)
         {
@@ -25,7 +25,7 @@ internal sealed class Solution
         var modelNamespace = new Qualifier(ImmutableArray.Create(model.Company, model.Name)
             .AddRange(model.Scope.ToImmutableArray()));
 
-        string[] projects = GetProjects(areas, modelNamespace, cancellationToken)
+        string[] projects = GetProjects(instance, modelNamespace, cancellationToken)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(project => project, StringComparer.Ordinal)
             .ToArray();

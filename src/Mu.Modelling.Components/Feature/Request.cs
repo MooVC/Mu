@@ -1,51 +1,38 @@
 ﻿namespace Mu.Modelling.Components.Feature;
 
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using MooVC;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
-using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 
 internal sealed class Request
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
 {
-    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        Mutational mutation = instance._Value.Mutational;
+        string attributeName = mutation.Type.IsCreational ? "CreationalAttribute" : "TransitionalAttribute";
+
         var content = Builder
             .New<Definition>()
-            .For<Record>(record => Parameterize(feature, record)
-                .DescribedAs(feature._Value.Description)
+            .For<Record>(record => record
+                .DescribedAs(instance._Value.Description)
                 .ForkOn(
-                    _ => feature._Value.Type.IsMutational,
-                    @true: record => record.AttributedWith(type => type
-                        .ForkOn(
-                            _ => feature._Value.Mutational.Type.IsCreational,
-                            @true: type => type.Named((Name: "CreationalAttribute", Qualifier: "Muify.Service")),
-                            @false: type => type.Named((Name: "TransitionalAttribute", Qualifier: "Muify.Service")))
-                        .WithArguments((Name: nameof(feature._Value.Mutational.Fact), Value: $"\"{feature._Value.Mutational.Fact}\""))),
-                    @false: record => record
-                        .AttributedWith(attribute => attribute
-                            .Named((Name: "NonMutationalAttribute", Qualifier: "Muify.Service"))))
-                .Named(feature._Value.Name))
-            .From(feature.Namespace)
-            .ImportReferences(feature.Namespace)
-            .ToSnippet(feature._Root.Options);
+                    _ => instance._Value.Type.IsMutational,
+                    @true: record => record.AttributedWith(attribute => attribute
+                        .Named(name => name
+                            .Named((Name: attributeName, Qualifier: "Muify.Service"))
+                            .WithArguments((Name: mutation.Fact, Qualifier: instance.Namespace)))),
+                    @false: record => record.AttributedWith(attribute => attribute
+                        .Named((Name: "NonMutationalAttribute", Qualifier: "Muify.Service"))))
+                .Named(instance._Value.Name)
+                .WithProperties(instance._Value.Parameters))
+            .From(instance.Namespace)
+            .ImportReferences(instance.Namespace)
+            .ToSnippet(instance._Root.Options);
 
-        yield return new File(content, Extensions.Code, feature._Value.Name, $"{Folders.Source}/{feature.ProjectName}/");
-    }
-
-    private static Record Parameterize(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature, Record record)
-    {
-        if (feature._Value.Type.IsMutational && feature._Value.Mutational.Type.IsTransitional)
-        {
-            record = record.WithParameters(identity => identity
-                .Named(nameof(feature.Features.Unit._Value.Identity))
-                .OfType(feature.Features.Unit._Value.Identity.GetSymbol(feature.Namespace)));
-        }
-
-        return record.WithParameters(feature._Value.Parameters);
+        yield return new File(content, Extensions.Code, instance._Value.Name, $"{Folders.Source}/{instance.ProjectName}/");
     }
 }

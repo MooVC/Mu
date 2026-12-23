@@ -8,32 +8,16 @@ using Mu.Modelling.Testing;
 public sealed class WhenObserveIsCalled
 {
     [Test]
-    public async Task GivenAFeatureWhenCreationThenCreationalDefinitionIsReturned()
+    public async Task GivenACreationWithoutExplicitResultsThenTheDefaultIdentityResultIsPreserved()
     {
         // Arrange
         var visitor = new Result();
-
-        const string content = """
-            namespace MooVC.Testing.Mechanics.Car.Register;
-
-            using System.ComponentModel;
-
-            public sealed partial record Register
-            {
-                public sealed partial record Result([Description("The Identity of the Newly Created Car")] Registration Identity);
-            }
-            """;
-
-        var expected = new File(content, "cs", "Register.Result", "src/MooVC.Testing.Mechanics.Car.Register/");
 
         // Act
         IAsyncEnumerable<File> results = visitor.Observe(TestData.Single.Register, CancellationToken.None);
 
         // Assert
-        _ = await Assert.That(results).HasCount(1);
-        File item = await results.FirstAsync();
-        _ = expected.ToString();
-        _ = await Assert.That(item).IsEqualTo(expected);
+        _ = await Assert.That(results).IsEmpty();
     }
 
     [Test]

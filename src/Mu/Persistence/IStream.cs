@@ -8,12 +8,16 @@ using Mu.Modelling.State;
 /// <summary>
 /// Defines the append-only event stream for aggregate facts.
 /// </summary>
+/// <remarks>
+/// Each committed fact advances its identity's revision by one, starting at one.
+/// A batch shares a commit timestamp. Reads return each identity's events in ascending revision order.
+/// </remarks>
 /// <typeparam name="TIdentity">The aggregate identity type.</typeparam>
 public interface IStream<TIdentity>
     where TIdentity : struct
 {
     /// <summary>
-    /// Appends facts for an existing aggregate revision.
+    /// Appends facts only when the current stream revision matches the supplied revision.
     /// </summary>
     /// <returns>The time at which the facts are deemed to be committed to the stream.</returns>
     Task<DateTimeOffset> Append(IEnumerable<Fact> facts, TIdentity identity, Revision revision, CancellationToken cancellationToken);

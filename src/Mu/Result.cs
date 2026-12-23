@@ -73,7 +73,7 @@ public sealed partial record Result<T>
     /// <param name="failure">The validation failure.</param>
     public static implicit operator Result<T>(ValidationResult failure)
     {
-        return new(failure);
+        return new([failure], false, default);
     }
 
     /// <summary>

@@ -15,26 +15,26 @@ internal sealed class List
     : IModelVisitor<Model.Graph.Areas.Area.Lists.List, File>,
       IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Lists.List, File>
 {
-    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Lists.List list, CancellationToken cancellationToken)
+    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Lists.List instance, CancellationToken cancellationToken)
     {
         return Create(
-            list._Value.Description,
-            list._Value.Name,
-            list.Namespace,
-            list._Value.Members,
-            list.ProjectName,
-            list._Root.Options);
+            instance._Value.Description,
+            instance._Value.Name,
+            instance.Namespace,
+            instance._Value.Members,
+            instance.ProjectName,
+            instance._Root.Options);
     }
 
-    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Lists.List list, CancellationToken cancellationToken)
+    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Lists.List instance, CancellationToken cancellationToken)
     {
         return Create(
-            list._Value.Description,
-            list._Value.Name,
-            list.Namespace,
-            list._Value.Members,
-            list.ProjectName,
-            list._Root.Options);
+            instance._Value.Description,
+            instance._Value.Name,
+            instance.Namespace,
+            instance._Value.Members,
+            instance.ProjectName,
+            instance._Root.Options);
     }
 
     private static async IAsyncEnumerable<File> Create(

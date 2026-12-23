@@ -71,6 +71,7 @@ public sealed class WhenRegisterWriteStoreIsCalled
         ITransform<TestData.TestAggregate> repeatedTransform;
         IWriteStore<TestData.TestAggregate, Guid> firstStore;
         IWriteStore<TestData.TestAggregate, Guid> repeatedStore;
+        Revision committed;
 
         // Act
         _ = container.RegisterWriteStore<TestData.TestAggregate, Guid>();
@@ -84,7 +85,7 @@ public sealed class WhenRegisterWriteStoreIsCalled
             firstStream = container.GetInstance<IStream<Guid>>();
             firstTransform = container.GetInstance<ITransform<TestData.TestAggregate>>();
             repeatedTransform = container.GetInstance<ITransform<TestData.TestAggregate>>();
-            await firstStore.Save(aggregate, TestData.Identity, CancellationToken.None);
+            committed = await firstStore.Save(aggregate, TestData.Identity, CancellationToken.None);
         }
 
         using DependencyScope next = AsyncScopedLifestyle.BeginScope(container);
@@ -105,6 +106,7 @@ public sealed class WhenRegisterWriteStoreIsCalled
         _ = await Assert.That(ReferenceEquals(firstTransform, secondTransform)).IsFalse();
         _ = await Assert.That(restored).IsNotNull();
         _ = await Assert.That(restored!.Value).IsEqualTo(TestData.DefaultValue + TestData.FactValue);
+        _ = await Assert.That(restored.Revision).IsEqualTo(committed);
     }
 
     [Test]
@@ -320,9 +322,9 @@ public sealed class WhenRegisterWriteStoreIsCalled
             return Task.FromResult<TAggregate?>(default);
         }
 
-        public Task Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken)
+        public Task<Revision> Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken)
         {
-            return Task.CompletedTask;
+            return Task.FromResult(aggregate.Revision);
         }
     }
 }

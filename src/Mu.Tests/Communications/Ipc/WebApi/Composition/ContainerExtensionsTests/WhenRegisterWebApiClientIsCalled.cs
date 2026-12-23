@@ -21,6 +21,10 @@ public sealed class WhenRegisterWebApiClientIsCalled
 
     private const int TimeoutSeconds = 5;
 
+    public interface IDisposableHttpClientFactory : IHttpClientFactory, IDisposable
+    {
+    }
+
     [Test]
     public async Task GivenRemoteSettingsThenEachScopeOwnsItsConfiguredHttpClient()
     {
@@ -187,14 +191,14 @@ public sealed class WhenRegisterWebApiClientIsCalled
     public async Task GivenProvidedFactoryThenItsLifetimeRemainsOwnedByTheCaller()
     {
         // Arrange
-        IHttpClientFactory factory = Substitute.For<IHttpClientFactory, IDisposable>();
+        var factory = Substitute.For<IDisposableHttpClientFactory>();
         using var http = new HttpClient();
         _ = factory.CreateClient(typeof(Client).FullName!).Returns(http);
 
         // Act
         using (Container container = CreateContainer(out _))
         {
-            container.RegisterInstance(factory);
+            container.RegisterInstance<IHttpClientFactory>(factory);
             _ = container.RegisterWebApiClient<Client>(CreateOptions(), (client, scribe) => new(client, scribe));
             using var scope = AsyncScopedLifestyle.BeginScope(container);
             _ = container.GetInstance<Client>();
@@ -203,7 +207,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         Exception? disposed = Capture(http.CancelPendingRequests);
 
         // Assert
-        ((IDisposable)factory).DidNotReceive().Dispose();
+        factory.DidNotReceive().Dispose();
         _ = await Assert.That(disposed).IsTypeOf<ObjectDisposedException>();
     }
 

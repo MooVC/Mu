@@ -13,12 +13,15 @@ on:
     paths:
       - '.github/workflows/**'
       - 'build/**'
+      - 'scripts/Scaffold/**'
+      - 'scripts/Test-Scaffold.ps1'
       - 'src/**'
   schedule:
     - cron: '0 3 * * *'
 
 env:
   configuration: 'Debug'
+  packageVersion: 0.0.0-ci.${{ github.run_number }}
   NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
   solution: 'Mu.slnx'
 
@@ -42,6 +45,7 @@ jobs:
       with:
         dotnet-version: |
           10.0.x
+          11.0.x
 
     - name: Cache NuGet Packages
       uses: actions/cache@v5.0.3
@@ -55,10 +59,17 @@ jobs:
       run: dotnet restore ${{ env.solution }}
 
     - name: Build Solution
-      run: dotnet build ${{ env.solution }} --configuration ${{ env.configuration }} --no-restore
+      run: dotnet build ${{ env.solution }} --configuration ${{ env.configuration }} --no-restore -p:PackageVersion=${{ env.packageVersion }}
 
     - name: Test Solution
       run: dotnet test --solution ${{ env.solution }} --configuration ${{ env.configuration }} --no-build --ignore-exit-code 8
+
+    - name: Pack candidate packages
+      run: dotnet pack ${{ env.solution }} --configuration ${{ env.configuration }} --no-build --output ./artifacts -p:PackageVersion=${{ env.packageVersion }} -p:BuildProjectReferences=false
+
+    - name: Generate, build and run a scaffolded application
+      shell: pwsh
+      run: ./scripts/Test-Scaffold.ps1 -Packages ./artifacts -Version ${{ env.packageVersion }}
 
     - name: Upload Code Coverage
       uses: codecov/codecov-action@671740ac38dd9b0130fbe1cec585b89eea48d3de

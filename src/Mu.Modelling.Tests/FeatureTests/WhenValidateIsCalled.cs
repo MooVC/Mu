@@ -16,7 +16,7 @@ public sealed class WhenValidateIsCalled
         var results = new List<ValidationResult>();
 
         // Act
-        bool valid = Validator.TryValidateObject(subject, context, results, validateAllProperties: true);
+        bool valid = await context.TryValidateAsync(results);
 
         // Assert
         _ = await Assert.That(valid).IsFalse();
@@ -33,7 +33,7 @@ public sealed class WhenValidateIsCalled
         var results = new List<ValidationResult>();
 
         // Act
-        bool valid = Validator.TryValidateObject(subject, context, results, validateAllProperties: true);
+        bool valid = await context.TryValidateAsync(results);
 
         // Assert
         _ = await Assert.That(valid).IsTrue();

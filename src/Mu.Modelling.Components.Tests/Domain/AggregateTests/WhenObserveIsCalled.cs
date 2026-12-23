@@ -22,12 +22,21 @@ public sealed class WhenObserveIsCalled
             using Muify.Domain;
 
             [Description("Represents a Vehicle that has utilizes the services of the Mechanics")]
-            [Unit<Guid>]
-            public sealed partial record Car(
-                [Description("The Number of Passenger Doors")] byte Doors,
-                [Description("The Manufacturer of the Car")] string Make,
-                [Description("The Manufacturer Ascribed Name")] string Model,
-                [Description("The Wheels Attached to the Car")] ImmutableArray<Wheel> Wheels);
+            [Unit<Registration>]
+            public sealed partial record Car
+            {
+                [Description("The Number of Passenger Doors")]
+                public byte Doors { get; init; }
+
+                [Description("The Manufacturer of the Car")]
+                public string Make { get; init; }
+
+                [Description("The Manufacturer Ascribed Name")]
+                public string Model { get; init; }
+
+                [Description("The Wheels Attached to the Car")]
+                public ImmutableArray<Wheel> Wheels { get; init; }
+            }
             """;
 
         var expected = new File(content, "cs", "Car", "src/MooVC.Testing.Mechanics.Car/");

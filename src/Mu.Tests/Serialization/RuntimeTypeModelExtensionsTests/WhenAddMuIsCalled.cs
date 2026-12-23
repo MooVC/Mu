@@ -1,5 +1,6 @@
 namespace Mu.Serialization.RuntimeTypeModelExtensionsTests;
 
+using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Testing;
@@ -42,6 +43,60 @@ public sealed class WhenAddMuIsCalled
         _ = await Assert.That(result.Proposed.Offset).IsEqualTo(proposed.Offset);
         _ = await Assert.That(result.Value).IsEqualTo(expected.Value);
         _ = await Assert.That(result.Model).IsEqualTo(expected.Model);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenAnEventThenItsMetadataFactAndOriginRoundtrip(bool autoCompile)
+    {
+        // Arrange
+        Event<TestData.TestFact, Guid> expected = TestData.CreateEvent(new TestData.TestFact(TestData.AlternateValue));
+
+        // Act
+        Event<TestData.TestFact, Guid> result = Roundtrip(expected, autoCompile);
+
+        // Assert
+        _ = await Assert.That(result.Ledger).IsEqualTo(expected.Ledger);
+        _ = await Assert.That(result.PreparedAt).IsEqualTo(expected.PreparedAt);
+        _ = await Assert.That(result.CommittedAt).IsEqualTo(expected.CommittedAt);
+        _ = await Assert.That(result.Fact.Value).IsEqualTo(expected.Fact.Value);
+        _ = await Assert.That(result.Origin).IsEqualTo(expected.Origin);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenAnIntentThenItsMetadataAndUseCaseRoundtrip(bool autoCompile)
+    {
+        // Arrange
+        var mutation = new TestData.TestMutation(TestData.AlternateValue);
+        var expected = new Intent<TestData.TestMutation>(TestData.CreateLedger(), TestData.PreparedAt, mutation);
+
+        // Act
+        Intent<TestData.TestMutation> result = Roundtrip(expected, autoCompile);
+
+        // Assert
+        _ = await Assert.That(result.Ledger).IsEqualTo(expected.Ledger);
+        _ = await Assert.That(result.PreparedAt).IsEqualTo(expected.PreparedAt);
+        _ = await Assert.That(result.UseCase.Value).IsEqualTo(mutation.Value);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenAnOutcomeThenItsMetadataAndResultRoundtrip(bool autoCompile)
+    {
+        // Arrange
+        var expected = new Outcome<string>(TestData.CreateLedger(), TestData.PreparedAt, TestData.ResultValue);
+
+        // Act
+        Outcome<string> result = Roundtrip(expected, autoCompile);
+
+        // Assert
+        _ = await Assert.That(result.Ledger).IsEqualTo(expected.Ledger);
+        _ = await Assert.That(result.PreparedAt).IsEqualTo(expected.PreparedAt);
+        _ = await Assert.That(result.Result.Value).IsEqualTo(TestData.ResultValue);
     }
 
     [Test]
@@ -108,5 +163,18 @@ public sealed class WhenAddMuIsCalled
         return TestData.ProposedAt
             .ToOffset(TimeSpan.FromMinutes(OffsetMinutes))
             .AddTicks(TimestampPrecision);
+    }
+
+    private static TMessage Roundtrip<TMessage>(TMessage message, bool autoCompile)
+        where TMessage : Message
+    {
+        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        model.AutoCompile = autoCompile;
+        _ = model.AddMu();
+        using var buffer = new MemoryStream();
+        model.Serialize(buffer, message);
+        buffer.Position = 0;
+
+        return (TMessage)model.Deserialize(buffer, value: null, type: typeof(TMessage));
     }
 }

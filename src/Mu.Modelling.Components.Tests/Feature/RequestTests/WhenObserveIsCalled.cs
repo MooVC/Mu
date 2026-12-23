@@ -20,9 +20,16 @@ public sealed class WhenObserveIsCalled
             using System.ComponentModel;
             using Muify.Service;
 
-            [Creational(Fact = "Registered")]
+            [Creational<Registered>]
             [Description("Registers a Car within the Mechanics System")]
-            public sealed partial record Register(byte Doors, string Make, string Model);
+            public sealed partial record Register
+            {
+                public byte Doors { get; init; }
+
+                public string Make { get; init; }
+
+                public string Model { get; init; }
+            }
             """;
 
         var expected = new File(content, "cs", "Register", "src/MooVC.Testing.Mechanics.Car.Register/");
@@ -51,7 +58,14 @@ public sealed class WhenObserveIsCalled
 
             [Description("Finds Cars By Make and/or Model")]
             [NonMutational]
-            public sealed partial record FindCarsBy(string? Make = default, string? Model = default);
+            public sealed partial record FindCarsBy
+            {
+                public string? Make { get; init; }
+                 = default;
+
+                public string? Model { get; init; }
+                 = default;
+            }
             """;
 
         var expected = new File(content, "cs", "FindCarsBy", "src/MooVC.Testing.Mechanics.Car.FindCarsBy/");
@@ -78,8 +92,8 @@ public sealed class WhenObserveIsCalled
             using Muify.Service;
 
             [Description("Removes a Car from the Mechanics System")]
-            [Transitional(Fact = "Unregistered")]
-            public sealed partial record Unregister(Registration Identity);
+            [Transitional<Unregistered>]
+            public sealed partial record Unregister;
             """;
 
         var expected = new File(content, "cs", "Unregister", "src/MooVC.Testing.Mechanics.Car.Unregister/");

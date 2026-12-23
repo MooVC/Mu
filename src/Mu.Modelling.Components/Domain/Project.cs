@@ -1,59 +1,34 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
-using System.Collections.Immutable;
-using MooVC;
+using System.Runtime.CompilerServices;
 using MooVC.Modelling;
-using MooVC.Syntax;
-using MooVC.Syntax.Project;
-using Mu.Modelling.Components.Syntax.Project;
-using Builder = MooVC.Syntax.Builder;
-using Extensions = MooVC.Syntax.CSharp.Extensions;
-using Template = MooVC.Syntax.Project.Project;
 
 internal sealed class Project
     : IModelVisitor<Model.Graph.Areas.Area, File>,
       IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
 {
-    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area area, CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        return Create(area._Value.Description, kernel: string.Empty, area.ProjectName, area.Projects);
+        yield return ProjectTemplate.Create(
+            instance._Value.Description,
+            instance.ProjectName,
+            instance.Projects.Select(project => project.ToString()),
+            hasLists: !instance._Value.Lists.IsDefaultOrEmpty);
     }
 
-    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit, CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        string kernel = string.Empty;
+        IEnumerable<string> references = instance.Projects.Select(project => project.ToString());
 
-        if (unit.HasKernel)
+        if (instance.HasKernel || !instance.Units.Area._Value.Lists.IsDefaultOrEmpty)
         {
-            kernel = unit.KernelName;
+            references = references.Append(instance.KernelName);
         }
 
-        return Create(unit._Value.Description, kernel, unit.ProjectName, unit.Projects);
-    }
-
-    private static async IAsyncEnumerable<File> Create(Description description, string kernel, string project, ImmutableArray<Qualifier> projects)
-    {
-        string content = Builder
-            .New<Template>()
-            .DescribedAs(description)
-            .ForkOn(
-                _ => string.IsNullOrEmpty(kernel),
-                @true: _ => _,
-                @false: kernel => kernel.WithItemGroups(group => group
-                    .WithProject($"{Folders.Source}/{kernel}/{kernel}.{Extensions.Project}")))
-            .ForkOn(
-                _ => projects.IsDefaultOrEmpty,
-                @true: _ => _,
-                @false: project => project
-                    .WithItemGroups(group => group
-                        .Enumerate(project => group.WithProject($"{Folders.Source}/{project}/{project}.{Extensions.Project}"), projects)))
-            .WithItemGroups(group => group
-                .WithPackage(nameof(Mu))
-                .WithPackage("Muify", muify => muify
-                    .WithMetadata("PrivateAssets", "all")
-                    .WithMetadata("IncludeAssets", "runtime; build; native; contentfiles; analyzers; buildtransitive")))
-            .ToString();
-
-        yield return new File(content, Extensions.Project, project, $"{Folders.Source}/{project}/");
+        yield return ProjectTemplate.Create(
+            instance._Value.Description,
+            instance.ProjectName,
+            references,
+            hasLists: !instance._Value.Lists.IsDefaultOrEmpty);
     }
 }

@@ -14,21 +14,21 @@ internal sealed class Mirror(IHttpClientFactory factory)
     private const string Directory = "dir";
     private const string File = "file";
 
-    public async IAsyncEnumerable<File> Observe(Model.Graph.Options options, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Options instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        if (!options._Value.Github.IsConfigured)
+        if (!instance._Value.Github.IsConfigured)
         {
             yield break;
         }
 
         HttpClient httpClient = factory.CreateClient(nameof(Mirror));
 
-        ImmutableArray<string> paths = await GetPaths(httpClient, options._Value.Github, cancellationToken)
+        ImmutableArray<string> paths = await GetPaths(httpClient, instance._Value.Github, cancellationToken)
             .ConfigureAwait(false);
 
         foreach (string relativePath in paths)
         {
-            string content = await GetFileContent(httpClient, options._Value.Github, relativePath, cancellationToken)
+            string content = await GetFileContent(httpClient, instance._Value.Github, relativePath, cancellationToken)
                 .ConfigureAwait(false);
 
             string extension = GetExtension(relativePath);

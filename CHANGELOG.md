@@ -5,6 +5,29 @@ All notable changes to Mu will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-23
+
+### Fixed
+
+- Replaying an aggregate restores the last event's revision and commit time. Subsequent transitions append to the existing stream and report the committed revision, including multi-fact writes.
+- Generated projects reference their sibling projects and matching Mu and Muify packages. Creation and transition requests use generic fact attributes and support Muify's generated constructors.
+- Protobuf contracts are defined on concrete event, intent and outcome types. The abstract `Message` and `Event` bases no longer declare an incomplete serialization hierarchy. Existing concrete field numbers are unchanged.
+
+### Added
+
+- Read the persisted revision through `Aggregate.Revision` and construct a transition target with `new Reference<TIdentity>(identity, revision)`.
+- Register the solution and source visitors with `AddMuComponents()` and verify the resulting application against local packages with `scripts/Test-Scaffold.ps1`.
+
+### Changed
+
+- **Breaking change.** `IWriteStore.Save` now returns `Task<Revision>`. Custom stores must return the last committed revision or the existing revision when there are no pending facts. Rebuild consumers against the updated contract.
+
+### Security
+
+- Updated the standalone `System.Text.Json` dependency to 11.0.1 for [CVE-2026-128145](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) and [CVE-2026-136570](https://github.com/advisories/GHSA-mr7c-36pq-2g89).
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

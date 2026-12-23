@@ -14,28 +14,28 @@ internal sealed class Value
     : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
       IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
 {
-    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component, CancellationToken cancellationToken)
+    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component instance, CancellationToken cancellationToken)
     {
         return Create(
-            component._Value.Description,
-            component._Value.Identifier,
-            component._Value.Name,
-            component.Namespace,
-            component.ProjectName,
-            component._Value.Attributes,
-            component._Root.Options);
+            instance._Value.Description,
+            instance._Value.Identifier,
+            instance._Value.Name,
+            instance.Namespace,
+            instance.ProjectName,
+            instance._Value.Attributes,
+            instance._Root.Options);
     }
 
-    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component, CancellationToken cancellationToken)
+    public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component instance, CancellationToken cancellationToken)
     {
         return Create(
-            component._Value.Description,
-            component._Value.Identifier,
-            component._Value.Name,
-            component.Namespace,
-            component.ProjectName,
-            component._Value.Attributes,
-            component._Root.Options);
+            instance._Value.Description,
+            instance._Value.Identifier,
+            instance._Value.Name,
+            instance.Namespace,
+            instance.ProjectName,
+            instance._Value.Attributes,
+            instance._Root.Options);
     }
 
     private static async IAsyncEnumerable<File> Create(

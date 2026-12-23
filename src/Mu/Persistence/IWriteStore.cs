@@ -17,7 +17,10 @@ public interface IWriteStore<TAggregate, TIdentity>
     Task<TAggregate?> Get(TIdentity identity, ulong revision, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Persists proposed aggregate facts to the stream.
+    /// Persists proposed facts and returns the revision of the last committed fact.
     /// </summary>
-    Task Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken);
+    /// <remarks>
+    /// If there are no pending facts, returns the aggregate's existing revision without writing to the stream.
+    /// </remarks>
+    Task<Revision> Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken);
 }

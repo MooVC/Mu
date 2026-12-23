@@ -1,6 +1,7 @@
 namespace Mu.Modelling.Components.Feature.ProjectTests;
 
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using MooVC.Modelling;
@@ -42,16 +43,31 @@ public sealed class WhenObserveIsCalled
         using ServiceProvider provider = services.BuildServiceProvider();
         IModelNavigator navigator = provider.GetRequiredService<IModelNavigator>();
 
+        string? version = typeof(Project).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "MuVersion").Value;
+
         string content = $$"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <Description>{{FeatureDescription}}</Description>
               </PropertyGroup>
               <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                <ImplicitUsings>enable</ImplicitUsings>
+                <Nullable>annotations</Nullable>
                 <OutputType>Exe</OutputType>
               </PropertyGroup>
               <ItemGroup>
-                <ProjectReference Include="src/{{domainName}}/{{domainName}}.csproj" />
+                <PackageReference Include="Mu">
+                  <Version>{{version}}</Version>
+                </PackageReference>
+                <PackageReference Include="Muify">
+                  <Version>{{version}}</Version>
+                  <PrivateAssets>all</PrivateAssets>
+                  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+                </PackageReference>
+              </ItemGroup>
+              <ItemGroup>
+                <ProjectReference Include="../{{domainName}}/{{domainName}}.csproj" />
               </ItemGroup>
             </Project>
             """;

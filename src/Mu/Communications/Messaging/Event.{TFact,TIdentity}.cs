@@ -64,4 +64,8 @@ public sealed record Event<TFact, TIdentity>
     /// </summary>
     [ProtoMember(2, Name = nameof(PreparedAt))]
     public override DateTimeOffset PreparedAt { get; }
+
+    /// <inheritdoc />
+    [ProtoIgnore]
+    internal override Revision Revision => new(CommittedAt, Origin.Revision);
 }

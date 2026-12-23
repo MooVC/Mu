@@ -8,7 +8,7 @@ using Mu.Modelling.Testing;
 public sealed class WhenObserveIsCalled
 {
     [Test]
-    public async Task GivenAUnitThenAggregateDefinitionIsReturned()
+    public async Task GivenACustomIdentityThenAllocatorImplementsTheInterface()
     {
         // Arrange
         var visitor = new Allocator();
@@ -24,18 +24,18 @@ public sealed class WhenObserveIsCalled
             public sealed partial class Allocator
                 : IAllocator<Registration>
             {
-                public override ValueTask<Registration> Allocate<TUseCase>(TUseCase useCase, CancellationToken cancellationToken)
+                public ValueTask<Registration> Allocate<TUseCase>(TUseCase useCase, CancellationToken cancellationToken)
                     where TUseCase : UseCase
                 {
                     throw new NotImplementedException();
                 }
 
-                public override ValueTask Confirm(Registration identity, CancellationToken cancellationToken)
+                public ValueTask Confirm(Registration identity, CancellationToken cancellationToken)
                 {
                     return ValueTask.CompletedTask;
                 }
 
-                public override ValueTask Surrender(Registration identity, CancellationToken cancellationToken)
+                public ValueTask Surrender(Registration identity, CancellationToken cancellationToken)
                 {
                     return ValueTask.CompletedTask;
                 }

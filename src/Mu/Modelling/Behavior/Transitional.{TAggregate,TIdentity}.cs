@@ -30,7 +30,7 @@ public abstract record Transitional<TAggregate, TIdentity>
     /// <summary>
     /// Gets the aggregate reference targeted by the transition.
     /// </summary>
-    public Reference<TIdentity> Target { get; protected init; }
+    public Reference<TIdentity> Target { get; init; }
 
     /// <summary>
     /// Gets the model metadata associated with the transitional use case.

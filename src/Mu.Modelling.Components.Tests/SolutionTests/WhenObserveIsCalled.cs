@@ -4,11 +4,6 @@ using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using MooVC.Modelling;
-using AreaGraph = Mu.Modelling.Model.Graph.Areas.Area;
-using DomainProject = Mu.Modelling.Components.Domain.Project;
-using FeatureGraph = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Features.Feature;
-using FeatureProject = Mu.Modelling.Components.Feature.Project;
-using UnitGraph = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit;
 
 public sealed class WhenObserveIsCalled
 {
@@ -193,15 +188,8 @@ public sealed class WhenObserveIsCalled
         // Arrange
         const int expectedProjectCount = 3;
         Model model = CreateModel();
-        var solution = new Solution();
-        var domain = new DomainProject();
-        var feature = new FeatureProject();
         var services = new ServiceCollection();
-        _ = services.AddSingleton<IModelVisitor<Model.Graph.Areas, File>>(solution);
-        _ = services.AddSingleton<IModelVisitor<AreaGraph, File>>(domain);
-        _ = services.AddSingleton<IModelVisitor<UnitGraph, File>>(domain);
-        _ = services.AddSingleton<IModelVisitor<FeatureGraph, File>>(feature);
-        _ = services.AddModelNavigator();
+        _ = services.AddMuComponents();
         using ServiceProvider provider = services.BuildServiceProvider();
         IModelNavigator navigator = provider.GetRequiredService<IModelNavigator>();
 
@@ -223,6 +211,7 @@ public sealed class WhenObserveIsCalled
 
         _ = await Assert.That(projectPaths.Length).IsEqualTo(expectedProjectCount);
         _ = await Assert.That(includedProjects).IsEquivalentTo(projectPaths);
+        _ = await Assert.That(result.Where(file => file.Name == $"{FeatureName}.Result" && file.Extension == "cs")).HasSingleItem();
     }
 
     private static Model CreateModel()

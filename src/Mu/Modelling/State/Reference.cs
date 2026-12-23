@@ -15,7 +15,7 @@ public readonly record struct Reference<TIdentity>
     /// Initializes a <see langword="new"/> instance of the <see cref="Reference{TIdentity}"/> record.
     /// </summary>
     [JsonConstructor]
-    internal Reference(TIdentity identity, ulong revision)
+    public Reference(TIdentity identity, ulong revision)
     {
         Identity = identity;
         Revision = revision;

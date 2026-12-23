@@ -35,7 +35,7 @@ public sealed class CreationalService<TAggregate, TIdentity, TUseCase>(IAllocato
 
             if (created.IsSuccessful)
             {
-                await store
+                _ = await store
                     .Save(created.Value, identity, cancellationToken)
                     .ConfigureAwait(false);
 

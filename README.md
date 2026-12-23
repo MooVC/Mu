@@ -22,6 +22,31 @@ Mu must embrace automation wherever possible, enabling engineers to concentrate 
 
 ## Solution generation
 
+Install `Mu.Modelling.Components` in the project that defines your model. Register the built-in visitors and navigate the model to produce files for a standalone .NET 10 solution.
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Mu.Modelling;
+using Mu.Modelling.Components;
+using GeneratedFile = MooVC.Modelling.File;
+
+var services = new ServiceCollection();
+services.AddMuComponents();
+using ServiceProvider provider = services.BuildServiceProvider();
+IModelNavigator navigator = provider.GetRequiredService<IModelNavigator>();
+
+await foreach (GeneratedFile file in navigator.Navigate<GeneratedFile>(model, CancellationToken.None))
+{
+    string path = Path.Combine(outputDirectory, file.FullPath);
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    await File.WriteAllTextAsync(path, file.Content);
+}
+```
+
+Use an empty output directory. Generated projects reference their siblings using relative paths and select the Mu and Muify package versions used to build the components package. With a `Guid` identity the generated service uses Mu's built-in allocator. For other identities, implement the allocation logic in the generated `Allocator` before running the feature.
+
+The [example model](scripts/Scaffold/Generate/Program.cs) defines an account with `Open` and `Rename`. The [consumer](scripts/Scaffold/Verify/Program.cs) composes both generated features and reads the resulting history. See [running the scaffold test](scripts/README.md) to try the example against local packages.
+
 `Mu.Modelling.Components` includes a `Solution` visitor for the model's `Areas` node. It emits a root-level `{Company}.{Model}.slnx`, including `Model.Scope` in the name when set, such as `MooVC.Testing.Payments.Internal.slnx`. The solution contains every generated area, unit, and feature project under the `/src/` solution folder, using the same scoped project names and `src/{Project}/{Project}.csproj` paths as the project visitors. Entries are deduplicated and ordered by project name. An undefined model emits nothing; a named model without projects emits an empty solution.
 
 ## Application composition
@@ -75,6 +100,24 @@ The hosted branch also registers a scoped `IRoot<TAggregate, TMutation>` for mut
 When a generated creational service uses a `Guid` identity and no custom allocator exists in the domain or feature assembly, its hosted mode registration conditionally registers a scoped `GuidAllocator`. The registration applies only to that feature's `CreationalService<TAggregate, Guid, TUseCase>`. Earlier matching conditional allocator registrations take precedence, including those installed by custom feature registrars.
 
 The default auditor, mediator, scope manager, and scribe registrations are conditional fallbacks. Register custom implementations with `RegisterConditional` before calling the corresponding registration extension so matching custom registrations take precedence. For mediator registration through the `IServiceCollection.AddMu()` options callback, add the custom conditional registration before calling `RegisterMediator()`. Simple Injector does not allow mixing conditional and unconditional registrations for these interfaces, even when `AllowOverridingRegistrations` is enabled.
+
+## Aggregate revisions
+
+`IWriteStore.Get` reads up to and including the requested revision. Use `ulong.MaxValue` to read the latest state. An aggregate's `Revision` reflects the last persisted fact replayed, even when the requested upper bound is higher. Pending facts are excluded.
+
+To update an account, use the revision you read as the expected version. For example, the generated `Rename` request accepts a target directly.
+
+```csharp
+var rename = new Rename
+{
+    DisplayName = "New name",
+    Target = new Reference<Guid>(accountId, account.Revision.Number),
+};
+```
+
+A successful transition returns the revision committed by `IWriteStore.Save`. The in-memory stream rejects stale appends and a target beyond the current revision fails validation. Each persisted fact advances the revision once. Reload to obtain the new immutable aggregate after saving.
+
+Custom stores must implement `Save` with a return type of `Task<Revision>`. Return the revision number and commit time of the last fact written. If there are no pending facts, return the aggregate's existing revision without writing to the stream.
 
 ## In-memory mediation
 

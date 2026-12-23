@@ -1,6 +1,7 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
 using System.Runtime.CompilerServices;
+using MooVC;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Components.Syntax.CSharp;
@@ -10,7 +11,7 @@ using Builder = MooVC.Syntax.Builder;
 internal sealed class Aggregate
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
 {
-    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var content = Builder
             .New<Definition>()
@@ -18,14 +19,16 @@ internal sealed class Aggregate
                 .AttributedWith(aggregate => aggregate
                     .Named(name => name
                         .Named((Name: "UnitAttribute", Qualifier: "Muify.Domain"))
-                        .WithArguments(identity => identity.Named(unit._Value.Identity))))
-                .DescribedAs(unit._Value.Description)
-                .Named(unit._Value.Name)
-                .WithParameters(unit._Value.Attributes))
-            .From(unit.Namespace)
-            .ImportReferences(unit.Namespace)
-            .ToSnippet(unit._Root.Options);
+                        .WithArguments(instance._Value.Identity.GetSymbol(instance.Namespace))))
+                .DescribedAs(instance._Value.Description)
+                .Named(instance._Value.Name)
+                .Enumerate(
+                    (attribute, current) => current.WithProperties(property => property.From(attribute)),
+                    instance._Value.Attributes.OrderBy(attribute => attribute.Name)))
+            .From(instance.Namespace)
+            .ImportReferences(instance.Namespace)
+            .ToSnippet(instance._Root.Options);
 
-        yield return new File(content, Extensions.Code, unit._Value.Name, $"{Folders.Source}/{unit.ProjectName}/");
+        yield return new File(content, Extensions.Code, instance._Value.Name, $"{Folders.Source}/{instance.ProjectName}/");
     }
 }

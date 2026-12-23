@@ -17,6 +17,8 @@
     <PackageReference Include="protobuf-net.Grpc.AspNetCore" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="SimpleInjector.Integration.AspNetCore" />
+    <!-- Hosting brings in a standalone JSON package on .NET 10. -->
+    <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'net10.0'" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Auditing\Composition\ContainerExtensions.Resources.Designer.cs">

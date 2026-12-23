@@ -11,9 +11,9 @@ using Extensions = MooVC.Syntax.CSharp.Extensions;
 internal sealed class Identity
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Identity, File>
 {
-    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Identity identity, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Identity instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        if (!identity._Value.IsComponent)
+        if (!instance._Value.IsComponent)
         {
             yield break;
         }
@@ -21,14 +21,14 @@ internal sealed class Identity
         var content = Builder
             .New<Definition>()
             .For<Struct>(@struct => @struct
-                .DescribedAs(identity._Value.Component.Description)
-                .Named(identity._Value.Component.Name)
+                .DescribedAs(instance._Value.Component.Description)
+                .Named(instance._Value.Component.Name)
                 .WithBehavior(Struct.Kinds.ReadOnly + Struct.Kinds.Record)
-                .WithProperties(identity._Value.Component.Attributes))
-            .From(identity.Unit.Namespace)
-            .ImportReferences(identity.Unit.Namespace)
-            .ToSnippet(identity.Unit._Root.Options);
+                .WithProperties(instance._Value.Component.Attributes))
+            .From(instance.Unit.Namespace)
+            .ImportReferences(instance.Unit.Namespace)
+            .ToSnippet(instance.Unit._Root.Options);
 
-        yield return new File(content, Extensions.Code, identity._Value.Component.Name, $"{Folders.Source}/{identity.Unit.ProjectName}/");
+        yield return new File(content, Extensions.Code, instance._Value.Component.Name, $"{Folders.Source}/{instance.Unit.ProjectName}/");
     }
 }

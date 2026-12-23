@@ -16,6 +16,12 @@ public abstract record Aggregate
     public static readonly Representation Representation = typeof(Aggregate);
 
     /// <summary>
+    /// Gets the last persisted revision of the aggregate, excluding pending propositions.
+    /// </summary>
+    [JsonInclude]
+    public Revision Revision { get; internal init; }
+
+    /// <summary>
     /// Gets a value indicating whether the aggregate has pending propositions.
     /// </summary>
     [JsonIgnore]
@@ -27,10 +33,4 @@ public abstract record Aggregate
     [JsonPropertyName("$propositions")]
     [JsonInclude]
     internal ImmutableArray<Fact> Propositions { get; init; } = [];
-
-    /// <summary>
-    /// Gets the current revision for the aggregate.
-    /// </summary>
-    [JsonInclude]
-    internal Revision Revision { get; init; }
 }

@@ -1,6 +1,7 @@
 ﻿namespace Mu.Modelling.Syntax.CSharp
 {
     using Ardalis.GuardClauses;
+    using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.PropertyExtensions_Resources;
     using Attribute = Mu.Modelling.Attribute;
@@ -17,7 +18,7 @@
                 .DescribedAs(attribute.Description)
                 .Named(attribute.Name)
                 .OfType(attribute.Type.AsPreferred())
-                .WithDefault(attribute.Default);
+                .WithDefault(GetInitializer(attribute.Default));
         }
 
         public static Property From(this Property property, Parameter parameter)
@@ -27,9 +28,18 @@
 
             return property
                 .DescribedAs(parameter.Description)
-                .Named(parameter.Name.ToString())
+                .Named(parameter.Name.ToSnippet(Variable.Options.Pascal).ToString())
                 .OfType(parameter.Type.AsPreferred())
-                .WithDefault(parameter.Default);
+                .WithDefault(GetInitializer(parameter.Default));
+        }
+
+        private static Snippet GetInitializer(Snippet value)
+        {
+            string initializer = value.ToString().TrimEnd();
+
+            return initializer.Length == 0 || initializer[initializer.Length - 1] == ';'
+                ? value
+                : value.Append(';');
         }
     }
 }

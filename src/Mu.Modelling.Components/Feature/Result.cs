@@ -15,13 +15,13 @@ internal sealed class Result
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
 {
     public async IAsyncEnumerable<File> Observe(
-        Model.Graph.Areas.Area.Units.Unit.Features.Feature feature,
+        Model.Graph.Areas.Area.Units.Unit.Features.Feature instance,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        ImmutableArray<ResultModel> results = feature._Value.Results;
-        bool isCreational = feature._Value.Type.IsMutational && feature._Value.Mutational.Type.IsCreational;
+        ImmutableArray<ResultModel> results = instance._Value.Results;
+        bool isCreational = instance._Value.Type.IsMutational && instance._Value.Mutational.Type.IsCreational;
 
-        if (results.Length == 0 && !isCreational)
+        if (results.Length == 0 && instance._Value.Type.IsMutational)
         {
             yield break;
         }
@@ -32,14 +32,14 @@ internal sealed class Result
                 .Containing(Type
                     .New<Record>()
                     .Named(nameof(Result))
-                    .ForkOn(_ => isCreational, @true: result => DefineIdentity(feature, result), @false: _ => _)
+                    .ForkOn(_ => isCreational, @true: result => DefineIdentity(instance, result), @false: _ => _)
                     .WithParameters(results))
-                .Named(feature._Value.Name))
-            .From(feature.Namespace)
-            .ImportReferences(feature.Namespace)
-            .ToSnippet(feature._Root.Options);
+                .Named(instance._Value.Name))
+            .From(instance.Namespace)
+            .ImportReferences(instance.Namespace)
+            .ToSnippet(instance._Root.Options);
 
-        yield return new File(content, Extensions.Code, $"{feature._Value.Name}.{nameof(Result)}", $"{Folders.Source}/{feature.ProjectName}/");
+        yield return new File(content, Extensions.Code, $"{instance._Value.Name}.{nameof(Result)}", $"{Folders.Source}/{instance.ProjectName}/");
     }
 
     private static Record DefineIdentity(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature, Record record)

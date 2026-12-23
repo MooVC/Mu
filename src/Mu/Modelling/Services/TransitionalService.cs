@@ -24,7 +24,7 @@ public sealed class TransitionalService<TAggregate, TIdentity, TUseCase>(IRoot<T
             .Get(useCase.Target.Identity, useCase.Target.Revision, cancellationToken)
             .ConfigureAwait(false);
 
-        if (aggregate is null)
+        if (aggregate is null || (aggregate.Revision.Number != 0 && aggregate.Revision.Number != useCase.Target.Revision))
         {
             return new ValidationResult($"`{typeof(TAggregate)}` `{useCase.Target}` does not exist.");
         }
@@ -38,10 +38,8 @@ public sealed class TransitionalService<TAggregate, TIdentity, TUseCase>(IRoot<T
             return updated.Failures;
         }
 
-        await store
+        return await store
             .Save(updated.Value, useCase.Target.Identity, cancellationToken)
             .ConfigureAwait(false);
-
-        return updated.Value.Revision;
     }
 }

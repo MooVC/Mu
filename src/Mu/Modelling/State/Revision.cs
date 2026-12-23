@@ -21,7 +21,7 @@ public readonly record struct Revision
     /// Initializes a <see langword="new"/> instance of the <see cref="Revision"/> record.
     /// </summary>
     [JsonConstructor]
-    internal Revision(DateTimeOffset initiatedAt, ulong number)
+    public Revision(DateTimeOffset initiatedAt, ulong number)
     {
         InitiatedAt = initiatedAt;
         Number = number;

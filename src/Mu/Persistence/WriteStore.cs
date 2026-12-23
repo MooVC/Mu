@@ -21,6 +21,12 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
     /// </summary>
     public async Task<TAggregate?> Get(TIdentity identity, ulong revision, CancellationToken cancellationToken)
     {
+        // A default identity is a wildcard for stream queries, never a single aggregate.
+        if (EqualityComparer<TIdentity>.Default.Equals(identity, default))
+        {
+            return default;
+        }
+
         ImmutableArray<Event> events = await stream
             .Find(
                 new()
@@ -37,29 +43,33 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
         }
 
         IEnumerable<Fact> facts = events.Select(@event => @event.Fact);
-        TAggregate aggregate = new();
+        TAggregate aggregate = transform.ApplyAll(new TAggregate(), facts);
 
-        aggregate = transform.ApplyAll(aggregate, facts);
-
-        return aggregate;
+        return aggregate with
+        {
+            Propositions = [],
+            Revision = events[^1].Revision,
+        };
     }
 
-    /// <summary>
-    /// Saves aggregate propositions as stream events.
-    /// </summary>
-    public async Task Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task<Revision> Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken)
     {
         _ = Guard.Against.Null(aggregate, message: SaveAggregateRequired);
 
         if (!aggregate.HasChanges)
         {
-            return;
+            return aggregate.Revision;
         }
+
+        ulong number = checked(aggregate.Revision.Number + (ulong)aggregate.Propositions.Length);
 
         Task<DateTimeOffset> write = aggregate.Revision.Number == 0
             ? stream.Initiate(aggregate.Propositions, identity, cancellationToken)
             : stream.Append(aggregate.Propositions, identity, aggregate.Revision, cancellationToken);
 
-        _ = await write.ConfigureAwait(false);
+        DateTimeOffset committedAt = await write.ConfigureAwait(false);
+
+        return new Revision(committedAt, number);
     }
 }

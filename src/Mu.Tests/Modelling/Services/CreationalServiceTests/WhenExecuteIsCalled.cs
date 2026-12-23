@@ -29,7 +29,7 @@ public sealed class WhenExecuteIsCalled
 
         // Assert
         _ = await Assert.That(result.Value).IsEqualTo(TestData.Identity);
-        await store.Received(1).Save(opened, TestData.Identity, source.Token);
+        _ = await store.Received(1).Save(opened, TestData.Identity, source.Token);
         _ = await Assert.That(allocator.Surrendered).IsEmpty();
     }
 
@@ -56,7 +56,7 @@ public sealed class WhenExecuteIsCalled
         // Assert
         _ = await Assert.That(result.Failures).IsEquivalentTo(failure.Failures);
         _ = await Assert.That(allocator.Surrendered).IsEquivalentTo(new[] { TestData.Identity });
-        await store.DidNotReceive().Save(Arg.Any<TestData.TestAggregate>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+        _ = await store.DidNotReceive().Save(Arg.Any<TestData.TestAggregate>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
     }
 
     [Test]
