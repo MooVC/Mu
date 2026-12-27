@@ -15,6 +15,19 @@ public sealed class WhenAddMuIsCalled
     private const long TimestampPrecision = 1234;
 
     [Test]
+    public async Task GivenNullModelThenIdentifiesTheArgument()
+    {
+        // Arrange
+        RuntimeTypeModel model = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = model.AddMu());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(model));
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task GivenACreationalMessageThenItsInheritedMetadataAndPayloadRoundtrip(bool autoCompile)

@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects existing comparison and equality operators.
@@ -17,6 +19,10 @@ namespace Muify.Semantics
         /// <returns>Whether a matching operator is declared.</returns>
         public static bool HasOperator(this ITypeSymbol symbol, string metadataName, ITypeSymbol operandType)
         {
+            _ = symbol.MustNotBeNull(message: HasOperatorSymbolRequired);
+            _ = metadataName.MustNotBeNullOrWhiteSpace(message: HasOperatorMetadataNameRequired);
+            _ = operandType.MustNotBeNull(message: HasOperatorOperandTypeRequired);
+
             return symbol
                 .GetMembers(metadataName)
                 .OfType<IMethodSymbol>()

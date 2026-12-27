@@ -15,4 +15,13 @@
   <data name="GetSymbolNamespaceRequired" xml:space="preserve">
     <value>The namespace must be provided.</value>
   </data>
+  <data name="ImplicitComponentRequired" xml:space="preserve">
+    <value>The component must be provided.</value>
+  </data>
+  <data name="ImplicitIdentityRequired" xml:space="preserve">
+    <value>The identity must be provided.</value>
+  </data>
+  <data name="ImplicitTypeRequired" xml:space="preserve">
+    <value>The type qualification must be provided.</value>
+  </data>
 </root>

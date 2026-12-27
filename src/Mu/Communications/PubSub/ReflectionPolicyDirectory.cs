@@ -1,7 +1,8 @@
-﻿namespace Mu.Communications.PubSub;
+namespace Mu.Communications.PubSub;
 
 using System;
 using System.Collections;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using MooVC;
 using Mu.Communications.Messaging;
@@ -21,6 +22,9 @@ public sealed class ReflectionPolicyDirectory
     /// <inheritdoc/>
     public IPolicy? Find(Event @event, IServiceProvider provider)
     {
+        _ = @event.MustNotBeNull(message: FindEventRequired);
+        _ = provider.MustNotBeNull(message: FindProviderRequired);
+
         Type type = @event.GetType();
         Type[] arguments = type.GetGenericArguments();
 

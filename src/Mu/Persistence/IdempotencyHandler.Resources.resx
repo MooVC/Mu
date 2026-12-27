@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ConstructorAccessorRequired" xml:space="preserve">
+    <value>The HTTP context accessor used to determine the caller scope must be provided.</value>
+  </data>
+  <data name="ConstructorNextRequired" xml:space="preserve">
+    <value>The handler that executes the mutation must be provided.</value>
+  </data>
+  <data name="ConstructorOptionsRequired" xml:space="preserve">
+    <value>The idempotency options must be provided.</value>
+  </data>
+  <data name="ConstructorStoreRequired" xml:space="preserve">
+    <value>The write store for the mutation must be provided.</value>
+  </data>
+  <data name="HandleIntentRequired" xml:space="preserve">
+    <value>The intent describing the mutation must be provided.</value>
+  </data>
+  <data name="ScopeSubjectRequired" xml:space="preserve">
+    <value>Supply a single authenticated identity with a stable subject identifier or configure an idempotency scope resolver.</value>
+  </data>
+</root>

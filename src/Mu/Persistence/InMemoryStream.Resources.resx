@@ -24,6 +24,21 @@
   <data name="AppendRevisionMatchRequired" xml:space="preserve">
     <value>The stream for identity `{0}` is at revision `{1}`, not `{2}`.</value>
   </data>
+  <data name="AppendRevisionRequired" xml:space="preserve">
+    <value>A revision greater than zero is required to append facts to a stream.</value>
+  </data>
+  <data name="ExecuteCallbackRequired" xml:space="preserve">
+    <value>The callback that executes the mutation must be provided.</value>
+  </data>
+  <data name="ExecuteNestedRequestInvalid" xml:space="preserve">
+    <value>An idempotent request cannot start inside another request on the same stream.</value>
+  </data>
+  <data name="ExecuteRequestRequired" xml:space="preserve">
+    <value>The idempotency request must be provided.</value>
+  </data>
+  <data name="ExecuteTransactionClosed" xml:space="preserve">
+    <value>The idempotent request has already finished.</value>
+  </data>
   <data name="FindOptionsRequired" xml:space="preserve">
     <value>The options for finding events in the stream must be provided.</value>
   </data>

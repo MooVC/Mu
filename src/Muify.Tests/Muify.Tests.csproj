@@ -4,7 +4,7 @@
     <TargetFrameworks>net11.0</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Ardalis.GuardClauses" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
+    <PackageReference Include="Light.GuardClauses" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
       <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
     </PackageReference>
     <!-- Only the .NET 11 test host overrides Muify's exact Roslyn 5.0.0 dependency. -->

@@ -1,7 +1,9 @@
 ﻿namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects declared implicit conversions.
@@ -18,6 +20,9 @@
         /// <returns>Whether a matching conversion is declared.</returns>
         public static bool HasImplicitConversionTo(this ITypeSymbol symbol, ITypeSymbol targetType)
         {
+            _ = symbol.MustNotBeNull(message: HasImplicitConversionToSymbolRequired);
+            _ = targetType.MustNotBeNull(message: HasImplicitConversionToTargetTypeRequired);
+
             return symbol
                 .GetMembers(ImplicitConversionMetadataName)
                 .OfType<IMethodSymbol>()

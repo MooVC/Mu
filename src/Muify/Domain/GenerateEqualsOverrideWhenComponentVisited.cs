@@ -1,9 +1,11 @@
 ﻿namespace Muify.Domain
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Domain.GenerateEqualsOverrideWhenComponentVisited_Resources;
     using Result = MooVC.Syntax.CSharp.Result;
 
     /// <summary>
@@ -16,12 +18,16 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
+            _ = component.MustNotBeNull(message: ObserveComponentRequired);
+
             return Generate(component._Value, component.Namespace);
         }
 
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
+            _ = component.MustNotBeNull(message: ObserveComponentRequired);
+
             return Generate(component._Value, component.Namespace);
         }
 

@@ -1,10 +1,12 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
 using System.Runtime.CompilerServices;
+using Light.GuardClauses;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Domain.Identity_Resources;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
@@ -17,6 +19,10 @@ internal sealed class Identity
     /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Identity instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (!instance._Value.IsComponent)
         {
             yield break;

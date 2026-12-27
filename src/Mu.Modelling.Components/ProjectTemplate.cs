@@ -1,11 +1,13 @@
 namespace Mu.Modelling.Components;
 
 using System.Reflection;
+using Light.GuardClauses;
 using MooVC;
 using MooVC.Modelling;
 using MooVC.Syntax;
 using MooVC.Syntax.Project;
 using Mu.Modelling.Components.Syntax.Project;
+using static Mu.Modelling.Components.ProjectTemplate_Resources;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
@@ -28,6 +30,10 @@ internal static class ProjectTemplate
     /// <returns>The project file and its path under the source directory.</returns>
     public static File Create(Description description, string name, IEnumerable<string> references, bool executable = false, bool hasLists = false)
     {
+        _ = description.MustNotBeNull(message: CreateDescriptionRequired);
+        _ = name.MustNotBeNullOrWhiteSpace(message: CreateNameRequired);
+        _ = references.MustNotBeNull(message: CreateReferencesRequired);
+
         Project project = Builder
             .New<Project>()
             .DescribedAs(description)
@@ -53,6 +59,7 @@ internal static class ProjectTemplate
                     @false: packages => packages));
 
         string[] dependencies = references
+            .Select(reference => reference.MustNotBeNullOrWhiteSpace(message: CreateReferenceRequired))
             .Where(reference => reference != name)
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)

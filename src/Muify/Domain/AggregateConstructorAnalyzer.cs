@@ -2,6 +2,7 @@ namespace Muify.Domain
 {
     using System.Collections.Immutable;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp.Syntax;
     using Microsoft.CodeAnalysis.Diagnostics;
@@ -39,6 +40,8 @@ namespace Muify.Domain
         /// <inheritdoc />
         public override void Initialize(AnalysisContext context)
         {
+            _ = context.MustNotBeNull(message: InitializeContextRequired);
+
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
             context.RegisterSymbolAction(AnalyzeNamedType, SymbolKind.NamedType);

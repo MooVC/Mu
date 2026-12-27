@@ -2,7 +2,7 @@
 {
     using System.Collections.Generic;
     using System.Linq;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.RecordExtensions_Resources;
@@ -21,12 +21,12 @@
         /// <returns>The record with the additional parameters.</returns>
         public static Record WithParameters(this Record record, IEnumerable<Attribute> attributes)
         {
-            _ = Guard.Against.Null(record, message: WithParametersRecordRequired);
-            _ = Guard.Against.Null(attributes, message: WithParametersAttributesRequired);
+            _ = record.MustNotBeNull(message: WithParametersRecordRequired);
+            _ = attributes.MustNotBeNull(message: WithParametersAttributesRequired);
 
             return record.Enumerate(
                 (current, subject) => subject.WithParameters(parameter => parameter.From(current)),
-                attributes.OrderBy(attribute => attribute.Name));
+                attributes.OrderBy(attribute => attribute.MustNotBeNull(message: WithParametersAttributeRequired).Name));
         }
 
         /// <summary>
@@ -37,12 +37,12 @@
         /// <returns>The record with the additional parameters.</returns>
         public static Record WithParameters(this Record record, IEnumerable<Parameter> parameters)
         {
-            _ = Guard.Against.Null(record, message: WithParametersRecordRequired);
-            _ = Guard.Against.Null(parameters, message: WithParametersParametersRequired);
+            _ = record.MustNotBeNull(message: WithParametersRecordRequired);
+            _ = parameters.MustNotBeNull(message: WithParametersParametersRequired);
 
             return record.Enumerate(
                 (current, subject) => subject.WithParameters(parameter => parameter.From(current)),
-                parameters.OrderBy(parameter => parameter.Name));
+                parameters.OrderBy(parameter => parameter.MustNotBeNull(message: WithParametersParameterRequired).Name));
         }
 
         /// <summary>
@@ -53,12 +53,12 @@
         /// <returns>The record with the additional parameters.</returns>
         public static Record WithParameters(this Record record, IEnumerable<Result> results)
         {
-            _ = Guard.Against.Null(record, message: WithParametersRecordRequired);
-            _ = Guard.Against.Null(results, message: WithParametersResultsRequired);
+            _ = record.MustNotBeNull(message: WithParametersRecordRequired);
+            _ = results.MustNotBeNull(message: WithParametersResultsRequired);
 
             return record.Enumerate(
                 (current, subject) => subject.WithParameters(parameter => parameter.From(current)),
-                results.OrderBy(result => result.Name));
+                results.OrderBy(result => result.MustNotBeNull(message: WithParametersResultRequired).Name));
         }
     }
 }

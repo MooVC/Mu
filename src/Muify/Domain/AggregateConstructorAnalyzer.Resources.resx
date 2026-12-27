@@ -24,4 +24,7 @@
   <data name="DiagnosticCategory" xml:space="preserve">
     <value>Usage</value>
   </data>
+  <data name="InitializeContextRequired" xml:space="preserve">
+    <value>The analysis context must be provided.</value>
+  </data>
 </root>

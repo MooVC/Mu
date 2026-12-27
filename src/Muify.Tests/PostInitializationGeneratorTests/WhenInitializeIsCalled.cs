@@ -1,10 +1,25 @@
 namespace Muify.PostInitializationGeneratorTests;
 
+using Light.GuardClauses.Exceptions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 public sealed class WhenInitializeIsCalled
 {
+    [Test]
+    public async Task GivenUninitializedContextThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var generator = new PostInitializationGenerator();
+        IncrementalGeneratorInitializationContext context = default;
+
+        // Act
+        ArgumentDefaultException error = Assert.Throws<ArgumentDefaultException>(() => generator.Initialize(context));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(context));
+    }
+
     [Test]
     public async Task GivenACompilationThenGeneratedAttributeHintsIncludeTheirNamespaces()
     {

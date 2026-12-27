@@ -1,6 +1,6 @@
 ﻿namespace Mu.Auditing.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using SimpleInjector;
 using static Mu.Auditing.Composition.ContainerExtensions_Resources;
 
@@ -14,7 +14,7 @@ public static partial class ContainerExtensions
         /// <returns>The container with the scope manager registration.</returns>
         public Container RegisterScopeManager()
         {
-            _ = Guard.Against.Null(container, message: RegisterScopeManagerContainerRequired);
+            _ = container.MustNotBeNull(message: RegisterScopeManagerContainerRequired);
 
             container.RegisterConditional<IScopeManager, ScopeManager>(Lifestyle.Singleton, context => !context.Handled);
 

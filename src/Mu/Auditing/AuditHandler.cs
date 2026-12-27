@@ -1,10 +1,12 @@
 ﻿namespace Mu.Auditing;
 
 using System;
+using Light.GuardClauses;
 using Mu.Auditing.Configuration;
 using Mu.Communications.Mediation;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
+using static Mu.Auditing.AuditHandler_Resources;
 
 /// <summary>
 /// Records the intent and outcome of each operation selected by the audit policy.
@@ -20,15 +22,24 @@ public sealed class AuditHandler<TUseCase, TResult>(IAuditor auditor, AuditOptio
     where TUseCase : UseCase
     where TResult : notnull
 {
+    private readonly IAuditor _auditor = auditor.MustNotBeNull(message: ConstructorAuditorRequired);
+    private readonly AuditOptions _options = options.MustNotBeNull(message: ConstructorOptionsRequired);
+    private readonly IScopeManager _manager = manager.MustNotBeNull(message: ConstructorManagerRequired);
+    private readonly IHandler<TUseCase, TResult> _next = next.MustNotBeNull(message: ConstructorNextRequired);
+
     /// <inheritdoc />
     public async Task<Outcome<TResult>> Handle(Intent<TUseCase> intent, CancellationToken cancellationToken)
     {
+        _ = intent.MustNotBeNull(message: HandleIntentRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (ShouldAudit(intent))
         {
             return await HandleWithAuditing(intent, cancellationToken);
         }
 
-        return await next
+        return await _next
             .Handle(intent, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -39,15 +50,15 @@ public sealed class AuditHandler<TUseCase, TResult>(IAuditor auditor, AuditOptio
 
         try
         {
-            identity = await auditor
+            identity = await _auditor
                 .Capture(intent, cancellationToken)
                 .ConfigureAwait(false);
 
-            Outcome<TResult> result = await next
+            Outcome<TResult> result = await _next
                 .Handle(intent, cancellationToken)
                 .ConfigureAwait(false);
 
-            await auditor.Complete(identity, result, cancellationToken)
+            await _auditor.Complete(identity, result, cancellationToken)
                 .ConfigureAwait(false);
 
             return result;
@@ -56,7 +67,7 @@ public sealed class AuditHandler<TUseCase, TResult>(IAuditor auditor, AuditOptio
         {
             if (identity != Guid.Empty)
             {
-                await auditor
+                await _auditor
                     .Fail(exception, identity, cancellationToken)
                     .ConfigureAwait(false);
             }
@@ -68,9 +79,9 @@ public sealed class AuditHandler<TUseCase, TResult>(IAuditor auditor, AuditOptio
     private bool ShouldAudit(TUseCase useCase)
     {
         AuditOperationScope operation = useCase is Mutational
-            ? options.Mutational
-            : options.NonMutational;
+            ? _options.Mutational
+            : _options.NonMutational;
 
-        return manager.Scope == Scope.External || operation == AuditOperationScope.All;
+        return _manager.Scope == Scope.External || operation == AuditOperationScope.All;
     }
 }

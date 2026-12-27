@@ -3,6 +3,19 @@ namespace Mu.Modelling.MutationalExtensionsTests;
 public sealed class WhenIsTransitionalIsCalled
 {
     [Test]
+    public async Task GivenNullMutationalThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Mutational mutational = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => mutational.IsTransitional());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(mutational));
+    }
+
+    [Test]
     public async Task GivenMutationalThenReturnsUpdatedInstance()
     {
         // Arrange

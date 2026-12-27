@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddEmbeddedAttributeClassRequired" xml:space="preserve">
+    <value>The class declaration must be provided.</value>
+  </data>
+  <data name="WithBinderBodyRequired" xml:space="preserve">
+    <value>The binder method body must be provided.</value>
+  </data>
+  <data name="WithBinderClassRequired" xml:space="preserve">
+    <value>The class declaration must be provided.</value>
+  </data>
+  <data name="WithBinderModelRequired" xml:space="preserve">
+    <value>The protobuf runtime model must be provided.</value>
+  </data>
+  <data name="WithBinderNameRequired" xml:space="preserve">
+    <value>The name of the class to bind must be provided.</value>
+  </data>
+  <data name="WithRegistrarBodyRequired" xml:space="preserve">
+    <value>The registration method body must be provided.</value>
+  </data>
+  <data name="WithRegistrarClassRequired" xml:space="preserve">
+    <value>The class declaration must be provided.</value>
+  </data>
+  <data name="WithRegistrarConfigurationRequired" xml:space="preserve">
+    <value>The source for configuration values must be provided.</value>
+  </data>
+  <data name="WithRegistrarContainerRequired" xml:space="preserve">
+    <value>The container must be provided.</value>
+  </data>
+  <data name="WithRegistrarNameRequired" xml:space="preserve">
+    <value>The name of the class to register must be provided.</value>
+  </data>
+</root>

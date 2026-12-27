@@ -1,8 +1,8 @@
 ﻿namespace Mu.Modelling
 {
-    using Ardalis.GuardClauses;
     using Fluentify;
-    using MooVC.Syntax.Validation;
+    using Light.GuardClauses;
+    using static Mu.Modelling.Options_Resources;
     using SyntaxOptions = MooVC.Syntax.CSharp.Options;
 
     /// <summary>
@@ -35,7 +35,7 @@
         /// <returns>The configured GitHub options.</returns>
         public static implicit operator GithubOptions(Options options)
         {
-            Guard.Against.Conversion<Options, GithubOptions>(options);
+            _ = options.MustNotBeNull(message: ImplicitOptionsRequired);
 
             return options.Github;
         }
@@ -47,7 +47,7 @@
         /// <returns>The configured syntax options.</returns>
         public static implicit operator SyntaxOptions(Options options)
         {
-            Guard.Against.Conversion<Options, SyntaxOptions>(options);
+            _ = options.MustNotBeNull(message: ImplicitOptionsRequired);
 
             return options.Syntax;
         }

@@ -1,6 +1,6 @@
 namespace Mu.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using SimpleInjector;
@@ -19,7 +19,7 @@ public static partial class WebApplicationExtensions
         /// <returns>The associated container, or <see langword="null"/> when Mu has not been added.</returns>
         public Container? GetMuContainer()
         {
-            _ = Guard.Against.Null(app, message: GetMuContainerAppRequired);
+            _ = app.MustNotBeNull(message: GetMuContainerAppRequired);
 
             return app.Services.GetService<CompositionContext>()?.Container;
         }

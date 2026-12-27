@@ -79,6 +79,24 @@ namespace Mu.Modelling.Syntax.CSharp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The namespace scope must be provided..
+        /// </summary>
+        internal static string GetProjectsScopeRequired {
+            get {
+                return ResourceManager.GetString("GetProjectsScopeRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The symbols must not contain null entries..
+        /// </summary>
+        internal static string GetProjectsSymbolRequired {
+            get {
+                return ResourceManager.GetString("GetProjectsSymbolRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Symbols from which the Projects are identified must be provided..
         /// </summary>
         internal static string GetProjectsSymbolsRequired {

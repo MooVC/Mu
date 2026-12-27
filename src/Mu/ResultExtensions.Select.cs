@@ -1,5 +1,8 @@
 ﻿namespace Mu;
 
+using Light.GuardClauses;
+using static Mu.ResultExtensions_Resources;
+
 /// <summary>
 /// Projects successful asynchronous results and runs continuations while preserving validation failures.
 /// </summary>
@@ -17,6 +20,9 @@ public static partial class ResultExtensions
         public async Task<Result<TResult>> Select<TResult>(Func<T, TResult> success)
             where TResult : notnull
         {
+            _ = result.MustNotBeNull(message: SelectResultRequired);
+            _ = success.MustNotBeNull(message: SelectSuccessRequired);
+
             Result<T> value = await result.ConfigureAwait(false);
 
             return value.Select(success);
@@ -31,6 +37,9 @@ public static partial class ResultExtensions
         public async Task<Result<TResult>> Select<TResult>(Func<T, Task<TResult>> success)
             where TResult : notnull
         {
+            _ = result.MustNotBeNull(message: SelectResultRequired);
+            _ = success.MustNotBeNull(message: SelectSuccessRequired);
+
             Result<T> value = await result.ConfigureAwait(false);
 
             return await value

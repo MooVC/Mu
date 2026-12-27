@@ -3,7 +3,7 @@
     using System.Collections.Generic;
     using System.Collections.Immutable;
     using System.Linq;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC.Collections.Generic;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
@@ -34,10 +34,10 @@
         /// <returns>The matching project qualifiers, excluding the current unit when supplied.</returns>
         internal static ImmutableArray<Qualifier> GetScopedProjects(this IEnumerable<Symbol> symbols, Name company, Qualifier scope, params Name[] names)
         {
-            _ = Guard.Against.Null(symbols, message: GetProjectsSymbolsRequired);
-            _ = Guard.Against.Null(company, message: GetProjectsCompanyRequired);
-            _ = Guard.Against.Null(scope, message: GetProjectsNamesRequired);
-            _ = Guard.Against.Null(names, message: GetProjectsNamesRequired);
+            _ = symbols.MustNotBeNull(message: GetProjectsSymbolsRequired);
+            _ = company.MustNotBeNull(message: GetProjectsCompanyRequired);
+            _ = scope.MustNotBeNull(message: GetProjectsScopeRequired);
+            _ = names.MustNotContainNull(message: GetProjectsNamesRequired);
 
             if (!HasName(names, 0))
             {
@@ -50,7 +50,7 @@
                 .AddRange(scope.ToImmutableArray());
 
             IEnumerable<Qualifier> unique = symbols
-                .SelectMany(symbol => symbol)
+                .SelectMany(symbol => symbol.MustNotBeNull(message: GetProjectsSymbolRequired))
                 .Distinct()
                 .Where(qualifier => qualifier.Take(prefix.Length).SequenceEqual(prefix));
 

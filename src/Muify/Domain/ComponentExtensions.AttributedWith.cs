@@ -1,9 +1,11 @@
 ﻿namespace Muify.Modelling
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC;
     using Mu.Modelling;
+    using static Muify.Modelling.ComponentExtensions_Resources;
 
     /// <summary>
     /// Maps Roslyn properties to domain component attributes.
@@ -18,6 +20,9 @@
         /// <returns>The component with the additional attributes.</returns>
         public static Component AttributedWith(this Component component, IEnumerable<IPropertySymbol> properties)
         {
+            _ = component.MustNotBeNull(message: AttributedWithComponentRequired);
+            _ = properties.MustNotBeNull(message: AttributedWithPropertiesRequired);
+
             return component.Enumerate(AttributedWith, properties);
         }
 

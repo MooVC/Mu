@@ -33,4 +33,7 @@
   <data name="TypeNotSupportedTitle" xml:space="preserve">
     <value>Unit Type Not Supported</value>
   </data>
+  <data name="InitializeContextRequired" xml:space="preserve">
+    <value>The analysis context must be provided.</value>
+  </data>
 </root>

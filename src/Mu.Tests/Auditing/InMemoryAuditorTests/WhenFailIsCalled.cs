@@ -1,5 +1,6 @@
 namespace Mu.Auditing.InMemoryAuditorTests;
 
+using Light.GuardClauses.Exceptions;
 using Mu.Communications.Messaging;
 using Mu.Testing;
 
@@ -48,7 +49,7 @@ public sealed class WhenFailIsCalled
     }
 
     [Test]
-    public async Task GivenEmptyIdentityThenThrowsArgumentException()
+    public async Task GivenEmptyIdentityThenThrowsArgumentDefaultException()
     {
         // Arrange
         Guid identity = Guid.Empty;
@@ -59,8 +60,8 @@ public sealed class WhenFailIsCalled
         Exception? exception = await Capture(() => subject.Fail(cause, identity, CancellationToken.None));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentException>();
-        _ = await Assert.That(((ArgumentException)exception!).ParamName).IsEqualTo(nameof(identity));
+        _ = await Assert.That(exception).IsTypeOf<ArgumentDefaultException>();
+        _ = await Assert.That(((ArgumentDefaultException)exception!).ParamName).IsEqualTo(nameof(identity));
         _ = await Assert.That(subject.Entries.IsEmpty).IsTrue();
     }
 

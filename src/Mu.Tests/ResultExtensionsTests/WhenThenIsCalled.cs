@@ -5,6 +5,33 @@ using Mu.Testing;
 public sealed class WhenThenIsCalled
 {
     [Test]
+    public async Task GivenNullTaskThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Task<Result<string>> result = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => result.Then(_ => Task.CompletedTask));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(result));
+    }
+
+    [Test]
+    public async Task GivenMissingCallbackThenRejectsItBeforeAwaitingTheResult()
+    {
+        // Arrange
+        Task<Result<string>> result = Task.FromCanceled<Result<string>>(new CancellationToken(canceled: true));
+        Func<string, Task> success = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => result.Then(success));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(success));
+    }
+
+    [Test]
     public async Task GivenSuccessfulResultTaskThenInvokesSuccessAction()
     {
         // Arrange

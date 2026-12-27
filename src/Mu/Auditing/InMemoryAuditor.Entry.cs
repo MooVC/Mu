@@ -1,7 +1,9 @@
 namespace Mu.Auditing;
 
 using System;
+using Light.GuardClauses;
 using Mu.Communications.Messaging;
+using static Mu.Auditing.Entry_Resources;
 
 public sealed partial class InMemoryAuditor
 {
@@ -12,5 +14,12 @@ public sealed partial class InMemoryAuditor
     /// <param name="Message">The captured message.</param>
     /// <param name="Outcome">The outcome recorded on completion, or <see langword="null"/>.</param>
     /// <param name="Cause">The exception recorded on failure, or <see langword="null"/>.</param>
-    public sealed record Entry(Guid Identity, Message Message, Message? Outcome = default, Exception? Cause = default);
+    public sealed record Entry(Guid Identity, Message Message, Message? Outcome = default, Exception? Cause = default)
+    {
+        /// <summary>Gets the identity assigned when the audit entry was captured.</summary>
+        public Guid Identity { get; init; } = Identity.MustNotBeDefault(message: ConstructorIdentityRequired);
+
+        /// <summary>Gets the captured message.</summary>
+        public Message Message { get; init; } = Message.MustNotBeNull(message: ConstructorMessageRequired);
+    }
 }

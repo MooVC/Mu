@@ -1,6 +1,6 @@
 namespace Mu.Serialization;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using ProtoBuf.Meta;
 using static Mu.Serialization.RuntimeTypeModelExtensions_Resources;
 
@@ -15,7 +15,7 @@ public static partial class RuntimeTypeModelExtensions
         /// <returns>Whether the runtime model contains a contract for the specified type.</returns>
         public bool HasBinding<T>()
         {
-            _ = Guard.Against.Null(model, message: HasBindingModelRequired);
+            _ = model.MustNotBeNull(message: HasBindingModelRequired);
 
             return model.GetTypes()
                 .Cast<MetaType>()

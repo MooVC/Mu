@@ -2,11 +2,13 @@
 {
     using System.Collections.Generic;
     using System.Text.RegularExpressions;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Service.GenerateBinderWhenFeatureReferenceVisited_Resources;
     using Attribute = Mu.Modelling.Attribute;
     using BinderStructExtensions = Muify.Syntax.CSharp.StructExtensions;
     using TimeSpan = System.TimeSpan;
@@ -24,6 +26,8 @@
         /// <returns>Whether the type is accessible, partial and missing both a local and a domain binder.</returns>
         public static bool CanGenerateBinder(Poco poco)
         {
+            _ = poco.MustNotBeNull(message: CanGenerateBinderPocoRequired);
+
             return poco.IsAccessible
                 && poco.IsPartial
                 && !poco.HasBinder
@@ -40,6 +44,8 @@
         /// <returns>The generated source, or no files if the type is ineligible.</returns>
         public static IEnumerable<File> Generate(Poco poco)
         {
+            _ = poco.MustNotBeNull(message: GeneratePocoRequired);
+
             if (!CanGenerateBinder(poco))
             {
                 yield break;
@@ -65,6 +71,8 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature.Metadata.References.Poco poco)
         {
+            _ = poco.MustNotBeNull(message: ObservePocoRequired);
+
             return Generate(poco._Value);
         }
 

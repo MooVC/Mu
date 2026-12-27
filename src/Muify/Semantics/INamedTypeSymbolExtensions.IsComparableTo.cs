@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Matches closed generic comparison interfaces.
@@ -18,6 +20,9 @@ namespace Muify.Semantics
         /// <returns>Whether this is the generic <c>IComparable</c> interface for the requested operand.</returns>
         public static bool IsComparableTo(this INamedTypeSymbol symbol, ITypeSymbol comparedType)
         {
+            _ = symbol.MustNotBeNull(message: IsComparableToSymbolRequired);
+            _ = comparedType.MustNotBeNull(message: IsComparableToComparedTypeRequired);
+
             INamedTypeSymbol definition = symbol.OriginalDefinition;
 
             return definition.MetadataName == ComparableInterfaceMetadataName

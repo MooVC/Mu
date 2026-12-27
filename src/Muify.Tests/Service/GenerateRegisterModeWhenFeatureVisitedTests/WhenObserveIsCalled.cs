@@ -16,8 +16,8 @@ public sealed partial class WhenObserveIsCalled
             {
                 public global::SimpleInjector.Container RegisterMode(global::Microsoft.Extensions.Configuration.IConfiguration configuration)
                 {
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
 
                     var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
@@ -26,7 +26,7 @@ public sealed partial class WhenObserveIsCalled
 
                 public global::SimpleInjector.Container RegisterMode(global::Mu.Configuration.Options? options = default)
                 {
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
                     options ??= new global::MooVC.Testing.Mechanics.Car.Register.RegisterOptions();
 
                     if (options.Mode == global::Mu.Configuration.ModeType.Hosted)
@@ -64,8 +64,8 @@ public sealed partial class WhenObserveIsCalled
             {
                 public global::SimpleInjector.Container RegisterMode(global::Microsoft.Extensions.Configuration.IConfiguration configuration)
                 {
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
 
                     var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Mechanics.Car.FindCarsBy.FindCarsByOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Mechanics.Car.FindCarsBy.FindCarsByOptions>(configuration)) ?? new global::MooVC.Testing.Mechanics.Car.FindCarsBy.FindCarsByOptions();
 
@@ -74,7 +74,7 @@ public sealed partial class WhenObserveIsCalled
 
                 public global::SimpleInjector.Container RegisterMode(global::Mu.Configuration.Options? options = default)
                 {
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
                     options ??= new global::MooVC.Testing.Mechanics.Car.FindCarsBy.FindCarsByOptions();
 
                     if (options.Mode == global::Mu.Configuration.ModeType.Hosted)
@@ -130,8 +130,8 @@ public sealed partial class WhenObserveIsCalled
                 {
                     public global::SimpleInjector.Container RegisterMode(global::Microsoft.Extensions.Configuration.IConfiguration configuration)
                     {
-                        _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
-                        _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, configuration, nameof(configuration), message: "The source for configuration values must be provided.");
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
 
                         var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<global::MooVC.Testing.Configuration.CustomOptions>(global::Mu.Configuration.IConfigurationExtensions.GetSection<global::MooVC.Testing.Configuration.CustomOptions>(configuration)) ?? new global::MooVC.Testing.Configuration.CustomOptions();
 
@@ -140,7 +140,7 @@ public sealed partial class WhenObserveIsCalled
 
                     public global::SimpleInjector.Container RegisterMode(global::Mu.Configuration.Options? options = default)
                     {
-                        _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, container, nameof(container), message: "The container must be provided.");
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
                         options ??= new global::MooVC.Testing.Configuration.CustomOptions();
 
                         if (options.Mode == global::Mu.Configuration.ModeType.Hosted)

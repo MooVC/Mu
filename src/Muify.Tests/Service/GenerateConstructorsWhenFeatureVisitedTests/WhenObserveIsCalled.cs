@@ -10,6 +10,8 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expected = """
+            #nullable enable annotations
+
             namespace MooVC.Testing.Mechanics.Car.Register;
 
             using System;
@@ -50,6 +52,8 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expected = """
+            #nullable enable annotations
+
             namespace MooVC.Testing.Mechanics.Car.Unregister;
 
             using System;
@@ -90,6 +94,8 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expected = """
+            #nullable enable annotations
+
             namespace MooVC.Testing.Mechanics.Car.FindCarsBy;
 
             using System;

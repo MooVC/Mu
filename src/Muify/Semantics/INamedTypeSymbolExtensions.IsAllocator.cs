@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Matches allocator contracts to unit identities.
@@ -18,6 +20,8 @@ namespace Muify.Semantics
         /// <returns>Whether the contract allocates the specified identity.</returns>
         public static bool IsAllocator(this INamedTypeSymbol type, ITypeSymbol identityType)
         {
+            _ = type.MustNotBeNull(message: IsAllocatorTypeRequired);
+
             if (!IsAllocatorInterfaceType(type))
             {
                 return false;

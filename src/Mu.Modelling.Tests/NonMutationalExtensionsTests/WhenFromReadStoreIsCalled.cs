@@ -3,6 +3,20 @@ namespace Mu.Modelling.NonMutationalExtensionsTests;
 public sealed class WhenFromReadStoreIsCalled
 {
     [Test]
+    public async Task GivenNullNonMutationalThenIdentifiesTheArgument()
+    {
+        // Arrange
+        NonMutational nonMutational = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => nonMutational.FromReadStore());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(nonMutational));
+        _ = await Assert.That(error.Message).StartsWith(MutationalExtensions_Resources.FromReadStoreNonMutationalRequired);
+    }
+
+    [Test]
     public async Task GivenNonMutationalThenReturnsUpdatedInstance()
     {
         // Arrange

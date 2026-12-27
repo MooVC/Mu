@@ -8,6 +8,19 @@ public sealed class WhenValidateIsCalled
     private const string FeatureNameValue = "Feature";
 
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedFeature()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Feature.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenUndefinedMutationalThenValidationErrorReturned()
     {
         // Arrange

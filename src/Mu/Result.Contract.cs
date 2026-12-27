@@ -2,7 +2,8 @@ namespace Mu;
 
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
-using Ardalis.GuardClauses;
+using System.Text.Json.Serialization;
+using Light.GuardClauses;
 using ProtoBuf;
 using static Mu.Contract_Resources;
 
@@ -23,6 +24,7 @@ public static partial class Result
         /// Gets a value indicating whether the operation succeeded.
         /// </summary>
         /// <value><see langword="true"/> when the contract carries a successful value.</value>
+        [JsonRequired]
         [ProtoMember(1, Name = nameof(IsSuccessful))]
         public bool IsSuccessful { get; init; }
 
@@ -30,6 +32,7 @@ public static partial class Result
         /// Gets the serialized validation failures.
         /// </summary>
         /// <value>The errors to reconstruct when the operation failed.</value>
+        [JsonRequired]
         [ProtoMember(2, Name = nameof(Failures))]
         public ImmutableArray<Failure> Failures { get; init; } = [];
 
@@ -37,6 +40,7 @@ public static partial class Result
         /// Gets the value returned by the operation.
         /// </summary>
         /// <value>The successful payload, or the default value for a failure.</value>
+        [JsonRequired]
         [ProtoMember(3, Name = nameof(Value))]
         public T? Value { get; init; }
 
@@ -54,7 +58,7 @@ public static partial class Result
 
         public static implicit operator Result<T>(Contract<T> contract)
         {
-            _ = Guard.Against.Null(contract, message: ImplicitContractRequired);
+            _ = contract.MustNotBeNull(message: ImplicitContractRequired);
 
             if (contract.IsSuccessful)
             {

@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Recognizes the serialization binder contract.
@@ -17,6 +19,8 @@ namespace Muify.Semantics
         /// <returns>Whether this interface is <c>Mu.Serialization.IBinder</c>.</returns>
         public static bool IsBinder(this INamedTypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: IsBinderTypeRequired);
+
             INamedTypeSymbol definition = type.OriginalDefinition;
 
             return definition.MetadataName == BinderInterfaceMetadataName

@@ -3,11 +3,13 @@ namespace Muify.Domain
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
     using static Muify.Configuration;
+    using static Muify.Domain.GenerateRegistrarWhenUnitVisited_Resources;
 
     /// <summary>
     /// Generates a registrar for the unit’s protobuf bindings, write store and custom registrars.
@@ -18,6 +20,8 @@ namespace Muify.Domain
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit)
         {
+            _ = unit.MustNotBeNull(message: ObserveUnitRequired);
+
             if (!unit._Value.Metadata.IsPartial || unit._Value.Metadata.HasRegistrar || unit._Value.Metadata.IsOutOfScope)
             {
                 yield break;

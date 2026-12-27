@@ -22,9 +22,12 @@ public sealed class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Mechanics.Car.Car>(global::ProtoBuf.Meta.RuntimeTypeModel.Default))
                     {
-                        _ = global::MooVC.Testing.Mechanics.Car.Car.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                        _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Car>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
 
                     _ = global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<global::MooVC.Testing.Mechanics.Car.Car, global::MooVC.Testing.Mechanics.Car.Registration>(
@@ -68,13 +71,16 @@ public sealed class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Mechanics.Car.Wheel>(global::ProtoBuf.Meta.RuntimeTypeModel.Default))
                     {
-                        _ = global::MooVC.Testing.Mechanics.Car.Wheel.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                        _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Wheel>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Mechanics.Car.Car>(global::ProtoBuf.Meta.RuntimeTypeModel.Default))
                     {
-                        _ = global::MooVC.Testing.Mechanics.Car.Car.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                        _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Car>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
 
                     _ = global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<global::MooVC.Testing.Mechanics.Car.Car, global::MooVC.Testing.Mechanics.Car.Registration>(
@@ -125,9 +131,12 @@ public sealed class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Mechanics.Car.Car>(global::ProtoBuf.Meta.RuntimeTypeModel.Default))
                     {
-                        _ = global::MooVC.Testing.Mechanics.Car.Car.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                        _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Car>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
 
                     _ = global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<global::MooVC.Testing.Mechanics.Car.Car, {{expectedIdentity}}>(

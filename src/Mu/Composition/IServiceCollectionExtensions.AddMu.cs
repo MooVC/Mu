@@ -1,7 +1,7 @@
 namespace Mu.Composition;
 
-using Ardalis.GuardClauses;
 using Grpc.AspNetCore.Server;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Mu.Auditing;
@@ -43,7 +43,7 @@ public static class IServiceCollectionExtensions
         /// <returns>The configured service collection.</returns>
         public IServiceCollection AddMu(out Container container, Action<SimpleInjectorAddOptions>? options = default)
         {
-            _ = Guard.Against.Null(services, message: AddMuServicesRequired);
+            _ = services.MustNotBeNull(message: AddMuServicesRequired);
 
             _ = RuntimeTypeModel.Default.AddMu();
 
@@ -65,6 +65,7 @@ public static class IServiceCollectionExtensions
 
             _ = services
                 .AddLogging()
+                .AddHttpContextAccessor()
                 .AddHttpClient()
                 .AddSimpleInjector(container, integration =>
                 {

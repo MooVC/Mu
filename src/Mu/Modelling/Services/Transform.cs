@@ -1,6 +1,7 @@
 ﻿namespace Mu.Modelling.Services;
 
 using System;
+using Light.GuardClauses;
 using MooVC;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
@@ -17,14 +18,19 @@ internal sealed class Transform<TAggregate, TFact>(IEnumerable<ITransform<TAggre
     where TAggregate : Aggregate
     where TFact : Fact
 {
+    private readonly IEnumerable<ITransform<TAggregate, TFact>> _transforms = transforms.MustNotBeNull(message: ConstructorTransformsRequired);
+
     /// <inheritdoc/>
     public TAggregate Apply(TAggregate aggregate, Fact fact)
     {
+        _ = aggregate.MustNotBeNull(message: ApplyAggregateRequired);
+        _ = fact.MustNotBeNull(message: ApplyFactRequired);
+
         if (fact is not TFact expected)
         {
             throw new ArgumentException(ApplyFactTypeRequired.Format(typeof(TFact), fact.GetType()), nameof(fact));
         }
 
-        return transforms.ApplyAll(aggregate, expected);
+        return _transforms.ApplyAll(aggregate, expected);
     }
 }

@@ -1,6 +1,6 @@
-﻿namespace Mu.Persistence.Composition;
+namespace Mu.Persistence.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using Mu.Composition;
 using Mu.Configuration;
@@ -29,8 +29,8 @@ public static partial class ContainerExtensions
             where TAggregate : Aggregate, new()
             where TIdentity : struct
         {
-            _ = Guard.Against.Null(container, message: RegisterWriteStoreContainerRequired);
-            _ = Guard.Against.Null(configuration, message: RegisterWriteStoreConfigurationRequired);
+            _ = container.MustNotBeNull(message: RegisterWriteStoreContainerRequired);
+            _ = configuration.MustNotBeNull(message: RegisterWriteStoreConfigurationRequired);
 
             WriteStoreOptions? options = configuration
                 .GetSection<WriteStoreOptions>()
@@ -51,10 +51,11 @@ public static partial class ContainerExtensions
             where TAggregate : Aggregate, new()
             where TIdentity : struct
         {
-            _ = Guard.Against.Null(container, message: RegisterWriteStoreContainerRequired);
+            _ = container.MustNotBeNull(message: RegisterWriteStoreContainerRequired);
 
             options ??= WriteStoreOptions.Default;
 
+            RegisterIdempotency<TAggregate, TIdentity>(container);
             _ = RegistrationFallbacks.Register<ITransform<TAggregate>, ReflectionTransform<TAggregate>>(container, Lifestyle.Scoped);
 
             if (options.Type == InMemoryStream<TIdentity>.InMemory)

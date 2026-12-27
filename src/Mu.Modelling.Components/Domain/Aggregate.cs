@@ -1,11 +1,13 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
 using System.Runtime.CompilerServices;
+using Light.GuardClauses;
 using MooVC;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Domain.Aggregate_Resources;
 using Builder = MooVC.Syntax.Builder;
 
 /// <summary>
@@ -17,6 +19,10 @@ internal sealed class Aggregate
     /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         var content = Builder
             .New<Definition>()
             .For<Record>(record => record

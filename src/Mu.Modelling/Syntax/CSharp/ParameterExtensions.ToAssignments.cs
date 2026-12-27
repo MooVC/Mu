@@ -2,7 +2,7 @@
 {
     using System.Collections.Immutable;
     using System.Linq;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.ParameterExtensions_Resources;
@@ -19,12 +19,14 @@
         /// <returns>The assignment statements, or an empty snippet when there are no parameters.</returns>
         public static Snippet ToAssignments(this ImmutableArray<Parameter> parameters, Snippet.Options options)
         {
-            _ = Guard.Against.Null(options, message: ToAssignmentsOptionsRequired);
+            _ = options.MustNotBeNull(message: ToAssignmentsOptionsRequired);
 
             if (parameters.IsDefaultOrEmpty)
             {
                 return Snippet.Empty;
             }
+
+            _ = parameters.MustNotContainNull(message: ToAssignmentsParameterRequired);
 
             string[] assignments = parameters
                 .OrderBy(parameter => parameter.Name)

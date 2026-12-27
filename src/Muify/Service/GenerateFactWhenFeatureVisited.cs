@@ -3,9 +3,11 @@ namespace Muify.Service
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Service.GenerateFactWhenFeatureVisited_Resources;
     using Conversion = MooVC.Syntax.CSharp.Conversion;
     using Parameter = MooVC.Syntax.CSharp.Parameter;
 
@@ -18,6 +20,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasFact || feature._Value.Mutational.Fact.IsUnnamed)
             {
                 yield break;
@@ -75,13 +79,19 @@ namespace Muify.Service
                     .WithOperators(operators => operators
                         .WithConversions(conversion => conversion
                             .ForType(request)
-                            .WithBody(Snippet.From(Configuration.Options, $"return new {fact}({arguments});"))
+                            .WithBody(Snippet.From(
+                                Configuration.Options,
+                                GuardClause.NotNull("subject", ObserveSubjectRequired),
+                                Snippet.Blank,
+                                $"return new {fact}({arguments});"))
                             .WithDirection(Conversion.Intents.From)
                             .WithMode(Conversion.Types.Implicit)))
                     .WithProperties(properties))
                 .From(feature.Namespace)
                 .ImportReferences(feature.Namespace)
-                .ToSnippet(Configuration.Options);
+                .ToSnippet(Configuration.Options)
+                .Prepend(Configuration.Options, Snippet.Blank)
+                .Prepend(Configuration.Options, "#nullable enable annotations");
 
             yield return new File(content, $"{feature.Namespace}.{fact}");
         }

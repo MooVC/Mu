@@ -70,6 +70,20 @@ public sealed class WhenInitializeIsCalled
     private static readonly MetadataReference[] _references = GetReferences();
 
     [Test]
+    public async Task GivenMissingContextThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var analyzer = new AggregateConstructorAnalyzer();
+        AnalysisContext context = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(context));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(context));
+    }
+
+    [Test]
     [Arguments("public sealed record Wheel(int Size) : Aggregate;")]
     [Arguments("public sealed record Wheel(int Size = 0) : Aggregate;")]
     [Arguments("public sealed record Wheel(params int[] Sizes) : Aggregate;")]

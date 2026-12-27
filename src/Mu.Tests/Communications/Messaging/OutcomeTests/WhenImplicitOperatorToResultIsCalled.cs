@@ -5,6 +5,19 @@ using Mu.Testing;
 public sealed class WhenImplicitOperatorToResultIsCalled
 {
     [Test]
+    public async Task GivenNullResponseThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Outcome<string> response = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (Result<string>)response);
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(response));
+    }
+
+    [Test]
     public async Task GivenOutcomeThenReturnsResult()
     {
         // Arrange

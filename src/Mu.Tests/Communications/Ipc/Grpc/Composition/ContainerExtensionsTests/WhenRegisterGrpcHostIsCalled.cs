@@ -68,6 +68,24 @@ public sealed class WhenRegisterGrpcHostIsCalled
     }
 
     [Test]
+    [Arguments(IPEndPoint.MinPort - 1)]
+    [Arguments(IPEndPoint.MaxPort + 1)]
+    public async Task GivenInvalidPortThenRejectsItBeforeRegisteringTheServiceOptions(int port)
+    {
+        // Arrange
+        using var container = new Container();
+        var options = new Hosted.GrpcOptions { Port = port };
+
+        // Act
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => container.RegisterGrpcHost<FirstService>(options));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo($"{nameof(options)}.{nameof(options.Port)}");
+        _ = await Assert.That(container.GetCurrentRegistrations().Any(registration =>
+            registration.ServiceType == typeof(IOptions<GrpcServiceOptions<FirstService>>))).IsFalse();
+    }
+
+    [Test]
     public async Task GivenStandaloneContainerThenSettingsRemainAvailableAndRegistrationsRemainOpen()
     {
         // Arrange

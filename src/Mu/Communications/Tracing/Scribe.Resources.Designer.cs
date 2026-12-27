@@ -70,15 +70,6 @@ namespace Mu.Communications.Tracing {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nested ledger scopes must be disposed before their parent scope..
-        /// </summary>
-        internal static string DisposeScopeOrderRequired {
-            get {
-                return ResourceManager.GetString("DisposeScopeOrderRequired", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The use case for the next ledger scope must be provided..
         /// </summary>
         internal static string NextUseCaseRequired {

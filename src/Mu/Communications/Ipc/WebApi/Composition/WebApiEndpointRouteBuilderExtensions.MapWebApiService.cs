@@ -1,13 +1,14 @@
 namespace Mu.Communications.Ipc.WebApi.Composition;
 
 using System.Text.Json;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
 using Mu.Composition;
 using Mu.Modelling.Behavior;
+using Mu.Persistence;
 using SimpleInjector;
 using SimpleInjector.Lifestyles;
 using static Mu.Communications.Ipc.WebApi.Composition.WebApiEndpointRouteBuilderExtensions_Resources;
@@ -19,6 +20,7 @@ public static partial class WebApiEndpointRouteBuilderExtensions
 {
     /// <summary>
     /// Maps a JSON POST endpoint backed by a scoped Mu Web API service.
+    /// A reused identity with different content returns HTTP 409 and the conflicting use case identity.
     /// </summary>
     /// <typeparam name="TRequest">The feature request.</typeparam>
     /// <typeparam name="TResult">The successful feature result.</typeparam>
@@ -35,9 +37,9 @@ public static partial class WebApiEndpointRouteBuilderExtensions
         where TResult : notnull
         where TService : class
     {
-        _ = Guard.Against.Null(app, message: MapWebApiServiceAppRequired);
-        _ = Guard.Against.NullOrWhiteSpace(route, message: MapWebApiServiceRouteRequired);
-        _ = Guard.Against.Null(execute, message: MapWebApiServiceExecuteRequired);
+        _ = app.MustNotBeNull(message: MapWebApiServiceAppRequired);
+        _ = route.MustNotBeNullOrWhiteSpace(message: MapWebApiServiceRouteRequired);
+        _ = execute.MustNotBeNull(message: MapWebApiServiceExecuteRequired);
 
         Container container = app.GetMuContainer() ?? throw new InvalidOperationException(MapWebApiServiceContainerRequired);
 
@@ -93,7 +95,20 @@ public static partial class WebApiEndpointRouteBuilderExtensions
             }
 
             TService service = container.GetInstance<TService>();
-            Result<TResult> result = await execute(service, request, context).ConfigureAwait(false);
+            Result<TResult> result;
+
+            try
+            {
+                result = await execute(service, request, context).ConfigureAwait(false);
+            }
+            catch (IdempotencyConflictException conflict)
+            {
+                context.Response.StatusCode = StatusCodes.Status409Conflict;
+                context.Response.Headers[IdempotencyHeaders.Conflict] = conflict.Identity.ToString("D");
+
+                return;
+            }
+
             context.Response.StatusCode = result.IsSuccessful ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest;
             await context.Response.WriteAsJsonAsync(Response.FromResult(result), WebApiJson.Options, context.RequestAborted).ConfigureAwait(false);
         };

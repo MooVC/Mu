@@ -21,4 +21,7 @@
   <data name="ObserveModeNotSupported" xml:space="preserve">
     <value>The configured feature mode is not supported.</value>
   </data>
+  <data name="ObserveFeatureRequired" xml:space="preserve">
+    <value>The feature must be provided.</value>
+  </data>
 </root>

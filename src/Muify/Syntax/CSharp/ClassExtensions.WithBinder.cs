@@ -1,8 +1,10 @@
-﻿namespace Muify.Syntax.CSharp
+namespace Muify.Syntax.CSharp
 {
     using System.ComponentModel;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
+    using static Muify.Syntax.CSharp.ClassExtensions_Resources;
 
     /// <content>
     /// Adds protobuf binding support to classes.
@@ -18,6 +20,10 @@
         /// <returns>The declaration with a static <c>Bind</c> method.</returns>
         public static Class WithBinder(this Class @class, Snippet body, Name name)
         {
+            _ = @class.MustNotBeNull(message: WithBinderClassRequired);
+            _ = body.MustNotBeNull(message: WithBinderBodyRequired);
+            _ = name.MustNotBeNull(message: WithBinderNameRequired);
+
             Symbol model = (Name: "RuntimeTypeModel", Qualifier: "ProtoBuf.Meta");
 
             body = body.IsEmpty
@@ -33,7 +39,7 @@
                     .Returns(result => result
                         .OfType(model)
                         .WithMode(Result.Modes.Synchronous))
-                    .WithBody(body)
+                    .WithBody(body.Prepend(Configuration.Options, GuardClause.NotNull("model", WithBinderModelRequired), Snippet.Blank))
                     .WithExtensibility(Modifiers.Static))
                 .WithScope(Scopes.Unspecified);
         }

@@ -6,6 +6,19 @@ using Microsoft.CodeAnalysis.CSharp;
 public sealed class WhenIdentifyMembersIsCalled
 {
     [Test]
+    public async Task GivenMissingSymbolThenIdentifiesTheArgument()
+    {
+        // Arrange
+        ITypeSymbol symbol = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => symbol.IdentifyMembers(out _, out _, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(symbol));
+    }
+
+    [Test]
     public async Task GivenCancelledTokenThenThrowsWithResourceMessageAndOriginalToken()
     {
         // Arrange

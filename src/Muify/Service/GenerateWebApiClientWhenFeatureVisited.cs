@@ -2,11 +2,13 @@ namespace Muify.Service
 {
     using System.Collections.Generic;
     using System.Threading;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis.CSharp;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Modelling;
+    using Muify.Syntax.CSharp;
     using static Muify.Service.GenerateWebApiClientWhenFeatureVisited_Resources;
 
     /// <summary>
@@ -18,6 +20,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasWebApiClient || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;
@@ -25,7 +29,6 @@ namespace Muify.Service
 
             Symbol contract = ($"I{feature._Value.Name}Service", Qualifier.Unqualified);
             Symbol extensions = (Name: "HttpClientExtensions", Qualifier: "Mu.Communications.Ipc.WebApi");
-            Symbol guard = (Name: "Guard", Qualifier: "Ardalis.GuardClauses");
             Symbol httpClient = (Name: "HttpClient", Qualifier: "System.Net.Http");
             Symbol request = (feature._Value.Name, feature.Namespace);
             Symbol result = feature.GetResultSymbol();
@@ -45,10 +48,10 @@ namespace Muify.Service
 
             var body = Snippet.From(
                 Configuration.Options,
-                $"_ = {guard.ToSnippet(Configuration.Options)}.Against.Null({parameter}, message: {SymbolDisplay.FormatLiteral(ObserveRequestRequired, quote: true)});",
+                GuardClause.NotNull(parameter, ObserveRequestRequired),
                 Snippet.Blank,
                 $"return await {extensions.ToSnippet(Configuration.Options)}",
-                $"    .ExecuteWebApi<{request.ToSnippet(Configuration.Options)}, {result.ToSnippet(Configuration.Options)}>(client, {route}, {parameter}, scribe, cancellationToken)",
+                $"    .ExecuteWebApi<{request.ToSnippet(Configuration.Options)}, {result.ToSnippet(Configuration.Options)}>(_client, {route}, {parameter}, _scribe, cancellationToken)",
                 "    .ConfigureAwait(false);");
 
             Class client = Class.Undefined
@@ -60,8 +63,8 @@ namespace Muify.Service
                     .Named(feature._Value.Name)
                     .Returns(task)
                     .WithBody(body))
-                .WithParameters((Name: "Client", Type: httpClient))
-                .WithParameters((Name: "Scribe", Type: scribe));
+                .WithDependency("client", httpClient, ObserveClientRequired)
+                .WithDependency("scribe", scribe, ObserveScribeRequired);
 
             string content = Builder
                 .New<Definition>()
@@ -74,7 +77,6 @@ namespace Muify.Service
                     .WithExtensibility(Modifiers.Implicit)
                     .WithScope(Scopes.Unspecified))
                 .From(feature.Namespace)
-                .Referencing((Alias: string.Empty, Qualifier: "Ardalis.GuardClauses"))
                 .ToSnippet(Configuration.Options);
 
             yield return new File(content, $"{feature.Namespace}.{feature._Value.Name}Service.WebApi.Client");

@@ -68,5 +68,14 @@ namespace Mu.Modelling {
                 return ResourceManager.GetString("ValidateAreasRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The validation context must be provided..
+        /// </summary>
+        internal static string ValidateValidationContextRequired {
+            get {
+                return ResourceManager.GetString("ValidateValidationContextRequired", resourceCulture);
+            }
+        }
     }
 }

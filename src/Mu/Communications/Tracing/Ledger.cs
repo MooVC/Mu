@@ -1,7 +1,9 @@
 ﻿namespace Mu.Communications.Tracing;
 
 using System.Text.Json.Serialization;
+using Light.GuardClauses;
 using ProtoBuf;
+using static Mu.Communications.Tracing.Ledger_Resources;
 
 /// <summary>
 /// Tracks causation and correlation identifiers across message flow.
@@ -58,6 +60,8 @@ public readonly record struct Ledger
     /// <returns>A ledger with the supplied cause and the existing correlation identifier.</returns>
     public Ledger Next(Guid causation)
     {
+        _ = causation.MustNotBeDefault(message: NextCausationRequired);
+
         return new Ledger(causation, Correlation);
     }
 }

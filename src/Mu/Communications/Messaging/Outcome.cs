@@ -1,8 +1,10 @@
 ﻿namespace Mu.Communications.Messaging;
 
 using System.Text.Json.Serialization;
+using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using ProtoBuf;
+using static Mu.Communications.Messaging.Outcome_Resources;
 
 /// <summary>
 /// Wraps a use case result as a synchronous outcome message.
@@ -35,7 +37,7 @@ public sealed record Outcome<TResult>
     {
         Ledger = ledger;
         PreparedAt = preparedAt;
-        Result = result;
+        Result = result.MustNotBeNull(message: ConstructorResultRequired);
     }
 
     /// <inheritdoc/>
@@ -60,6 +62,8 @@ public sealed record Outcome<TResult>
     /// <returns>The enclosed result.</returns>
     public static implicit operator Result<TResult>(Outcome<TResult> response)
     {
+        _ = response.MustNotBeNull(message: ImplicitResponseRequired);
+
         return response.Result;
     }
 }

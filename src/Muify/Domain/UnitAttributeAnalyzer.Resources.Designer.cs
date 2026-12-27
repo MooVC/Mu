@@ -122,5 +122,14 @@ namespace Muify.Domain {
                 return ResourceManager.GetString("TypeNotSupportedTitle", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The analysis context must be provided.
+        /// </summary>
+        internal static string InitializeContextRequired {
+            get {
+                return ResourceManager.GetString("InitializeContextRequired", resourceCulture);
+            }
+        }
     }
 }

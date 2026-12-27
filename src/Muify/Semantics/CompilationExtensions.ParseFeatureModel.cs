@@ -2,12 +2,14 @@ namespace Muify.Semantics
 {
     using System;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Service;
+    using static Muify.Semantics.CompilationExtensions_Resources;
 
     /// <content>
     /// Discovers request metadata, service implementations and feature dependencies.
@@ -22,6 +24,11 @@ namespace Muify.Semantics
         /// <returns>The feature definition, or the undefined feature when no matching request exists.</returns>
         public static Feature ParseFeatureModel(this Compilation compilation, (Name Area, Name Feature, Name Unit) names)
         {
+            _ = compilation.MustNotBeNull(message: ParseFeatureModelCompilationRequired);
+            _ = names.Area.MustNotBeNull(message: ParseFeatureModelAreaNameRequired);
+            _ = names.Feature.MustNotBeNull(message: ParseFeatureModelFeatureNameRequired);
+            _ = names.Unit.MustNotBeNull(message: ParseFeatureModelUnitNameRequired);
+
             INamedTypeSymbol request = compilation.GetTypeByMetadataName($"{compilation.AssemblyName}.{names.Feature}");
 
             return compilation.ParseFeatureModel(names, request);

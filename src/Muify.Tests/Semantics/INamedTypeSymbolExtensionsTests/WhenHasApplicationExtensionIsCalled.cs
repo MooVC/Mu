@@ -1,6 +1,7 @@
 namespace Muify.Semantics.INamedTypeSymbolExtensionsTests;
 
 using System.IO;
+using Light.GuardClauses.Exceptions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -9,6 +10,43 @@ public sealed class WhenHasApplicationExtensionIsCalled
     private const string ApplicationType = "Microsoft.AspNetCore.Builder.WebApplication";
 
     private const string AssemblyName = "MooVC.Testing.Mechanics.Car.Open";
+
+    [Test]
+    [Arguments("name")]
+    [Arguments("receiver")]
+    [Arguments("compilation")]
+    public async Task GivenMissingArgumentThenIdentifiesTheArgument(string missing)
+    {
+        // Arrange
+        INamedTypeSymbol extensions = Substitute.For<INamedTypeSymbol>();
+        string name = missing == nameof(name) ? default! : "BuildOpen";
+        string receiver = missing == nameof(receiver) ? default! : ApplicationType;
+        Compilation compilation = missing == nameof(compilation) ? default! : CSharpCompilation.Create(AssemblyName);
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = extensions.HasApplicationExtension(name, receiver, compilation));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(missing);
+    }
+
+    [Test]
+    [Arguments("", typeof(EmptyStringException))]
+    [Arguments("  ", typeof(WhiteSpaceStringException))]
+    public async Task GivenBlankReceiverThenRejectsTheArgument(string receiver, Type expected)
+    {
+        // Arrange
+        INamedTypeSymbol extensions = Substitute.For<INamedTypeSymbol>();
+        const string name = "BuildOpen";
+        var compilation = CSharpCompilation.Create(AssemblyName);
+
+        // Act
+        ArgumentException error = Assert.Throws<ArgumentException>(() => _ = extensions.HasApplicationExtension(name, receiver, compilation));
+
+        // Assert
+        _ = await Assert.That(error.GetType()).IsEqualTo(expected);
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(receiver));
+    }
 
     [Test]
     [Arguments("public static WebApplication BuildOpen(this WebApplication app) { return app; }", true)]

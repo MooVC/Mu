@@ -33,8 +33,6 @@ public sealed class WhenObserveIsCalled
         string expected = $$"""
             namespace {{domainNamespace}}.{{featureName}};
 
-            using Ardalis.GuardClauses;
-
             partial class {{featureName}}Service
             {
                 public static partial class WebApi
@@ -44,20 +42,32 @@ public sealed class WhenObserveIsCalled
                         global::Mu.Auditing.IScopeManager manager,
                         global::Mu.Communications.Tracing.IScribe scribe)
                     {
+                        private readonly global::Mu.Auditing.IScopeManager _manager = global::Light.GuardClauses.Check.MustNotBeNull(
+                            manager,
+                            message: "The audit scope manager must be provided.");
+
+                        private readonly global::Mu.Communications.Mediation.IMediator _mediator = global::Light.GuardClauses.Check.MustNotBeNull(
+                            mediator,
+                            message: "The mediator must be provided.");
+
+                        private readonly global::Mu.Communications.Tracing.IScribe _scribe = global::Light.GuardClauses.Check.MustNotBeNull(
+                            scribe,
+                            message: "The trace scribe must be provided.");
+
                         public async global::System.Threading.Tasks.Task<global::Mu.Result<{{resultType}}>> {{featureName}}(
                             global::{{domainNamespace}}.{{featureName}}.{{featureName}} {{requestName}},
                             global::Microsoft.AspNetCore.Http.HttpContext context)
                         {
-                            _ = global::Ardalis.GuardClauses.Guard.Against.Null({{requestName}}, message: "The request must be provided.");
-                            _ = global::Ardalis.GuardClauses.Guard.Against.Null(context, message: "The HTTP context must be provided.");
+                            _ = global::Light.GuardClauses.Check.MustNotBeNull({{requestName}}, message: "The request must be provided.");
+                            _ = global::Light.GuardClauses.Check.MustNotBeNull(context, message: "The HTTP context must be provided.");
 
                             global::Mu.Communications.Tracing.Ledger ledger = global::Mu.Communications.Ipc.WebApi.HttpContextExtensions.{{ledgerCall}}
 
-                            using (manager.Begin(global::Mu.Auditing.Scope.External))
+                            using (_manager.Begin(global::Mu.Auditing.Scope.External))
                             {
-                                using (scribe.Set(ledger))
+                                using (_scribe.Set(ledger))
                                 {
-                                    return await mediator
+                                    return await _mediator
                                         .Execute<global::{{domainNamespace}}.{{featureName}}.{{featureName}}, {{resultType}}>(
                                             {{requestName}},
                                             context.RequestAborted)

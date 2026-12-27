@@ -8,6 +8,21 @@ using Mu.Modelling.Testing;
 public sealed class WhenObserveIsCalled
 {
     [Test]
+    public async Task GivenNullInstanceThenRejectsItBeforeGeneratingCode()
+    {
+        // Arrange
+        var visitor = new Aggregate();
+        Model.Graph.Areas.Area.Units.Unit instance = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            visitor.Observe(instance, CancellationToken.None).FirstAsync().AsTask());
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(instance));
+    }
+
+    [Test]
     public async Task GivenAUnitThenAggregateDefinitionIsReturned()
     {
         // Arrange

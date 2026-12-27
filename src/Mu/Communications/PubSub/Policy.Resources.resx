@@ -15,4 +15,10 @@
   <data name="ApplyEventTypeRequired" xml:space="preserve">
     <value>Event is not of the type `Event&lt;{0}, {1}&gt;` expected by the Policy.</value>
   </data>
+  <data name="ApplyEventRequired" xml:space="preserve">
+    <value>The event to which the policies apply must be provided.</value>
+  </data>
+  <data name="ConstructorServicesRequired" xml:space="preserve">
+    <value>The policies to apply must be provided.</value>
+  </data>
 </root>

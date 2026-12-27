@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects overrides of methods inherited from object.
@@ -18,6 +20,10 @@ namespace Muify.Semantics
         /// <returns>Whether the type declares an instance override with that signature.</returns>
         public static bool HasObjectOverride(this ITypeSymbol symbol, string name, SpecialType returnType, params SpecialType[] parameters)
         {
+            _ = symbol.MustNotBeNull(message: HasObjectOverrideSymbolRequired);
+            _ = name.MustNotBeNullOrWhiteSpace(message: HasObjectOverrideNameRequired);
+            _ = parameters.MustNotBeNull(message: HasObjectOverrideParametersRequired);
+
             return symbol.GetMembers(name)
                 .OfType<IMethodSymbol>()
                 .Any(method => method.IsOverride

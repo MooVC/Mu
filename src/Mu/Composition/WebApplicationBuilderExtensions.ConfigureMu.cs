@@ -1,7 +1,7 @@
 ﻿namespace Mu.Composition;
 
 using System;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -18,7 +18,7 @@ public static partial class WebApplicationBuilderExtensions
         /// <returns>The configured builder.</returns>
         public WebApplicationBuilder ConfigureMu(Action<KestrelServerOptions>? kestrel = default)
         {
-            _ = Guard.Against.Null(builder, message: ConfigureMuBuilderRequired);
+            _ = builder.MustNotBeNull(message: ConfigureMuBuilderRequired);
 
             CompositionStartup.Configure(builder.Services).UseDefaultPort = kestrel is null;
 

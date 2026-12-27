@@ -350,10 +350,11 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
-# Keep repository MSBuild properties under source control.
+# Keep repository MSBuild properties and targets under source control.
 !/build/
 /build/*
 !/build/*.props
+!/build/*.targets
 develop-eggs/
 dist/
 downloads/

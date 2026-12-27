@@ -11,6 +11,8 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expected = """
+            #nullable enable annotations
+
             namespace MooVC.Testing.Mechanics.Car.Register;
 
             using System;
@@ -46,6 +48,8 @@ public sealed class WhenObserveIsCalled
 
                 public static implicit operator Registered(global::MooVC.Testing.Mechanics.Car.Register.Register subject)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(subject, message: "The request to convert to a fact must be provided.");
+
                     return new Registered(subject.Doors, subject.Make, subject.Model);
                 }
             }
@@ -69,6 +73,8 @@ public sealed class WhenObserveIsCalled
     {
         // Arrange
         const string expected = """
+            #nullable enable annotations
+
             namespace MooVC.Testing.Mechanics.Car.Register;
 
             using System;
@@ -92,6 +98,8 @@ public sealed class WhenObserveIsCalled
 
                 public static implicit operator Registered(global::MooVC.Testing.Mechanics.Car.Register.Register subject)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(subject, message: "The request to convert to a fact must be provided.");
+
                     return new Registered();
                 }
             }

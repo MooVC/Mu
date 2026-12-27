@@ -27,34 +27,21 @@ public sealed class WhenConstructorIsCalled
     }
 
     [Test]
-    public async Task GivenNullFactThenThrowsArgumentNullException()
+    public async Task GivenNullFactThenIdentifiesTheArgument()
     {
         // Arrange
         TestData.TestFact fact = default!;
 
         // Act
-        Exception? exception = Capture(() => _ = new Event<TestData.TestFact, Guid>(
-            TestData.CommittedAt,
-            TestData.CreateLedger(),
-            fact,
-            TestData.CreateReference(),
-            TestData.PreparedAt));
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() =>
+            _ = new Event<TestData.TestFact, Guid>(
+                TestData.CommittedAt,
+                TestData.CreateLedger(),
+                fact,
+                TestData.CreateReference(),
+                TestData.PreparedAt));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(fact));
     }
 }

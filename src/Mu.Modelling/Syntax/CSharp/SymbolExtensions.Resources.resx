@@ -18,6 +18,12 @@
   <data name="GetProjectsNamesRequired" xml:space="preserve">
     <value>The Names used to identify the Projects must be provided.</value>
   </data>
+  <data name="GetProjectsScopeRequired" xml:space="preserve">
+    <value>The namespace scope must be provided.</value>
+  </data>
+  <data name="GetProjectsSymbolRequired" xml:space="preserve">
+    <value>The symbols must not contain null entries.</value>
+  </data>
   <data name="GetProjectsSymbolsRequired" xml:space="preserve">
     <value>The Symbols from which the Projects are identified must be provided.</value>
   </data>

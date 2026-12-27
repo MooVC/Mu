@@ -19,34 +19,15 @@ public sealed class WhenImplicitOperatorToUseCaseIsCalled
     }
 
     [Test]
-    public async Task GivenNullIntentThenThrowsArgumentNullException()
+    public async Task GivenNullRequestThenIdentifiesTheArgument()
     {
         // Arrange
-        Intent<TestData.TestMutation> subject = default!;
+        Intent<TestData.TestMutation> request = default!;
 
         // Act
-        Exception? exception = Capture(() =>
-        {
-            TestData.TestMutation result = subject;
-
-            _ = result;
-        });
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (TestData.TestMutation)request);
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(request));
     }
 }

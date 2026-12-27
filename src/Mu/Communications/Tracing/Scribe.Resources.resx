@@ -120,9 +120,6 @@
   <data name="CurrentUseCaseRequired" xml:space="preserve">
     <value>The use case must be provided.</value>
   </data>
-  <data name="DisposeScopeOrderRequired" xml:space="preserve">
-    <value>Nested ledger scopes must be disposed before their parent scope.</value>
-  </data>
   <data name="NextUseCaseRequired" xml:space="preserve">
     <value>The use case for the next ledger scope must be provided.</value>
   </data>

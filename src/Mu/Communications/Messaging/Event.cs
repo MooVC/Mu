@@ -1,7 +1,7 @@
 ﻿namespace Mu.Communications.Messaging;
 
 using System.Collections.Concurrent;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
@@ -54,7 +54,7 @@ public abstract record Event
     public static Event FromFact<TIdentity>(DateTimeOffset committedAt, Fact fact, Reference<TIdentity> origin)
         where TIdentity : struct
     {
-        _ = Guard.Against.Null(fact, message: FactRequired);
+        _ = fact.MustNotBeNull(message: FactRequired);
 
         // Bind once per type pair, including non-public fact types in consumer assemblies.
         var factory = (Factory<TIdentity>)_factories.GetOrAdd((fact.GetType(), typeof(TIdentity)), static types =>

@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Recognizes the aggregate transformation contract.
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>Whether the type is the two-argument <c>ITransform</c> interface from Mu.</returns>
         public static bool IsTransform(this INamedTypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: IsTransformTypeRequired);
+
             INamedTypeSymbol definition = type.OriginalDefinition;
 
             return definition.MetadataName == "ITransform`2"

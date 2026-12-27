@@ -3,7 +3,9 @@ namespace Muify.Semantics
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Finds property types under the declaring namespace prefix.
@@ -17,6 +19,8 @@ namespace Muify.Semantics
         /// <returns>Distinct property types whose namespace starts with the declaring namespace.</returns>
         public static IEnumerable<ITypeSymbol> GetReferencedTypes(this ITypeSymbol symbol)
         {
+            _ = symbol.MustNotBeNull(message: GetReferencedTypesSymbolRequired);
+
             string root = symbol.ContainingNamespace.ToDisplayString(format: SymbolDisplayFormat.FullyQualifiedFormat);
 
             return symbol

@@ -42,13 +42,15 @@ internal sealed record Account : Aggregate
         }
 
         public int Amount { get; }
+
+        public int? Bonus { get; init; }
     }
 
     internal sealed class Credit : ITransform<Account, Credited>
     {
         public Account Apply(Account aggregate, Credited fact)
         {
-            return aggregate with { Balance = aggregate.Balance + fact.Amount };
+            return aggregate with { Balance = aggregate.Balance + fact.Amount + fact.Bonus.GetValueOrDefault() };
         }
     }
 

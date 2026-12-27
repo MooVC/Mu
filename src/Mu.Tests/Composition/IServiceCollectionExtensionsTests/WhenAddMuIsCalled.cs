@@ -17,6 +17,22 @@ using DependencyScope = SimpleInjector.Scope;
 public sealed class WhenAddMuIsCalled
 {
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenNullServicesThenIdentifiesTheArgument(bool useContainerOverload)
+    {
+        // Arrange
+        IServiceCollection services = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() =>
+            _ = useContainerOverload ? services.AddMu(out _) : services.AddMu());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(services));
+    }
+
+    [Test]
     public async Task GivenGrpcServiceThenTheApplicationProviderActivatesTheScopedContainerRegistration()
     {
         // Arrange

@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using static Mu.Modelling.Integrity.Invariant_Resources;
@@ -21,8 +21,8 @@ public abstract class Invariant<TAggregate, TIntent>
     /// <inheritdoc/>
     public IAsyncEnumerable<ValidationResult> Enforce(TAggregate aggregate, TIntent mutation, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(aggregate, message: EnforceAggregateRequired);
-        _ = Guard.Against.Null(mutation, message: EnforceMutationRequired);
+        _ = aggregate.MustNotBeNull(message: EnforceAggregateRequired);
+        _ = mutation.MustNotBeNull(message: EnforceMutationRequired);
 
         return PerformEnforce(aggregate, mutation, cancellationToken);
     }

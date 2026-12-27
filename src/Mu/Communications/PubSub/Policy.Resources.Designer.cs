@@ -68,5 +68,23 @@ namespace Mu.Communications.PubSub {
                 return ResourceManager.GetString("ApplyEventTypeRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The event to which the policies apply must be provided.
+        /// </summary>
+        internal static string ApplyEventRequired {
+            get {
+                return ResourceManager.GetString("ApplyEventRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The policies to apply must be provided.
+        /// </summary>
+        internal static string ConstructorServicesRequired {
+            get {
+                return ResourceManager.GetString("ConstructorServicesRequired", resourceCulture);
+            }
+        }
     }
 }

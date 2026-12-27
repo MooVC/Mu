@@ -6,6 +6,34 @@ using Mu.Testing;
 public sealed class WhenApplyIsCalled
 {
     [Test]
+    public async Task GivenNullEventThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var subject = new Policy<TestData.TestFact, Guid>([]);
+        Event<TestData.TestFact, Guid> @event = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Apply(@event, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo("@event");
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new Policy<TestData.TestFact, Guid>([]);
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() => subject.Apply(TestData.CreateEvent(), token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+
+    [Test]
     public async Task GivenTypedEventThenAppliesAllPolicies()
     {
         // Arrange

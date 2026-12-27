@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects existing container registration methods.
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>Whether a public method with the given name exists.</returns>
         public static bool HasContainerExtension(this INamedTypeSymbol extensions, string name)
         {
+            _ = name.MustNotBeNullOrWhiteSpace(message: HasContainerExtensionNameRequired);
+
             return extensions is object
                 && (HasPublicContainerExtension(extensions, name) || HasNestedContainerExtension(extensions, name));
         }

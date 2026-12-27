@@ -1,6 +1,6 @@
 ﻿namespace Mu.Communications.Tracing.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using SimpleInjector;
 using static Mu.Communications.Tracing.Composition.ContainerExtensions_Resources;
 
@@ -17,7 +17,7 @@ public static partial class ContainerExtensions
         /// <returns>The container with tracing configured.</returns>
         public Container RegisterScribe()
         {
-            _ = Guard.Against.Null(container, message: RegisterScribeContainerRequired);
+            _ = container.MustNotBeNull(message: RegisterScribeContainerRequired);
 
             container.RegisterConditional<IScribe, Scribe>(Lifestyle.Singleton, context => !context.Handled);
 

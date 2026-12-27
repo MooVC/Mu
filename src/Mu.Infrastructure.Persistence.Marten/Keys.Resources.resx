@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ConstructorCategoryRequired" xml:space="preserve">
+    <value>The stream category must be provided.</value>
+  </data>
+  <data name="DecodeKeyInvalid" xml:space="preserve">
+    <value>The stream key must begin with the prefix for this category.</value>
+  </data>
+  <data name="EncodeIdentityInvalid" xml:space="preserve">
+    <value>A stream identity must be non-default and round-trip through JSON serialization.</value>
+  </data>
+</root>

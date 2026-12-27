@@ -1,10 +1,9 @@
-﻿namespace Mu.Modelling
+namespace Mu.Modelling
 {
     using System;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
-    using MooVC.Syntax.Validation;
     using Valuify;
     using static Mu.Modelling.Identity_Resources;
 
@@ -66,7 +65,7 @@
         /// <returns>An identity backed by the supplied component.</returns>
         public static implicit operator Identity(Component component)
         {
-            Guard.Against.Conversion<Component, Identity>(component);
+            _ = component.MustNotBeNull(message: ImplicitComponentRequired);
 
             return new Identity()
             {
@@ -81,7 +80,7 @@
         /// <returns>The configured component, or an undefined component for a type-based identity.</returns>
         public static implicit operator Component(Identity identity)
         {
-            Guard.Against.Conversion<Identity, Component>(identity);
+            _ = identity.MustNotBeNull(message: ImplicitIdentityRequired);
 
             return identity.Component;
         }
@@ -93,7 +92,7 @@
         /// <returns>An identity backed by the supplied type.</returns>
         public static implicit operator Identity(Qualification type)
         {
-            Guard.Against.Conversion<Qualification, Identity>(type);
+            _ = type.MustNotBeNull(message: ImplicitTypeRequired);
 
             return new Identity()
             {
@@ -108,7 +107,7 @@
         /// <returns>The stored type qualification, which defaults to the qualification of <see cref="Guid"/>.</returns>
         public static implicit operator Qualification(Identity identity)
         {
-            Guard.Against.Conversion<Identity, Qualification>(identity);
+            _ = identity.MustNotBeNull(message: ImplicitIdentityRequired);
 
             return identity.Type;
         }
@@ -120,7 +119,7 @@
         /// <returns>The component's qualified name or the explicitly selected identity type.</returns>
         public Symbol GetSymbol(Qualifier @namespace)
         {
-            _ = Guard.Against.Null(@namespace, message: GetSymbolNamespaceRequired);
+            _ = @namespace.MustNotBeNull(message: GetSymbolNamespaceRequired);
 
             if (IsComponent)
             {

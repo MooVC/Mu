@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects types that supply their own serialization bindings.
@@ -15,6 +17,8 @@ namespace Muify.Semantics
         /// <returns>Whether the type implements <c>Mu.Serialization.IBinder</c>.</returns>
         public static bool HasBinder(this INamedTypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: HasBinderTypeRequired);
+
             return type.AllInterfaces.Any(@interface => @interface.IsBinder());
         }
     }

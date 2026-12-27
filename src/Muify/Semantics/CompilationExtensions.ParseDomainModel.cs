@@ -3,10 +3,12 @@ namespace Muify.Semantics
     using System;
     using System.Linq;
     using System.Threading;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC;
     using MooVC.Syntax;
     using Mu.Modelling;
+    using static Muify.Semantics.CompilationExtensions_Resources;
     using static Muify.Semantics.INamedTypeSymbolExtensions;
 
     /// <content>
@@ -25,6 +27,13 @@ namespace Muify.Semantics
         /// <returns>The domain model, or the undefined model when the unit cannot be identified.</returns>
         public static Model ParseDomainModel(this Compilation compilation, Feature feature, (Name Area, Name Unit) names, CancellationToken cancellationToken, string domainNamespace = null)
         {
+            _ = compilation.MustNotBeNull(message: ParseDomainModelCompilationRequired);
+            _ = feature.MustNotBeNull(message: ParseDomainModelFeatureRequired);
+            _ = names.Area.MustNotBeNull(message: ParseDomainModelAreaNameRequired);
+            _ = names.Unit.MustNotBeNull(message: ParseDomainModelUnitNameRequired);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (domainNamespace is null)
             {
                 string projectNamespace = compilation.AssemblyName ?? string.Empty;

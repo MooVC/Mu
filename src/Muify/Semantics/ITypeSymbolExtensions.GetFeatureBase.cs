@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Recognizes Mu request base classes.
@@ -17,6 +19,8 @@ namespace Muify.Semantics
         /// <returns>The feature base type, or null when no recognized base exists.</returns>
         public static INamedTypeSymbol GetFeatureBase(this ITypeSymbol request)
         {
+            _ = request.MustNotBeNull(message: GetFeatureBaseRequestRequired);
+
             INamedTypeSymbol current = request.BaseType;
 
             while (current is object)

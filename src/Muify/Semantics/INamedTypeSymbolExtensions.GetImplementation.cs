@@ -2,8 +2,10 @@ namespace Muify.Semantics
 {
     using System;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Locates concrete services for a request.
@@ -19,6 +21,10 @@ namespace Muify.Semantics
         /// <returns>The first match in ordinal name order, or an unnamed qualification.</returns>
         public static Qualification GetImplementation(this INamedTypeSymbol request, string metadataName, string qualifier)
         {
+            _ = request.MustNotBeNull(message: GetImplementationRequestRequired);
+            _ = metadataName.MustNotBeNullOrWhiteSpace(message: GetImplementationMetadataNameRequired);
+            _ = qualifier.MustNotBeNullOrWhiteSpace(message: GetImplementationQualifierRequired);
+
             INamedTypeSymbol implementation = request.ContainingNamespace.GetAllTypes()
                 .Where(IsConcreteServiceType)
                 .OrderBy(type => type.ToDisplayString(), StringComparer.Ordinal)

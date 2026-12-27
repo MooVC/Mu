@@ -1,6 +1,6 @@
 ﻿namespace Mu.Communications.Tracing;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using Serilog.Context;
 using static Mu.Communications.Tracing.Scope_Resources;
@@ -52,7 +52,7 @@ public sealed class Scope
 
     private static Ledger GetLedger(UseCase useCase)
     {
-        _ = Guard.Against.Null(useCase, message: GetLedgerUseCaseRequired);
+        _ = useCase.MustNotBeNull(message: GetLedgerUseCaseRequired);
 
         Ledger? current = _current.Value;
 

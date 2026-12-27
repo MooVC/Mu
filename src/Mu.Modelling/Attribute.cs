@@ -3,13 +3,14 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using Ardalis.GuardClauses;
     using Fluentify;
     using Graphify;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using MooVC.Syntax.Validation;
     using Valuify;
+    using static Mu.Modelling.Attribute_Resources;
     using Ignore = Valuify.IgnoreAttribute;
 
     /// <summary>
@@ -79,7 +80,8 @@
         /// <returns>The attribute with the supplied name and type.</returns>
         public static implicit operator Attribute((Name Name, Symbol Type) source)
         {
-            Guard.Against.Conversion<(Name Name, Symbol Type), Attribute>(source);
+            _ = source.Name.MustNotBeNull(message: ImplicitNameRequired);
+            _ = source.Type.MustNotBeNull(message: ImplicitTypeRequired);
 
             return new Attribute()
                 .Named(source.Name)
@@ -89,6 +91,8 @@
         /// <inheritdoc />
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            _ = validationContext.MustNotBeNull(message: ValidateValidationContextRequired);
+
             if (IsUndefined)
             {
                 return Array.Empty<ValidationResult>();

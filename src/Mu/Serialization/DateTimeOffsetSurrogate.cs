@@ -1,6 +1,9 @@
 namespace Mu.Serialization;
 
+using Light.GuardClauses;
 using ProtoBuf;
+using static Light.GuardClauses.Range;
+using static Mu.Serialization.DateTimeOffsetSurrogate_Resources;
 
 /// <summary>
 /// Preserves the local clock reading and UTC offset of a timestamp in protobuf.
@@ -8,6 +11,8 @@ using ProtoBuf;
 [ProtoContract]
 internal readonly record struct DateTimeOffsetSurrogate
 {
+    private const int MaximumOffsetMinutes = 14 * 60;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DateTimeOffsetSurrogate"/> struct.
     /// </summary>
@@ -15,6 +20,9 @@ internal readonly record struct DateTimeOffsetSurrogate
     /// <param name="offsetMinutes">The signed number of minutes ahead of UTC.</param>
     public DateTimeOffsetSurrogate(long ticks, int offsetMinutes)
     {
+        _ = offsetMinutes.MustBeIn(InclusiveBetween(-MaximumOffsetMinutes, MaximumOffsetMinutes), message: ConstructorOffsetMinutesInvalid);
+        _ = ticks.MustBeIn(InclusiveBetween(DateTime.MinValue.Ticks, DateTime.MaxValue.Ticks), message: ConstructorTicksInvalid);
+
         Ticks = ticks;
         OffsetMinutes = offsetMinutes;
     }

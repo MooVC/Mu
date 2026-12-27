@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects existing web application startup extensions.
@@ -18,6 +20,10 @@ namespace Muify.Semantics
         /// <returns>Whether the application can call the named extension.</returns>
         public static bool HasApplicationExtension(this INamedTypeSymbol extensions, string name, string receiver, Compilation compilation)
         {
+            _ = name.MustNotBeNull(message: HasApplicationExtensionNameRequired);
+            _ = receiver.MustNotBeNullOrWhiteSpace(message: HasApplicationExtensionReceiverRequired);
+            _ = compilation.MustNotBeNull(message: HasApplicationExtensionCompilationRequired);
+
             ITypeSymbol receiverType = compilation.GetTypeByMetadataName(receiver);
             ITypeSymbol applicationType = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Builder.WebApplication");
 

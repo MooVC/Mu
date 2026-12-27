@@ -15,4 +15,121 @@
   <data name="IdentifyMembersCancellationTokenUncancelledRequired" xml:space="preserve">
     <value>The operation to identify members was canceled.</value>
   </data>
+  <data name="AllocatorAssemblyRequired" xml:space="preserve">
+    <value>The assembly to inspect must be provided.</value>
+  </data>
+  <data name="AllocatorDefinitionRequired" xml:space="preserve">
+    <value>The unit definition must be provided.</value>
+  </data>
+  <data name="CatalogEntityEntityRequired" xml:space="preserve">
+    <value>The entity type must be provided.</value>
+  </data>
+  <data name="CatalogReferenceAssemblyRequired" xml:space="preserve">
+    <value>The assembly to inspect must be provided.</value>
+  </data>
+  <data name="CatalogReferenceTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="CatalogValueValueRequired" xml:space="preserve">
+    <value>The value type must be provided.</value>
+  </data>
+  <data name="GetCharacteristicsSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetComparabilitySymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetComparabilityTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetEqualitySymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetEqualityTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetFeatureBaseRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetPropertiesPredicateRequired" xml:space="preserve">
+    <value>The property filter must be provided.</value>
+  </data>
+  <data name="GetPropertiesSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetReferencedTypesSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetReferencesSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetResultTypeRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetResultTypesRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetResultsRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetUnitIdentityDefinitionRequired" xml:space="preserve">
+    <value>The unit definition must be provided.</value>
+  </data>
+  <data name="GetUnitIdentityTypeDefinitionRequired" xml:space="preserve">
+    <value>The unit definition must be provided.</value>
+  </data>
+  <data name="HasCompareToParameterTypeRequired" xml:space="preserve">
+    <value>The parameter type must be provided.</value>
+  </data>
+  <data name="HasCompareToSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="HasFactRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="HasImplicitConversionToSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="HasImplicitConversionToTargetTypeRequired" xml:space="preserve">
+    <value>The conversion target type must be provided.</value>
+  </data>
+  <data name="HasObjectOverrideNameRequired" xml:space="preserve">
+    <value>The method name must contain at least one non-whitespace character.</value>
+  </data>
+  <data name="HasObjectOverrideParametersRequired" xml:space="preserve">
+    <value>The method parameter types must be provided.</value>
+  </data>
+  <data name="HasObjectOverrideSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="HasOperatorMetadataNameRequired" xml:space="preserve">
+    <value>The metadata name must contain at least one non-whitespace character.</value>
+  </data>
+  <data name="HasOperatorOperandTypeRequired" xml:space="preserve">
+    <value>The operand type must be provided.</value>
+  </data>
+  <data name="HasOperatorSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="HasUseCaseBaseRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="IdentifyMembersSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="ImplementsComparableToComparedTypeRequired" xml:space="preserve">
+    <value>The type to compare against must be provided.</value>
+  </data>
+  <data name="ImplementsComparableToSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsPartialSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="ToQualificationTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="ToSyntaxTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
 </root>

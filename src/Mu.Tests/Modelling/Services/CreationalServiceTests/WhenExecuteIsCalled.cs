@@ -7,6 +7,43 @@ using Mu.Testing;
 public sealed class WhenExecuteIsCalled
 {
     [Test]
+    public async Task GivenNullUseCaseThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var subject = new CreationalService<TestData.TestAggregate, Guid, TestData.TestCreational>(
+            new TestData.TestAllocator(),
+            Substitute.For<IRoot<TestData.TestAggregate, TestData.TestCreational>>(),
+            Substitute.For<IWriteStore<TestData.TestAggregate, Guid>>());
+
+        TestData.TestCreational useCase = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Execute(useCase, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(useCase));
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new CreationalService<TestData.TestAggregate, Guid, TestData.TestCreational>(
+            new TestData.TestAllocator(),
+            Substitute.For<IRoot<TestData.TestAggregate, TestData.TestCreational>>(),
+            Substitute.For<IWriteStore<TestData.TestAggregate, Guid>>());
+
+        var useCase = new TestData.TestCreational();
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() => subject.Execute(useCase, token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+
+    [Test]
     public async Task GivenRootSucceedsThenSavesReturnedAggregateAndReturnsIdentity()
     {
         // Arrange

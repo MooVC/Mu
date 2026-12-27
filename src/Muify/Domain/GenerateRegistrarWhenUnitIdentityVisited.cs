@@ -1,11 +1,13 @@
 ﻿namespace Muify.Domain
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
     using static Muify.Configuration;
+    using static Muify.Domain.GenerateRegistrarWhenUnitIdentityVisited_Resources;
 
     /// <summary>
     /// Generates a registrar that supplies the unit’s identity allocator to consumers in its namespace.
@@ -16,6 +18,8 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Identity identity)
         {
+            _ = identity.MustNotBeNull(message: ObserveIdentityRequired);
+
             Service allocator = identity.Unit._Value.Metadata.Allocator;
 
             if (!CanGenerate(allocator, identity))

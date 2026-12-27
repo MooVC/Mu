@@ -1,10 +1,12 @@
 namespace Muify.Domain
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Domain.GenerateBinderWhenUnitVisited_Resources;
     using Attribute = Mu.Modelling.Attribute;
 
     /// <summary>
@@ -16,6 +18,8 @@ namespace Muify.Domain
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit)
         {
+            _ = unit.MustNotBeNull(message: ObserveUnitRequired);
+
             if (!unit._Value.Metadata.IsPartial || unit._Value.Metadata.HasBinder || unit._Value.Metadata.IsOutOfScope)
             {
                 yield break;

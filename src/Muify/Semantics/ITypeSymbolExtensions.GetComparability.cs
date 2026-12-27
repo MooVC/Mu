@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Determines which ordering members need to be generated.
@@ -22,6 +24,9 @@ namespace Muify.Semantics
         /// <returns>The available comparison members, or an out-of-scope result when ordering is unsupported.</returns>
         public static Component.Semantics.Comparability GetComparability(this ITypeSymbol symbol, ITypeSymbol type, ITypeSymbol identity = null)
         {
+            _ = symbol.MustNotBeNull(message: GetComparabilitySymbolRequired);
+            _ = type.MustNotBeNull(message: GetComparabilityTypeRequired);
+
             ITypeSymbol comparable = identity ?? type;
 
             if (!comparable.ImplementsComparableTo(comparable))

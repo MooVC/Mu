@@ -3,6 +3,19 @@ namespace Mu.Modelling.MutationalExtensionsTests;
 public sealed class WhenIsCreationalIsCalled
 {
     [Test]
+    public async Task GivenNullMutationalThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Mutational mutational = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => mutational.IsCreational());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(mutational));
+    }
+
+    [Test]
     public async Task GivenMutationalThenReturnsUpdatedInstance()
     {
         // Arrange

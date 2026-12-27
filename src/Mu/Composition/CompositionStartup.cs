@@ -1,10 +1,12 @@
 namespace Mu.Composition;
 
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using static Mu.Composition.CompositionStartup_Resources;
 
 /// <summary>
 /// Configures Kestrel listeners and performs deferred container verification before the host starts.
@@ -16,6 +18,9 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
 {
     private const int DefaultPort = 50051;
 
+    private readonly IpcHostConfiguration _configuration = configuration.MustNotBeNull(message: ConstructorConfigurationRequired);
+    private readonly IServiceProvider _services = services.MustNotBeNull(message: ConstructorServicesRequired);
+
     /// <summary>
     /// Registers the startup service once and obtains the shared listener settings.
     /// </summary>
@@ -23,6 +28,8 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
     /// <returns>The listener settings that subsequent feature registrations can extend.</returns>
     public static IpcHostConfiguration Configure(IServiceCollection services)
     {
+        _ = services.MustNotBeNull(message: ConfigureServicesRequired);
+
         IpcHostConfiguration? configuration = services
             .Select(service => service.ImplementationInstance)
             .OfType<IpcHostConfiguration>()
@@ -42,13 +49,13 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
     /// <inheritdoc />
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        return Task.CompletedTask;
+        return Complete(cancellationToken);
     }
 
     /// <inheritdoc />
     public Task StartedAsync(CancellationToken cancellationToken)
     {
-        return Task.CompletedTask;
+        return Complete(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -56,24 +63,24 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (configuration.GrpcPorts.Count > 0 || configuration.WebApiPorts.Count > 0 || configuration.UseDefaultPort)
+        if (_configuration.GrpcPorts.Count > 0 || _configuration.WebApiPorts.Count > 0 || _configuration.UseDefaultPort)
         {
-            KestrelServerOptions options = services.GetRequiredService<IOptions<KestrelServerOptions>>().Value;
-            IEnumerable<int> ports = configuration.GrpcPorts.Concat(configuration.WebApiPorts).Distinct();
+            KestrelServerOptions options = _services.GetRequiredService<IOptions<KestrelServerOptions>>().Value;
+            IEnumerable<int> ports = _configuration.GrpcPorts.Concat(_configuration.WebApiPorts).Distinct();
 
-            if (configuration.GrpcPorts.Count == 0 && configuration.WebApiPorts.Count == 0)
+            if (_configuration.GrpcPorts.Count == 0 && _configuration.WebApiPorts.Count == 0)
             {
                 ports = [DefaultPort];
             }
 
             foreach (int port in ports)
             {
-                HttpProtocols protocols = GetProtocols(configuration, port);
+                HttpProtocols protocols = GetProtocols(_configuration, port);
                 options.ListenAnyIP(port, listener => listener.Protocols = protocols);
             }
         }
 
-        if (services.GetService<CompositionContext>() is { VerifyOnStartup: true } composition)
+        if (_services.GetService<CompositionContext>() is { VerifyOnStartup: true } composition)
         {
             composition.Container.Verify();
         }
@@ -84,18 +91,25 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
     /// <inheritdoc />
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        return Task.CompletedTask;
+        return Complete(cancellationToken);
     }
 
     /// <inheritdoc />
     public Task StoppedAsync(CancellationToken cancellationToken)
     {
-        return Task.CompletedTask;
+        return Complete(cancellationToken);
     }
 
     /// <inheritdoc />
     public Task StoppingAsync(CancellationToken cancellationToken)
     {
+        return Complete(cancellationToken);
+    }
+
+    private static Task Complete(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         return Task.CompletedTask;
     }
 

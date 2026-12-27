@@ -1,7 +1,7 @@
 ﻿namespace Mu.Modelling.Syntax.CSharp
 {
     using System.ComponentModel;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.RecordExtensions_Resources;
@@ -19,8 +19,8 @@
         /// <returns>The updated record, or the original declaration for an empty description.</returns>
         public static Record DescribedAs(this Record record, Description description)
         {
-            _ = Guard.Against.Null(record, message: DescribedAsRecordRequired);
-            _ = Guard.Against.Null(description, message: DescribedAsDescriptionRequired);
+            _ = record.MustNotBeNull(message: DescribedAsRecordRequired);
+            _ = description.MustNotBeNull(message: DescribedAsDescriptionRequired);
 
             return record.ForkOn(
                 _ => description.IsUndescribed,

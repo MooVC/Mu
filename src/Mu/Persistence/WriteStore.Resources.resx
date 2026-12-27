@@ -12,7 +12,19 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ConstructorStreamRequired" xml:space="preserve">
+    <value>The event stream used by the write store must be provided.</value>
+  </data>
+  <data name="ConstructorTransformRequired" xml:space="preserve">
+    <value>The transform used to replay stored facts must be provided.</value>
+  </data>
+  <data name="GetRevisionRequired" xml:space="preserve">
+    <value>The revision to retrieve must be greater than zero.</value>
+  </data>
   <data name="SaveAggregateRequired" xml:space="preserve">
     <value>The aggregate to save must be provided.</value>
+  </data>
+  <data name="SaveIdentityRequired" xml:space="preserve">
+    <value>A non-default aggregate identity is required to save changes.</value>
   </data>
 </root>

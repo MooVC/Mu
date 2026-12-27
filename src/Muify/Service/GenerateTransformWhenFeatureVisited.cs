@@ -2,9 +2,11 @@ namespace Muify.Service
 {
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Service.GenerateTransformWhenFeatureVisited_Resources;
     using Attribute = Mu.Modelling.Attribute;
     using Parameter = Mu.Modelling.Parameter;
     using Result = MooVC.Syntax.CSharp.Result;
@@ -18,6 +20,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (!CanGenerateTransform(feature._Value))
             {
                 yield break;
@@ -34,7 +38,12 @@ namespace Muify.Service
             Snippet body = Snippet
                 .From(Configuration.Options, assignments)
                 .Block(Configuration.Options, "return aggregate with")
-                .Append(';');
+                .Append(';')
+                .Prepend(
+                    Configuration.Options,
+                    GuardClause.NotNull("aggregate", ObserveAggregateRequired),
+                    GuardClause.NotNull("fact", ObserveFactRequired),
+                    Snippet.Blank);
 
             string content = Builder
                 .New<Definition>()

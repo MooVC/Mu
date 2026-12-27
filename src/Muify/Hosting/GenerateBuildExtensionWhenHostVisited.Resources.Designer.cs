@@ -77,5 +77,14 @@ namespace Muify.Hosting {
                 return ResourceManager.GetString("ObserveContainerRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The host metadata must be provided.
+        /// </summary>
+        internal static string ObserveMetadataRequired {
+            get {
+                return ResourceManager.GetString("ObserveMetadataRequired", resourceCulture);
+            }
+        }
     }
 }

@@ -21,4 +21,7 @@
   <data name="ObserveContainerRequired" xml:space="preserve">
     <value>Mu must be added before building features.</value>
   </data>
+  <data name="ObserveFeatureRequired" xml:space="preserve">
+    <value>The feature must be provided.</value>
+  </data>
 </root>

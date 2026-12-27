@@ -6,6 +6,19 @@ using System.ComponentModel.DataAnnotations;
 public sealed class WhenValidateIsCalled
 {
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedResult()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Result.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenUndefinedThenValidationIsSkipped()
     {
         // Arrange

@@ -12,7 +12,7 @@ using SimpleInjector;
 using SimpleInjector.Lifestyles;
 using DependencyScope = SimpleInjector.Scope;
 
-public sealed class WhenRegisterWriteStoreIsCalled
+public sealed partial class WhenRegisterWriteStoreIsCalled
 {
     [Test]
     public async Task GivenConfigurationThenItsSectionNameOmitsTheOptionsSuffix()

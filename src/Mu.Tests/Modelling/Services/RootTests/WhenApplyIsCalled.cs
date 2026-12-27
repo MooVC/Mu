@@ -6,6 +6,51 @@ using Mu.Testing;
 public sealed class WhenApplyIsCalled
 {
     [Test]
+    public async Task GivenNullAggregateThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var subject = new Root<TestData.TestAggregate, TestData.TestFact, TestData.TestMutation>([], []);
+        TestData.TestAggregate aggregate = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            subject.Apply(aggregate, new TestData.TestMutation(), CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(aggregate));
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new Root<TestData.TestAggregate, TestData.TestFact, TestData.TestMutation>([], []);
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            subject.Apply(TestData.CreateAggregate(), new TestData.TestMutation(), token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+
+    [Test]
+    public async Task GivenNullMutationThenRejectsItEvenWhenNoInvariantsAreRegistered()
+    {
+        // Arrange
+        var subject = new Root<TestData.TestAggregate, TestData.TestFact, TestData.TestMutation>([], []);
+        TestData.TestAggregate aggregate = TestData.CreateAggregate();
+        TestData.TestMutation mutation = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Apply(aggregate, mutation, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(mutation));
+    }
+
+    [Test]
     public async Task GivenPassingInvariantsThenProposesFactAndAppliesTransforms()
     {
         // Arrange

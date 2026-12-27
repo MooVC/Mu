@@ -2,8 +2,10 @@ namespace Muify.Semantics
 {
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Locates the allocator for a unit identity.
@@ -18,6 +20,9 @@ namespace Muify.Semantics
         /// <returns>Service metadata for the allocator, or the undefined service when none is found.</returns>
         public static Service Allocator(this ITypeSymbol definition, IAssemblySymbol assembly)
         {
+            _ = definition.MustNotBeNull(message: AllocatorDefinitionRequired);
+            _ = assembly.MustNotBeNull(message: AllocatorAssemblyRequired);
+
             ITypeSymbol identity = definition.GetUnitIdentityType();
 
             IEnumerable<INamedTypeSymbol> types = definition.ContainingAssembly.GlobalNamespace.GetAllTypes();

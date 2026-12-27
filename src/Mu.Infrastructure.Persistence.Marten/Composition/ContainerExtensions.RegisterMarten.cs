@@ -3,9 +3,11 @@ namespace Mu.Infrastructure.Persistence.Marten.Composition;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using global::Marten;
+using Light.GuardClauses;
 using Mu.Modelling.State;
 using Mu.Persistence.Composition;
 using SimpleInjector;
+using static Mu.Infrastructure.Persistence.Marten.Composition.ContainerExtensions_Resources;
 
 /// <summary>
 /// Registers Marten persistence with Simple Injector.
@@ -34,6 +36,8 @@ public static class ContainerExtensions
             where TAggregate : Aggregate, new()
             where TIdentity : struct
         {
+            _ = container.MustNotBeNull(message: RegisterMartenContainerRequired);
+
             var stream = new Stream<TAggregate, TIdentity>(
                 store,
                 category,

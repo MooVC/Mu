@@ -26,6 +26,9 @@ public sealed class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
                     container.RegisterConditional<global::Mu.Modelling.Services.IAllocator<global::MooVC.Testing.Mechanics.Car.Registration>, global::MooVC.Testing.Mechanics.Car.Allocator>(
                         global::SimpleInjector.Lifestyle.Scoped,
                         context => context.Consumer.ImplementationType.Namespace.StartsWith("MooVC.Testing.Mechanics.Car", StringComparison.Ordinal));

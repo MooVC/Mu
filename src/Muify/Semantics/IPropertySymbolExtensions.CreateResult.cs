@@ -1,8 +1,10 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
     using Muify.Modelling;
+    using static Muify.Semantics.IPropertySymbolExtensions_Resources;
 
     /// <summary>
     /// Maps properties on a result record to feature output members.
@@ -17,6 +19,9 @@ namespace Muify.Semantics
         /// <returns>The feature with the additional result member.</returns>
         public static Feature CreateResult(this IPropertySymbol result, Feature feature)
         {
+            _ = result.MustNotBeNull(message: CreateResultResultRequired);
+            _ = feature.MustNotBeNull(message: CreateResultFeatureRequired);
+
             return feature.Returning(member => member
                 .Named(result.Name)
                 .OfType(result.Type));

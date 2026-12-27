@@ -1,7 +1,7 @@
-﻿namespace Mu.Modelling.Syntax.CSharp
+namespace Mu.Modelling.Syntax.CSharp
 {
     using System.ComponentModel;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.ClassExtensions_Resources;
@@ -19,8 +19,8 @@
         /// <returns>The updated class, or the original declaration for an empty description.</returns>
         public static Class DescribedAs(this Class @class, Description description)
         {
-            _ = Guard.Against.Null(@class, message: DescribedAsClassRequired);
-            _ = Guard.Against.Null(description, message: DescribedAsDescriptionRequired);
+            _ = @class.MustNotBeNull(message: DescribedAsClassRequired);
+            _ = description.MustNotBeNull(message: DescribedAsDescriptionRequired);
 
             return @class.ForkOn(
                 _ => description.IsUndescribed,

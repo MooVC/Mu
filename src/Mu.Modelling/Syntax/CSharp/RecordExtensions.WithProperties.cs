@@ -2,7 +2,7 @@
 {
     using System.Collections.Generic;
     using System.Linq;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.RecordExtensions_Resources;
@@ -19,8 +19,8 @@
         /// <returns>The record with the additional properties.</returns>
         public static Record WithProperties(this Record record, IEnumerable<Parameter> parameters)
         {
-            _ = Guard.Against.Null(record, message: WithPropertiesRecordRequired);
-            _ = Guard.Against.Null(parameters, message: WithPropertiesParametersRequired);
+            _ = record.MustNotBeNull(message: WithPropertiesRecordRequired);
+            _ = parameters.MustNotBeNull(message: WithPropertiesParametersRequired);
 
             return record.Enumerate(
                 (current, subject) => subject
@@ -29,7 +29,7 @@
                         .WithBehaviours(behaviours => behaviours
                             .WithSet(setter => setter
                                 .WithMode(Property.Methods.Setter.Modes.Init)))),
-                parameters.OrderBy(parameter => parameter.Name));
+                parameters.OrderBy(parameter => parameter.MustNotBeNull(message: WithPropertiesParameterRequired).Name));
         }
     }
 }

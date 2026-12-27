@@ -1,9 +1,11 @@
 ﻿namespace Mu.Communications.PubSub;
 
 using System.Collections.Generic;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Mu.Communications.Messaging;
+using static Mu.Communications.PubSub.InMemoryPolicyApplicator_Resources;
 
 /// <summary>
 /// Starts the subscribers and applies matching policies in a separate scope for each event.
@@ -14,11 +16,18 @@ using Mu.Communications.Messaging;
 public sealed class InMemoryPolicyApplicator(IPolicyDirectory directory, IServiceScopeFactory factory, IEnumerable<ISubscriber> subscribers)
     : IHostedService
 {
+    private readonly IPolicyDirectory _directory = directory.MustNotBeNull(message: ConstructorDirectoryRequired);
+    private readonly IServiceScopeFactory _factory = factory.MustNotBeNull(message: ConstructorFactoryRequired);
+    private readonly IEnumerable<ISubscriber> _subscribers = subscribers.MustNotBeNull(message: ConstructorSubscribersRequired);
+
     /// <inheritdoc/>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        foreach (ISubscriber subscriber in subscribers)
+        cancellationToken.ThrowIfCancellationRequested();
+
+        foreach (ISubscriber subscriber in _subscribers)
         {
+            _ = subscriber.MustNotBeNull(message: StartAsyncSubscriberRequired);
             subscriber.Received += OnReceived;
 
             await subscriber
@@ -30,8 +39,11 @@ public sealed class InMemoryPolicyApplicator(IPolicyDirectory directory, IServic
     /// <inheritdoc/>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        foreach (ISubscriber subscriber in subscribers)
+        cancellationToken.ThrowIfCancellationRequested();
+
+        foreach (ISubscriber subscriber in _subscribers)
         {
+            _ = subscriber.MustNotBeNull(message: StopAsyncSubscriberRequired);
             subscriber.Received -= OnReceived;
 
             await subscriber
@@ -42,9 +54,9 @@ public sealed class InMemoryPolicyApplicator(IPolicyDirectory directory, IServic
 
     private async Task OnReceived(ISubscriber sender, Event @event, CancellationToken cancellationToken)
     {
-        using AsyncServiceScope scope = factory.CreateAsyncScope();
+        using AsyncServiceScope scope = _factory.CreateAsyncScope();
 
-        IPolicy? policy = directory.Find(@event, scope.ServiceProvider);
+        IPolicy? policy = _directory.Find(@event, scope.ServiceProvider);
 
         if (policy is null)
         {

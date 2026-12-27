@@ -68,5 +68,23 @@ namespace Mu.Communications.PubSub {
                 return ResourceManager.GetString("FindArgumentsCountRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The event for which to find policies must be provided.
+        /// </summary>
+        internal static string FindEventRequired {
+            get {
+                return ResourceManager.GetString("FindEventRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The service provider that resolves policies must be provided.
+        /// </summary>
+        internal static string FindProviderRequired {
+            get {
+                return ResourceManager.GetString("FindProviderRequired", resourceCulture);
+            }
+        }
     }
 }

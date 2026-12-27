@@ -10,6 +10,20 @@ using UnitComponent = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Components.
 public sealed class WhenGetServiceIsCalled
 {
     [Test]
+    public async Task GivenMissingServiceTypeThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var provider = new ModelGenerator.ServiceProvider();
+        Type serviceType = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = provider.GetService(serviceType));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(serviceType));
+    }
+
+    [Test]
     public async Task GivenAnAreaComponentThenItsBinderIsGenerated()
     {
         // Arrange

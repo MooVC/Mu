@@ -3,6 +3,24 @@ namespace Mu.RangeTests;
 public sealed class WhenConstructorIsCalled
 {
     [Test]
+    [Arguments("from")]
+    [Arguments("to")]
+    public async Task GivenMissingBoundThenIdentifiesTheArgument(string missing)
+    {
+        // Arrange
+        string from = missing == nameof(from) ? default! : "a";
+        string to = missing == nameof(to) ? default! : "z";
+        string expected = missing == nameof(from) ? Range_Resources.ConstructorFromRequired : Range_Resources.ConstructorToRequired;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = new Range<string>(from, to));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(missing);
+        _ = await Assert.That(error.Message).StartsWith(expected);
+    }
+
+    [Test]
     public async Task GivenAscendingBoundsThenPropertiesAreAssigned()
     {
         // Arrange
@@ -37,7 +55,7 @@ public sealed class WhenConstructorIsCalled
         // Arrange
         const int from = 3;
         const int to = 1;
-        const string expectedMessage = "The From value of `3` must be lower than the To value To `1`.";
+        const string expectedMessage = "The From value `3` must be less than or equal to the To value `1`.";
 
         // Act
         Exception? exception = Capture(() => _ = new Range<int>(from, to));

@@ -7,6 +7,35 @@ using Mu.Testing;
 public sealed class WhenHandleIsCalled
 {
     [Test]
+    public async Task GivenNullIntentThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var subject = new ServiceHandler<TestData.TestMutation, string>(Substitute.For<IService<TestData.TestMutation, string>>());
+        Intent<TestData.TestMutation> intent = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Handle(intent, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(intent));
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new ServiceHandler<TestData.TestMutation, string>(Substitute.For<IService<TestData.TestMutation, string>>());
+        var intent = new Intent<TestData.TestMutation>(TestData.CreateLedger(), new TestData.TestMutation());
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() => subject.Handle(intent, token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+
+    [Test]
     public async Task GivenIntentThenDelegatesToServiceAndReturnsOutcome()
     {
         // Arrange

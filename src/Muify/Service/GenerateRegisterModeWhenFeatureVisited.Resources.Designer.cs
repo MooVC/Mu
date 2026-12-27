@@ -86,5 +86,14 @@ namespace Muify.Service {
                 return ResourceManager.GetString("ObserveModeNotSupported", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The feature must be provided.
+        /// </summary>
+        internal static string ObserveFeatureRequired {
+            get {
+                return ResourceManager.GetString("ObserveFeatureRequired", resourceCulture);
+            }
+        }
     }
 }

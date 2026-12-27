@@ -1,9 +1,11 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
     using Muify.Modelling;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Builds model components for entity types.
@@ -17,6 +19,8 @@ namespace Muify.Semantics
         /// <returns>The entity component with the available identity, binding and comparison metadata.</returns>
         public static Component CatalogEntity(this ITypeSymbol entity)
         {
+            _ = entity.MustNotBeNull(message: CatalogEntityEntityRequired);
+
             IPropertySymbol[] properties = entity.GetProperties();
             Attribute identity = properties.GetIdentity(out IPropertySymbol match);
 

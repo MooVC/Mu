@@ -1,7 +1,7 @@
 namespace Mu.Serialization;
 
 using System.Runtime.CompilerServices;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using ProtoBuf.Meta;
 using static Mu.Serialization.RuntimeTypeModelExtensions_Resources;
 
@@ -20,7 +20,7 @@ public static partial class RuntimeTypeModelExtensions
         public RuntimeTypeModel BindOnce<TBinder>()
             where TBinder : IBinder
         {
-            _ = Guard.Against.Null(model, message: BindOnceModelRequired);
+            _ = model.MustNotBeNull(message: BindOnceModelRequired);
 
             lock (_bindingSync)
             {

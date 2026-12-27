@@ -9,6 +9,26 @@ using Mu.Testing;
 public sealed class WhenHandleIsCalled
 {
     [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new AuditHandler<TestData.TestMutation, string>(
+            Substitute.For<IAuditor>(),
+            new AuditOptions(),
+            Substitute.For<IScopeManager>(),
+            Substitute.For<IHandler<TestData.TestMutation, string>>());
+
+        var intent = new Intent<TestData.TestMutation>(TestData.CreateLedger(), new TestData.TestMutation());
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() => subject.Handle(intent, token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+
+    [Test]
     [Arguments(false, nameof(AuditOperationScope.All), Scope.Internal, true)]
     [Arguments(false, nameof(AuditOperationScope.All), Scope.External, true)]
     [Arguments(false, nameof(AuditOperationScope.External), Scope.Internal, false)]
@@ -42,6 +62,27 @@ public sealed class WhenHandleIsCalled
         _ = await next.Received(expectedCalls).Handle(intent, CancellationToken.None);
         _ = await auditor.Received(expectedAudit ? expectedCalls : 0).Capture(intent, CancellationToken.None);
         await auditor.Received(expectedAudit ? expectedCalls : 0).Complete(TestData.Identity, outcome, CancellationToken.None);
+    }
+
+    [Test]
+    public async Task GivenNullIntentThenRejectsItBeforeCheckingScopeOrCapturingTheOperation()
+    {
+        // Arrange
+        IAuditor auditor = Substitute.For<IAuditor>();
+        IScopeManager manager = Substitute.For<IScopeManager>();
+        IHandler<TestData.TestMutation, string> next = Substitute.For<IHandler<TestData.TestMutation, string>>();
+        var subject = new AuditHandler<TestData.TestMutation, string>(auditor, new AuditOptions(), manager, next);
+        Intent<TestData.TestMutation> intent = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Handle(intent, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(intent));
+        _ = await Assert.That(error!.Message).StartsWith(AuditHandler_Resources.HandleIntentRequired);
+        _ = await Assert.That(manager.ReceivedCalls()).IsEmpty();
+        _ = await Assert.That(auditor.ReceivedCalls()).IsEmpty();
+        _ = await Assert.That(next.ReceivedCalls()).IsEmpty();
     }
 
     [Test]

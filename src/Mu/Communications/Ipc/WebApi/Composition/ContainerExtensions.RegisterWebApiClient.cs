@@ -1,6 +1,6 @@
 namespace Mu.Communications.Ipc.WebApi.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using Mu.Communications.Tracing;
 using Mu.Composition;
@@ -27,9 +27,9 @@ public static partial class ContainerExtensions
         public Container RegisterWebApiClient<TClient>(Remote.WebApiOptions options, Func<HttpClient, IScribe, TClient> factory)
             where TClient : class
         {
-            _ = Guard.Against.Null(container, message: RegisterWebApiClientContainerRequired);
-            _ = Guard.Against.Null(options, message: RegisterWebApiClientOptionsRequired);
-            _ = Guard.Against.Null(factory, message: RegisterWebApiClientFactoryRequired);
+            _ = container.MustNotBeNull(message: RegisterWebApiClientContainerRequired);
+            _ = options.MustNotBeNull(message: RegisterWebApiClientOptionsRequired);
+            _ = factory.MustNotBeNull(message: RegisterWebApiClientFactoryRequired);
 
             Lazy<ServiceProvider> services = container.ContainerScope.GetOrSetItem(
                 _httpServices,

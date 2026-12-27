@@ -2,7 +2,7 @@ namespace Mu.Modelling.Syntax.CSharp
 {
     using System.Collections.Generic;
     using System.Linq;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.StructExtensions_Resources;
@@ -19,8 +19,8 @@ namespace Mu.Modelling.Syntax.CSharp
         /// <returns>The struct with the additional properties.</returns>
         public static Struct WithProperties(this Struct @struct, IEnumerable<Attribute> attributes)
         {
-            _ = Guard.Against.Null(attributes, message: WithPropertiesAttributesRequired);
-            _ = Guard.Against.Null(@struct, message: WithPropertiesStructRequired);
+            _ = attributes.MustNotBeNull(message: WithPropertiesAttributesRequired);
+            _ = @struct.MustNotBeNull(message: WithPropertiesStructRequired);
 
             return @struct.Enumerate(
                 (current, subject) => subject
@@ -29,7 +29,7 @@ namespace Mu.Modelling.Syntax.CSharp
                         .WithBehaviours(behaviours => behaviours
                             .WithSet(setter => setter
                                 .WithMode(Property.Methods.Setter.Modes.Init)))),
-                attributes.OrderBy(parameter => parameter.Name));
+                attributes.OrderBy(parameter => parameter.MustNotBeNull(message: WithPropertiesAttributeRequired).Name));
         }
     }
 }

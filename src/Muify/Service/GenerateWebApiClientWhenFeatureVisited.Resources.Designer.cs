@@ -61,11 +61,38 @@ namespace Muify.Service {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The HTTP client must be provided..
+        /// </summary>
+        internal static string ObserveClientRequired {
+            get {
+                return ResourceManager.GetString("ObserveClientRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The feature must be provided..
+        /// </summary>
+        internal static string ObserveFeatureRequired {
+            get {
+                return ResourceManager.GetString("ObserveFeatureRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The request must be provided..
         /// </summary>
         internal static string ObserveRequestRequired {
             get {
                 return ResourceManager.GetString("ObserveRequestRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The trace scribe must be provided..
+        /// </summary>
+        internal static string ObserveScribeRequired {
+            get {
+                return ResourceManager.GetString("ObserveScribeRequired", resourceCulture);
             }
         }
     }

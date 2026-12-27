@@ -2,7 +2,9 @@
 {
     using System;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Selects properties declared on a type.
@@ -16,6 +18,8 @@
         /// <returns>The declared properties that can be assigned.</returns>
         public static IPropertySymbol[] GetProperties(this ITypeSymbol symbol)
         {
+            _ = symbol.MustNotBeNull(message: GetPropertiesSymbolRequired);
+
             return GetProperties(symbol, property => property.SetMethod is object);
         }
 
@@ -27,6 +31,9 @@
         /// <returns>The properties that satisfy the predicate.</returns>
         public static IPropertySymbol[] GetProperties(this ITypeSymbol symbol, Func<IPropertySymbol, bool> predicate)
         {
+            _ = symbol.MustNotBeNull(message: GetPropertiesSymbolRequired);
+            _ = predicate.MustNotBeNull(message: GetPropertiesPredicateRequired);
+
             return symbol
                 .GetMembers()
                 .OfType<IPropertySymbol>()

@@ -1,9 +1,11 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Semantics.IPropertySymbolArrayExtensions_Resources;
     using Attribute = Mu.Modelling.Attribute;
 
     /// <summary>
@@ -19,6 +21,8 @@ namespace Muify.Semantics
         /// <returns>The identity attribute model, or the undefined attribute if there is no match.</returns>
         public static Attribute GetIdentity(this IPropertySymbol[] properties, out IPropertySymbol identity)
         {
+            _ = properties.MustNotContainNull(message: GetIdentityPropertiesRequired);
+
             identity = properties.FirstOrDefault(property => property
                 .GetAttributes()
                 .Any(attribute => attribute.AttributeClass.IsIdentityAttribute()));

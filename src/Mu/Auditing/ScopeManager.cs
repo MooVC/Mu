@@ -1,6 +1,8 @@
 ﻿namespace Mu.Auditing;
 
 using System;
+using Light.GuardClauses;
+using static Mu.Auditing.ScopeManager_Resources;
 
 /// <summary>
 /// Maintains a stack of audit scopes for each asynchronous flow.
@@ -29,6 +31,8 @@ public sealed partial class ScopeManager
     /// <inheritdoc />
     public IDisposable Begin(Scope scope)
     {
+        _ = scope.MustBeValidEnumValue(message: BeginScopeInvalid);
+
         State? previous = _current.Value;
         var current = new State(previous, scope);
 

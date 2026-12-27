@@ -1,8 +1,10 @@
 namespace Mu.Composition;
 
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using SimpleInjector;
 using SimpleInjector.Integration.ServiceCollection;
+using static Mu.Composition.CompositionContext_Resources;
 
 /// <summary>
 /// Shares the Mu container and its integration settings between registration and host startup.
@@ -14,7 +16,7 @@ internal sealed class CompositionContext(Container container)
     /// Gets the application container.
     /// </summary>
     /// <value>The Simple Injector container used by Mu.</value>
-    public Container Container { get; } = container;
+    public Container Container { get; } = container.MustNotBeNull(message: ConstructorContainerRequired);
 
     /// <summary>
     /// Gets or sets the registration options for Simple Injector.
@@ -41,6 +43,8 @@ internal sealed class CompositionContext(Container container)
     /// <returns>The first registered context, or <see langword="null"/> if Mu has not been added.</returns>
     public static CompositionContext? Find(IServiceCollection services)
     {
+        _ = services.MustNotBeNull(message: FindServicesRequired);
+
         return services
             .Select(service => service.ImplementationInstance)
             .OfType<CompositionContext>()

@@ -10,8 +10,8 @@
 
 namespace Mu.Persistence {
     using System;
-    
-    
+
+
     /// <summary>
     ///   A strongly-typed resource class, for looking up localized strings, etc.
     /// </summary>
@@ -23,15 +23,15 @@ namespace Mu.Persistence {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class WriteStore_Resources {
-        
+
         private static global::System.Resources.ResourceManager resourceMan;
-        
+
         private static global::System.Globalization.CultureInfo resourceCulture;
-        
+
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal WriteStore_Resources() {
         }
-        
+
         /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
@@ -45,7 +45,7 @@ namespace Mu.Persistence {
                 return resourceMan;
             }
         }
-        
+
         /// <summary>
         ///   Overrides the current thread's CurrentUICulture property for all
         ///   resource lookups using this strongly typed resource class.
@@ -59,13 +59,49 @@ namespace Mu.Persistence {
                 resourceCulture = value;
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The event stream used by the write store must be provided..
+        /// </summary>
+        internal static string ConstructorStreamRequired {
+            get {
+                return ResourceManager.GetString("ConstructorStreamRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The transform used to replay stored facts must be provided..
+        /// </summary>
+        internal static string ConstructorTransformRequired {
+            get {
+                return ResourceManager.GetString("ConstructorTransformRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The revision to retrieve must be greater than zero..
+        /// </summary>
+        internal static string GetRevisionRequired {
+            get {
+                return ResourceManager.GetString("GetRevisionRequired", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to The aggregate to save must be provided..
         /// </summary>
         internal static string SaveAggregateRequired {
             get {
                 return ResourceManager.GetString("SaveAggregateRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A non-default aggregate identity is required to save changes..
+        /// </summary>
+        internal static string SaveIdentityRequired {
+            get {
+                return ResourceManager.GetString("SaveIdentityRequired", resourceCulture);
             }
         }
     }

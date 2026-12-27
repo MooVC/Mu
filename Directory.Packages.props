@@ -3,10 +3,10 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Ardalis.GuardClauses" Version="6.0.0" />
     <PackageVersion Include="Fluentify" Version="3.1.2" />
     <PackageVersion Include="Grpc.AspNetCore" Version="2.83.0" />
     <PackageVersion Include="Grpc.Net.Client" Version="2.85.0" />
+    <PackageVersion Include="Light.GuardClauses" Version="15.1.0" />
     <PackageVersion Include="Marten" Version="10.6.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
     <!-- Pin the Roslyn API baseline for Visual Studio 2026 18.0; the .NET 11 test host overrides these versions. -->
@@ -20,10 +20,10 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0" />
     <PackageVersion Include="Monify" Version="1.9.1" />
-    <PackageVersion Include="MooVC" Version="10.1.2" />
-    <PackageVersion Include="MooVC.Modelling" Version="10.1.2" />
-    <PackageVersion Include="MooVC.Syntax" Version="10.1.2" />
-    <PackageVersion Include="MooVC.Syntax.CSharp" Version="10.1.2" />
+    <PackageVersion Include="MooVC" Version="11.0.0" />
+    <PackageVersion Include="MooVC.Modelling" Version="11.0.0" />
+    <PackageVersion Include="MooVC.Syntax" Version="11.0.0" />
+    <PackageVersion Include="MooVC.Syntax.CSharp" Version="11.0.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="protobuf-net" Version="3.4.51" />
     <PackageVersion Include="protobuf-net.Grpc" Version="1.2.2" />

@@ -7,6 +7,7 @@
     using System.Linq;
     using Fluentify;
     using Graphify;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax;
     using MooVC.Syntax.Validation;
@@ -95,6 +96,8 @@
         /// <inheritdoc />
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            _ = validationContext.MustNotBeNull(message: ValidateValidationContextRequired);
+
             if (IsUndefined)
             {
                 return Array.Empty<ValidationResult>();

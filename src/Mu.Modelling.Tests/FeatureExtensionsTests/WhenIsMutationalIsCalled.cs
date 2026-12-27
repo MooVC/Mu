@@ -8,6 +8,22 @@ public sealed class WhenIsMutationalIsCalled
     private const string RegisteredFactValue = "Registered";
 
     [Test]
+    [Arguments("feature")]
+    [Arguments("builder")]
+    public async Task GivenMissingArgumentThenIdentifiesTheArgument(string missing)
+    {
+        // Arrange
+        Feature feature = missing == nameof(feature) ? default! : Feature.Undefined;
+        Func<Mutational, Mutational> builder = missing == nameof(builder) ? default! : mutation => mutation.IsCreational();
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => feature.IsMutational(builder));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(missing);
+    }
+
+    [Test]
     public async Task GivenBuilderThenFeatureIsMutational()
     {
         // Arrange

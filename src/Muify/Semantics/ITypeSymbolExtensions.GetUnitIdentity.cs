@@ -1,8 +1,10 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Reads the identity argument of a unit attribute.
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>The identity qualification, or an unnamed qualification when no identity is declared.</returns>
         public static Qualification GetUnitIdentity(this ITypeSymbol definition)
         {
+            _ = definition.MustNotBeNull(message: GetUnitIdentityDefinitionRequired);
+
             ITypeSymbol identityType = definition.GetUnitIdentityType();
 
             if (identityType is null)
@@ -33,6 +37,8 @@ namespace Muify.Semantics
         /// <returns>The type argument, or null when the unit attribute provides none.</returns>
         public static ITypeSymbol GetUnitIdentityType(this ITypeSymbol definition)
         {
+            _ = definition.MustNotBeNull(message: GetUnitIdentityTypeDefinitionRequired);
+
             AttributeData match = definition
                 .GetAttributes()
                 .FirstOrDefault(attribute => attribute.AttributeClass != null

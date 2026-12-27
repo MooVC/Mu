@@ -22,7 +22,14 @@ public sealed class WhenObserveIsCalled
             [Description("Represents a Pressure Measurement Associated with a Wheel")]
             public sealed partial record Pressure(
                 [Description("The Unit of Measurement Associated with the Pressure")] Unit Unit,
-                [Description("The Value Associated with the Pressure based on the Unit")] decimal Value);
+                [Description("The Value Associated with the Pressure based on the Unit")] decimal Value)
+            {
+                public Unit Unit { get; init; }
+                 = global::Light.GuardClauses.Check.MustNotBeNullReference(Unit, message: "The Unit argument must be provided.");
+
+                public decimal Value { get; init; }
+                 = global::Light.GuardClauses.Check.MustNotBeNullReference(Value, message: "The Value argument must be provided.");
+            }
             """;
 
         var expected = new File(content, "cs", "Pressure", "src/MooVC.Testing.Mechanics.Car/");

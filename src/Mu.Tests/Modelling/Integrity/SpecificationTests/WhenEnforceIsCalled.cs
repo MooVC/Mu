@@ -22,31 +22,17 @@ public sealed class WhenEnforceIsCalled
     }
 
     [Test]
-    public async Task GivenNullIntentThenThrowsArgumentNullException()
+    public async Task GivenNullIntentThenIdentifiesTheArgument()
     {
         // Arrange
         var subject = new TestData.TestSpecification<TestQuery>();
         TestQuery intent = default!;
 
         // Act
-        Exception? exception = Capture(() => _ = subject.Enforce(intent, CancellationToken.None));
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = subject.Enforce(intent, CancellationToken.None));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(intent));
     }
 
     private static async Task<ValidationResult[]> ToArray(IAsyncEnumerable<ValidationResult> values)

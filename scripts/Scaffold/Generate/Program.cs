@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using MooVC.Syntax.CSharp;
 using Mu.Modelling;
 using Mu.Modelling.Components;
 using GeneratedFile = MooVC.Modelling.File;
@@ -12,6 +13,10 @@ Model model = Model.Undefined
         .Named("Customers")
         .ResponsibleFor(unit => unit
             .Named("Account")
+            .Owns(owner => owner
+                .Named("Owner")
+                .AttributedWith((Name: "FirstName", Type: typeof(string)))
+                .AttributedWith(name => name.Named("MiddleName").OfType(typeof(string), type => type.IsNullable(true))))
             .AttributedWith((Name: PropertyName, Type: typeof(string)))
             .Featuring(feature => feature
                 .Named("Open")

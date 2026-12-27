@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects types that register their own dependencies.
@@ -15,6 +17,8 @@ namespace Muify.Semantics
         /// <returns>Whether the type implements <c>Mu.Composition.IRegistrar</c>.</returns>
         public static bool HasRegistrar(this INamedTypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: HasRegistrarTypeRequired);
+
             return type.AllInterfaces.Any(@interface => @interface.IsRegistrar());
         }
     }

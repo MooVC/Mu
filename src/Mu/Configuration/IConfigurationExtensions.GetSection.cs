@@ -1,6 +1,6 @@
 namespace Mu.Configuration;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using static Mu.Configuration.IConfigurationExtensions_Resources;
 
@@ -18,7 +18,7 @@ public static partial class IConfigurationExtensions
         /// <returns>The configuration section for the options.</returns>
         public IConfigurationSection GetSection<TOptions>()
         {
-            _ = Guard.Against.Null(configuration, message: GetSectionConfigurationRequired);
+            _ = configuration.MustNotBeNull(message: GetSectionConfigurationRequired);
 
             const string suffix = nameof(Options);
             string name = typeof(TOptions).Name;

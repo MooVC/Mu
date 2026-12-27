@@ -1,7 +1,7 @@
 ﻿namespace Mu.Modelling;
 
 using System;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using MooVC;
 using Mu.Modelling.State;
 using ProtoBuf;
@@ -65,7 +65,7 @@ public sealed record Representation
     /// <returns>The model metadata for the aggregate.</returns>
     public static implicit operator Representation(Type type)
     {
-        _ = Guard.Against.Null(type, message: ImplicitTypeRequired);
+        _ = type.MustNotBeNull(message: ImplicitTypeRequired);
 
         return new Representation(type);
     }
@@ -77,7 +77,7 @@ public sealed record Representation
     /// <returns>The matching runtime type.</returns>
     public static implicit operator Type(Representation model)
     {
-        _ = Guard.Against.Null(model, message: ImplicitModelRequired);
+        _ = model.MustNotBeNull(message: ImplicitModelRequired);
 
         Type type = Type.GetType($"{model.Namespace}.{model.Name}, {model.Assembly}", throwOnError: false)
             ?? throw new ArgumentException(ImplicitModelTypeRequired.Format(model));

@@ -68,5 +68,32 @@ namespace Mu.Modelling {
                 return ResourceManager.GetString("GetSymbolNamespaceRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The component must be provided..
+        /// </summary>
+        internal static string ImplicitComponentRequired {
+            get {
+                return ResourceManager.GetString("ImplicitComponentRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The identity must be provided..
+        /// </summary>
+        internal static string ImplicitIdentityRequired {
+            get {
+                return ResourceManager.GetString("ImplicitIdentityRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The type qualification must be provided..
+        /// </summary>
+        internal static string ImplicitTypeRequired {
+            get {
+                return ResourceManager.GetString("ImplicitTypeRequired", resourceCulture);
+            }
+        }
     }
 }

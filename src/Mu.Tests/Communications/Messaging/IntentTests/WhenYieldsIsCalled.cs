@@ -5,6 +5,20 @@ using Mu.Testing;
 public sealed class WhenYieldsIsCalled
 {
     [Test]
+    public async Task GivenNullResultThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var intent = new Intent<TestData.TestMutation>(TestData.CreateLedger(), new TestData.TestMutation());
+        Result<string> result = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = intent.Yields(result));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(result));
+    }
+
+    [Test]
     public async Task GivenResultThenReturnsOutcomeWithNextLedger()
     {
         // Arrange

@@ -18,6 +18,9 @@
   <data name="DescribedAsDescriptionRequired" xml:space="preserve">
     <value>The Description to apply must be provided.</value>
   </data>
+  <data name="WithPropertiesAttributeRequired" xml:space="preserve">
+    <value>The attributes must not contain null entries.</value>
+  </data>
   <data name="WithPropertiesAttributesRequired" xml:space="preserve">
     <value>The Attributes from which the Properties are created must be provided.</value>
   </data>

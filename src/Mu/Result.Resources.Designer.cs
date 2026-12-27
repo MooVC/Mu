@@ -104,5 +104,32 @@ namespace Mu {
                 return ResourceManager.GetString("ValueIsSuccessfulTrueRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The validation failures must not contain null entries.
+        /// </summary>
+        internal static string ImplicitFailureItemRequired {
+            get {
+                return ResourceManager.GetString("ImplicitFailureItemRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A validation failure must be provided.
+        /// </summary>
+        internal static string ImplicitFailureRequired {
+            get {
+                return ResourceManager.GetString("ImplicitFailureRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A successful result must have a value.
+        /// </summary>
+        internal static string ImplicitValueRequired {
+            get {
+                return ResourceManager.GetString("ImplicitValueRequired", resourceCulture);
+            }
+        }
     }
 }

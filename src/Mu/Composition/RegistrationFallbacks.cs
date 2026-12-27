@@ -1,6 +1,8 @@
 namespace Mu.Composition;
 
+using Light.GuardClauses;
 using SimpleInjector;
+using static Mu.Composition.RegistrationFallbacks_Resources;
 
 /// <summary>
 /// Supplies default implementations for services that have no explicit registration.
@@ -21,6 +23,9 @@ internal static class RegistrationFallbacks
         where TService : class
         where TImplementation : class, TService
     {
+        _ = container.MustNotBeNull(message: RegisterContainerRequired);
+        _ = lifestyle.MustNotBeNull(message: RegisterLifestyleRequired);
+
         HashSet<Type> registrations = container.ContainerScope.GetOrSetItem(_registrations, static (_, _) => new HashSet<Type>());
 
         if (!registrations.Contains(typeof(TService)))

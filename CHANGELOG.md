@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [Transactional request idempotency](docs/idempotency.md) for hosted creations and transitions. The in-memory and Marten providers commit facts and the replayable result together. Retries reuse the original identity, revision or validation failures.
+- `IdempotencyOptions` supports stable operation names, trusted caller scopes and configurable retention. Custom stores can opt in through `IIdempotencyStore`.
+- Generated clients surface conflicting request reuse as `IdempotencyConflictException` over both Web API and gRPC.
+- Muify's `MuMaterializeBinder` build target saves a generated `IBinder` as an editable partial C# file. Use it before changing a published Protobuf contract to keep existing field numbers stable.
+- Compatibility tests exercise generated gRPC clients and servers across versions, a packaged model upgrade, and replay of historical PostgreSQL facts through Marten.
+
+### Changed
+
+- Upgraded the MooVC packages to 11.0.0 and moved the runtime, modelling libraries and generated code to Light.GuardClauses 15.1.0.
+- Public methods and constructors now check required arguments before using them. Missing dependencies fail at construction. Invalid default values and blank strings can raise more specific subclasses of `ArgumentException`.
+- Runtime, modelling and generated guards now include messages from class-specific resources. Model conversions identify the public parameter in `ArgumentNullException.ParamName`.
+- The in-memory stream now rejects empty initial batches and requires a positive revision when appending, matching Marten.
+- Publishing a batch containing a null event now fails before any event in that batch is written.
+
+### Fixed
+
+- Starting multiple generated hosts against one Protobuf runtime model reuses the existing contract bindings.
+- Generated requests and facts support optional reference fields in projects that treat nullable annotation warnings as errors.
+
 ## [0.3.0] - 2026-12-27
 
 Mu 0.3.0 adds PostgreSQL event storage through Marten. You can choose a stream for each aggregate, so applications can adopt durable storage one aggregate at a time.

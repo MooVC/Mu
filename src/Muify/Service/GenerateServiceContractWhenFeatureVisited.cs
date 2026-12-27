@@ -2,10 +2,12 @@
 {
     using System.Collections.Generic;
     using System.Threading;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Modelling;
+    using static Muify.Service.GenerateServiceContractWhenFeatureVisited_Resources;
 
     /// <summary>
     /// Generates the asynchronous service interface for a request and its result.
@@ -16,6 +18,8 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasServiceContract || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;

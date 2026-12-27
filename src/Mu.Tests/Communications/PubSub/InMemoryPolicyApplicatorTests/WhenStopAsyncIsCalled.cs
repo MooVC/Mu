@@ -1,0 +1,34 @@
+namespace Mu.Communications.PubSub.InMemoryPolicyApplicatorTests;
+
+using Microsoft.Extensions.DependencyInjection;
+
+public sealed class WhenStopAsyncIsCalled
+{
+    [Test]
+    public async Task GivenNullSubscriberThenIdentifiesTheArgument()
+    {
+        // Arrange
+        ISubscriber subscriber = default!;
+        var subject = new InMemoryPolicyApplicator(Substitute.For<IPolicyDirectory>(), Substitute.For<IServiceScopeFactory>(), [subscriber]);
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.StopAsync(CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(subscriber));
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new InMemoryPolicyApplicator(Substitute.For<IPolicyDirectory>(), Substitute.For<IServiceScopeFactory>(), []);
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() => subject.StopAsync(token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+}

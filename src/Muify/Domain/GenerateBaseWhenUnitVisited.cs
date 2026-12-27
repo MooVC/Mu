@@ -1,9 +1,11 @@
 ﻿namespace Muify.Domain
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Domain.GenerateBaseWhenUnitVisited_Resources;
 
     /// <summary>
     /// Adds the aggregate base class to partial unit records that have no declared base.
@@ -14,6 +16,8 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit)
         {
+            _ = unit.MustNotBeNull(message: ObserveUnitRequired);
+
             if (!unit._Value.Metadata.IsPartial || unit._Value.Metadata.HasBase || unit._Value.Metadata.IsOutOfScope)
             {
                 yield break;

@@ -13,13 +13,11 @@ public sealed class WhenObserveIsCalled
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car;
 
-            using Ardalis.GuardClauses;
-
             partial class Wheel
             {
                 public static implicit operator global::MooVC.Testing.Mechanics.Car.Locations(Wheel subject)
                 {
-                    _ = Guard.Against.Null(subject, message: "The subject to convert to its identifier must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(subject, message: "The subject to convert to its identifier must be provided.");
 
                     return subject.Location;
                 }

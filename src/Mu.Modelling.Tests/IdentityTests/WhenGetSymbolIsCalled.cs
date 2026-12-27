@@ -10,20 +10,12 @@ public sealed class WhenGetSymbolIsCalled
         // Arrange
         const string expectedMessage = "The namespace must be provided.";
         Qualifier @namespace = default!;
-        Exception? exception = null;
 
         // Act
-        try
-        {
-            _ = Identity.Default.GetSymbol(@namespace);
-        }
-        catch (ArgumentNullException failure)
-        {
-            exception = failure;
-        }
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Identity.Default.GetSymbol(@namespace));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-        _ = await Assert.That(exception!.Message.StartsWith(expectedMessage, StringComparison.Ordinal)).IsTrue();
+        _ = await Assert.That(error.ParamName).IsEqualTo("@namespace");
+        _ = await Assert.That(error.Message.StartsWith(expectedMessage, StringComparison.Ordinal)).IsTrue();
     }
 }

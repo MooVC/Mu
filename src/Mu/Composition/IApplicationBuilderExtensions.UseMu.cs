@@ -1,6 +1,6 @@
 ﻿namespace Mu.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Builder;
 using SimpleInjector;
 using SimpleInjector.Lifestyles;
@@ -24,8 +24,8 @@ public static partial class IApplicationBuilderExtensions
         /// <exception cref="InvalidOperationException">The container configuration is invalid.</exception>
         public IApplicationBuilder UseMu(Container container, Action<SimpleInjectorUseOptions>? options = default, bool verify = true)
         {
-            _ = Guard.Against.Null(host, message: UseMuHostRequired);
-            _ = Guard.Against.Null(container, message: UseMuContainerRequired);
+            _ = host.MustNotBeNull(message: UseMuHostRequired);
+            _ = container.MustNotBeNull(message: UseMuContainerRequired);
 
             options ??= _ => { };
 

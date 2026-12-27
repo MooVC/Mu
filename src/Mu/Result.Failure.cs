@@ -2,7 +2,8 @@ namespace Mu;
 
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
-using Ardalis.GuardClauses;
+using System.Text.Json.Serialization;
+using Light.GuardClauses;
 using ProtoBuf;
 using static Mu.Failure_Resources;
 
@@ -18,6 +19,7 @@ public static partial class Result
         /// Gets the validation message.
         /// </summary>
         /// <value>The error description, if supplied.</value>
+        [JsonRequired]
         [ProtoMember(1, Name = nameof(ErrorMessage))]
         public string? ErrorMessage { get; init; }
 
@@ -25,12 +27,13 @@ public static partial class Result
         /// Gets the members involved in the validation error.
         /// </summary>
         /// <value>The affected member names, or an empty array for an object-level failure.</value>
+        [JsonRequired]
         [ProtoMember(2, Name = nameof(MemberNames))]
         public ImmutableArray<string> MemberNames { get; init; } = [];
 
         public static implicit operator Failure(ValidationResult failure)
         {
-            _ = Guard.Against.Null(failure, message: ImplicitFailureRequired);
+            _ = failure.MustNotBeNull(message: ImplicitFailureRequired);
 
             return new Failure
             {
@@ -41,7 +44,7 @@ public static partial class Result
 
         public static implicit operator ValidationResult(Failure failure)
         {
-            _ = Guard.Against.Null(failure, message: ImplicitFailureRequired);
+            _ = failure.MustNotBeNull(message: ImplicitFailureRequired);
 
             return new ValidationResult(failure.ErrorMessage, failure.MemberNames);
         }

@@ -196,7 +196,7 @@ public sealed partial class WhenParseModelIsCalled
                 {
                     public global::Microsoft.AspNetCore.Builder.WebApplication BuildAccount()
                     {
-                        _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, app, nameof(app), message: "The application must be provided.");
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(app, message: "The application must be provided.");
 
                         var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building the host.");
 
@@ -220,7 +220,7 @@ public sealed partial class WhenParseModelIsCalled
                 {
                     public global::Microsoft.AspNetCore.Builder.WebApplication BuildAccount()
                     {
-                        _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, app, nameof(app), message: "The application must be provided.");
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(app, message: "The application must be provided.");
 
                         var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building the host.");
 

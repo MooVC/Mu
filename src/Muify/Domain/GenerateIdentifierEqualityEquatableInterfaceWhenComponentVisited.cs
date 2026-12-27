@@ -1,9 +1,11 @@
 ﻿namespace Muify.Domain
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Domain.GenerateIdentifierEqualityEquatableInterfaceWhenComponentVisited_Resources;
 
     /// <summary>
     /// Adds <c>IEquatable&lt;TIdentifier&gt;</c> so an entity can be compared directly to an identifier.
@@ -15,12 +17,16 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
+            _ = component.MustNotBeNull(message: ObserveComponentRequired);
+
             return Generate(component._Value, component.Namespace);
         }
 
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
+            _ = component.MustNotBeNull(message: ObserveComponentRequired);
+
             return Generate(component._Value, component.Namespace);
         }
 

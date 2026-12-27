@@ -3,7 +3,7 @@ namespace Mu.Auditing;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using MooVC;
 using Mu.Communications.Messaging;
 using static Mu.Auditing.InMemoryAuditor_Resources;
@@ -41,7 +41,7 @@ public sealed partial class InMemoryAuditor
     /// <inheritdoc/>
     public Task<Guid> Capture(Message message, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(message, message: CaptureMessageRequired);
+        _ = message.MustNotBeNull(message: CaptureMessageRequired);
 
         lock (_synchronization)
         {
@@ -60,8 +60,8 @@ public sealed partial class InMemoryAuditor
     public Task Complete<TResult>(Guid identity, Outcome<TResult> outcome, CancellationToken cancellationToken)
         where TResult : notnull
     {
-        _ = Guard.Against.Null(outcome, message: CompleteOutcomeRequired);
-        _ = Guard.Against.Default(identity, message: UpdateIdentityRequired);
+        _ = outcome.MustNotBeNull(message: CompleteOutcomeRequired);
+        _ = identity.MustNotBeDefault(message: UpdateIdentityRequired);
 
         lock (_synchronization)
         {
@@ -79,8 +79,8 @@ public sealed partial class InMemoryAuditor
     /// <inheritdoc/>
     public Task Fail(Exception cause, Guid identity, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(cause, message: FailCauseRequired);
-        _ = Guard.Against.Default(identity, message: UpdateIdentityRequired);
+        _ = cause.MustNotBeNull(message: FailCauseRequired);
+        _ = identity.MustNotBeDefault(message: UpdateIdentityRequired);
 
         lock (_synchronization)
         {

@@ -1,8 +1,10 @@
 namespace Muify.Serialization
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using Mu.Modelling;
     using Muify.Service;
+    using static Muify.Serialization.GenerateBindersWhenSharedAssemblyVisited_Resources;
 
     /// <summary>
     /// Generates binders for eligible partial types in a shared assembly.
@@ -13,6 +15,8 @@ namespace Muify.Serialization
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
+            _ = metadata.MustNotBeNull(message: ObserveMetadataRequired);
+
             if (!metadata._Value.IsSharedProject)
             {
                 yield break;

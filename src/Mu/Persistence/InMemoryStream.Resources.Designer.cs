@@ -97,6 +97,51 @@ namespace Mu.Persistence {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A revision greater than zero is required to append facts to a stream..
+        /// </summary>
+        internal static string AppendRevisionRequired {
+            get {
+                return ResourceManager.GetString("AppendRevisionRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The callback that executes the mutation must be provided..
+        /// </summary>
+        internal static string ExecuteCallbackRequired {
+            get {
+                return ResourceManager.GetString("ExecuteCallbackRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An idempotent request cannot start inside another request on the same stream..
+        /// </summary>
+        internal static string ExecuteNestedRequestInvalid {
+            get {
+                return ResourceManager.GetString("ExecuteNestedRequestInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The idempotency request must be provided..
+        /// </summary>
+        internal static string ExecuteRequestRequired {
+            get {
+                return ResourceManager.GetString("ExecuteRequestRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The idempotent request has already finished..
+        /// </summary>
+        internal static string ExecuteTransactionClosed {
+            get {
+                return ResourceManager.GetString("ExecuteTransactionClosed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The options for finding events in the stream must be provided..
         /// </summary>
         internal static string FindOptionsRequired {

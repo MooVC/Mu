@@ -7,6 +7,19 @@ using Mu.Testing;
 public sealed class WhenImplicitOperatorFromFailuresIsCalled
 {
     [Test]
+    public async Task GivenUninitializedFailuresThenIdentifiesTheArgument()
+    {
+        // Arrange
+        ImmutableArray<ValidationResult> failures = default;
+
+        // Act
+        ArgumentException error = Assert.Throws<ArgumentException>(() => _ = (Result<string>)failures);
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(failures));
+    }
+
+    [Test]
     public async Task GivenFailuresThenReturnsUnsuccessfulResult()
     {
         // Arrange
@@ -23,34 +36,29 @@ public sealed class WhenImplicitOperatorFromFailuresIsCalled
     }
 
     [Test]
-    public async Task GivenEmptyFailuresThenThrowsArgumentException()
+    public async Task GivenEmptyFailuresThenIdentifiesTheArgument()
     {
         // Arrange
         ImmutableArray<ValidationResult> failures = [];
 
         // Act
-        Exception? exception = Capture(() =>
-        {
-            Result<string> result = failures;
-
-            _ = result;
-        });
+        ArgumentException error = Assert.Throws<ArgumentException>(() => _ = (Result<string>)failures);
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentException>();
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(failures));
     }
 
-    private static Exception? Capture(Action action)
+    [Test]
+    public async Task GivenNullFailureThenIdentifiesTheArgument()
     {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
+        // Arrange
+        ValidationResult failure = default!;
+        ImmutableArray<ValidationResult> failures = [TestData.CreateFailure(), failure];
 
-        return default;
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (Result<string>)failures);
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(failure));
     }
 }

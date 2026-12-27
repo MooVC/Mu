@@ -24,6 +24,20 @@ public sealed class WhenInitializeIsCalled
     private static readonly MetadataReference[] _references = GetReferences();
 
     [Test]
+    public async Task GivenMissingContextThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var analyzer = new UnitAttributeAnalyzer();
+        AnalysisContext context = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(context));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(context));
+    }
+
+    [Test]
     public async Task GivenARecordWithMatchingNamespaceThenNoDiagnosticShouldBeReturned()
     {
         // Arrange

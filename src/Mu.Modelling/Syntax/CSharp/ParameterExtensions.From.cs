@@ -1,7 +1,7 @@
-﻿namespace Mu.Modelling.Syntax.CSharp
+namespace Mu.Modelling.Syntax.CSharp
 {
     using System.ComponentModel;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
@@ -24,6 +24,9 @@
         /// <returns>The configured parameter, including any default value.</returns>
         public static Parameter From(this Parameter parameter, Attribute attribute)
         {
+            _ = parameter.MustNotBeNull(message: FromParameterRequired);
+            _ = attribute.MustNotBeNull(message: FromAttributeRequired);
+
             return parameter.From(attribute.Default, attribute.Description, attribute.Name, attribute.Type);
         }
 
@@ -35,6 +38,9 @@
         /// <returns>The configured parameter, including any default value.</returns>
         public static Parameter From(this Parameter parameter, Modelling source)
         {
+            _ = parameter.MustNotBeNull(message: FromParameterRequired);
+            _ = source.MustNotBeNull(message: FromSourceRequired);
+
             return parameter.From(source.Default, source.Description, source.Name, source.Type);
         }
 
@@ -46,16 +52,18 @@
         /// <returns>The configured parameter without a default value.</returns>
         public static Parameter From(this Parameter parameter, Result result)
         {
+            _ = parameter.MustNotBeNull(message: FromParameterRequired);
+            _ = result.MustNotBeNull(message: FromResultRequired);
+
             return parameter.From(Snippet.Empty, result.Description, result.Name, result.Type);
         }
 
         private static Parameter From(this Parameter parameter, Snippet @default, Description description, Variable name, Symbol type)
         {
-            _ = Guard.Against.Null(parameter, message: FromParameterRequired);
-            _ = Guard.Against.Null(@default, message: FromDefaultRequired);
-            _ = Guard.Against.Null(description, message: FromDescriptionRequired);
-            _ = Guard.Against.Null(name, message: FromNameRequired);
-            _ = Guard.Against.Null(type, message: FromTypeRequired);
+            _ = @default.MustNotBeNull(message: FromDefaultRequired);
+            _ = description.MustNotBeNull(message: FromDescriptionRequired);
+            _ = name.MustNotBeNull(message: FromNameRequired);
+            _ = type.MustNotBeNull(message: FromTypeRequired);
 
             return parameter
                 .DefaultedTo(@default)

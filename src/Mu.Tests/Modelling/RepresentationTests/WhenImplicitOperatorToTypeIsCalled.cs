@@ -1,5 +1,6 @@
 namespace Mu.Modelling.RepresentationTests;
 
+using System.Reflection;
 using Mu.Testing;
 
 public sealed class WhenImplicitOperatorToTypeIsCalled
@@ -18,34 +19,34 @@ public sealed class WhenImplicitOperatorToTypeIsCalled
     }
 
     [Test]
-    public async Task GivenNullRepresentationThenThrowsArgumentNullException()
+    public async Task GivenNullRepresentationThenIdentifiesTheArgument()
     {
         // Arrange
-        Representation subject = default!;
+        Representation model = default!;
 
         // Act
-        Exception? exception = Capture(() =>
-        {
-            Type result = subject;
-
-            _ = result;
-        });
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (Type)model);
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(model));
     }
 
-    private static Exception? Capture(Action action)
+    [Test]
+    public async Task GivenUnresolvableNameThenRejectsTheRepresentation()
     {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
+        // Arrange
+        Representation model = new UnresolvableType();
 
-        return default;
+        // Act
+        ArgumentException error = Assert.Throws<ArgumentException>(() => _ = (Type)model);
+
+        // Assert
+        _ = await Assert.That(error.Message).Contains(model.Name);
+    }
+
+    private sealed class UnresolvableType()
+        : TypeDelegator(typeof(TestData.TestAggregate))
+    {
+        public override string FullName => $"{base.FullName}Missing";
     }
 }

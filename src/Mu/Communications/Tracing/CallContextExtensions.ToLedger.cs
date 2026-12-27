@@ -1,8 +1,8 @@
 ﻿namespace Mu.Communications.Tracing;
 
 using System;
-using Ardalis.GuardClauses;
 using Grpc.Core;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using ProtoBuf.Grpc;
 using static Mu.Communications.Tracing.CallContextExtensions_Resources;
@@ -31,7 +31,7 @@ public static partial class CallContextExtensions
         /// <returns>The incoming ledger or a root ledger for this use case.</returns>
         public Ledger ToLedger(UseCase useCase)
         {
-            _ = Guard.Against.Null(useCase, message: ToLedgerUseCaseRequired);
+            _ = useCase.MustNotBeNull(message: ToLedgerUseCaseRequired);
 
             Metadata? headers = context.ServerCallContext?.RequestHeaders;
 

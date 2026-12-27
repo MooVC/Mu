@@ -7,6 +7,42 @@ using Mu.Testing;
 public sealed class WhenExecuteIsCalled
 {
     [Test]
+    public async Task GivenNullUseCaseThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var subject = new TransitionalService<TestData.TestAggregate, Guid, TestData.TestTransitional>(
+            Substitute.For<IRoot<TestData.TestAggregate, TestData.TestTransitional>>(),
+            Substitute.For<IWriteStore<TestData.TestAggregate, Guid>>());
+
+        TestData.TestTransitional useCase = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Execute(useCase, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(useCase));
+        _ = await Assert.That(error!.Message).StartsWith(TransitionalService_Resources.ExecuteUseCaseRequired);
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenReportsCancellation()
+    {
+        // Arrange
+        var subject = new TransitionalService<TestData.TestAggregate, Guid, TestData.TestTransitional>(
+            Substitute.For<IRoot<TestData.TestAggregate, TestData.TestTransitional>>(),
+            Substitute.For<IWriteStore<TestData.TestAggregate, Guid>>());
+
+        var useCase = new TestData.TestTransitional(TestData.CreateReference());
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() => subject.Execute(useCase, token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task GivenAggregateExistsAndRootSucceedsThenReturnsTheRevisionFromTheStore(bool versioned)
@@ -68,6 +104,7 @@ public sealed class WhenExecuteIsCalled
 
         // Assert
         _ = await Assert.That(result.IsSuccessful).IsFalse();
+        _ = await Assert.That(result.Failures.Single().ErrorMessage).IsEqualTo($"`{typeof(TestData.TestAggregate)}` `{target}` does not exist.");
         await root.DidNotReceive().Apply(Arg.Any<TestData.TestAggregate>(), Arg.Any<TestData.TestTransitional>(), Arg.Any<CancellationToken>());
         _ = await store.DidNotReceive().Save(Arg.Any<TestData.TestAggregate>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
     }

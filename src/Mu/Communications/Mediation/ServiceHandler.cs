@@ -1,8 +1,10 @@
 ﻿namespace Mu.Communications.Mediation;
 
+using Light.GuardClauses;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.Services;
+using static Mu.Communications.Mediation.ServiceHandler_Resources;
 
 /// <summary>
 /// Adapts an <see cref="IService{TUseCase, TResult}"/> to the mediation handler contract.
@@ -15,10 +17,16 @@ public sealed class ServiceHandler<TUseCase, TResult>(IService<TUseCase, TResult
     where TUseCase : UseCase
     where TResult : notnull
 {
+    private readonly IService<TUseCase, TResult> _service = service.MustNotBeNull(message: ConstructorServiceRequired);
+
     /// <inheritdoc/>
     public async Task<Outcome<TResult>> Handle(Intent<TUseCase> intent, CancellationToken cancellationToken)
     {
-        Result<TResult> result = await service
+        _ = intent.MustNotBeNull(message: HandleIntentRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        Result<TResult> result = await _service
             .Execute(intent.UseCase, cancellationToken)
             .ConfigureAwait(false);
 

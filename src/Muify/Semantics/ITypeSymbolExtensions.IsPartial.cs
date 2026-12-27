@@ -1,9 +1,11 @@
 ﻿namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
     using Microsoft.CodeAnalysis.CSharp.Syntax;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Checks whether generated code can extend a declaration.
@@ -17,6 +19,8 @@
         /// <returns>Whether a partial declaration was found.</returns>
         public static bool IsPartial(this ITypeSymbol symbol)
         {
+            _ = symbol.MustNotBeNull(message: IsPartialSymbolRequired);
+
             return symbol
                 .DeclaringSyntaxReferences
                 .Select(syntax => syntax.GetSyntax())

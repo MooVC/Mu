@@ -1,7 +1,7 @@
 ﻿namespace Mu.Communications.Tracing;
 
-using Ardalis.GuardClauses;
-using static Mu.Communications.Tracing.Scribe_Resources;
+using Light.GuardClauses;
+using static Mu.Communications.Tracing.Lease_Resources;
 
 /// <content>Restores the previous trace scope when a lease is disposed.</content>
 public partial class Scribe
@@ -13,7 +13,7 @@ public partial class Scribe
 
         public Lease(State state)
         {
-            _state = state;
+            _state = state.MustNotBeNull(message: ConstructorStateRequired);
         }
 
         public void Dispose()
@@ -22,12 +22,7 @@ public partial class Scribe
             {
                 if (ReferenceEquals(current, _state))
                 {
-                    _ = Guard.Against.InvalidInput(
-                        current,
-                        nameof(Lease),
-                        state => ReferenceEquals(_current.Value, state),
-                        message: DisposeScopeOrderRequired,
-                        exceptionCreator: () => new InvalidOperationException(DisposeScopeOrderRequired));
+                    Check.InvalidOperation(!ReferenceEquals(_current.Value, current), DisposeScopeOrderRequired);
 
                     _current.Value = _state.Previous;
 

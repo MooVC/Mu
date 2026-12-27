@@ -50,6 +50,9 @@ public sealed class WhenObserveIsCalled
                     global::MooVC.Testing.Mechanics.Car.Car aggregate,
                     global::MooVC.Testing.Mechanics.Car.Register.Registered fact)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(aggregate, message: "The aggregate to update must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(fact, message: "The fact to apply must be provided.");
+
                     return aggregate with
                     {
                         Doors = fact.Doors,

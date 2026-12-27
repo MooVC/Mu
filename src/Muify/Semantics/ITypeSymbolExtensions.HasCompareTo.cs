@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Detects existing comparison methods.
@@ -18,6 +20,9 @@ namespace Muify.Semantics
         /// <returns>Whether a non-private method accepts the operand and returns an integer.</returns>
         public static bool HasCompareTo(this ITypeSymbol symbol, ITypeSymbol parameterType)
         {
+            _ = symbol.MustNotBeNull(message: HasCompareToSymbolRequired);
+            _ = parameterType.MustNotBeNull(message: HasCompareToParameterTypeRequired);
+
             ITypeSymbol current = symbol;
 
             while (current is object)

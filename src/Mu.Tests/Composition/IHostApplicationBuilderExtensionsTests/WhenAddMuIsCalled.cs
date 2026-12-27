@@ -16,6 +16,19 @@ using DependencyScope = SimpleInjector.Scope;
 public sealed class WhenAddMuIsCalled
 {
     [Test]
+    public async Task GivenNullRootThenIdentifiesTheArgument()
+    {
+        // Arrange
+        IHostApplicationBuilder root = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => root.AddMu());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(root));
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task GivenApplicationHandlerWhenMediationOptionsAreConfiguredThenMediatorExecutesWithinScope(bool configureOptions)

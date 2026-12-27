@@ -1,6 +1,6 @@
 namespace Mu.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.Hosting;
 using Mu.Auditing.Composition;
 using Mu.Communications.Mediation.Composition;
@@ -20,7 +20,7 @@ public static partial class IHostApplicationBuilderExtensions
         /// <returns>The configured dependency injection container.</returns>
         public Container AddMu()
         {
-            _ = Guard.Against.Null(root, message: AddMuRootRequired);
+            _ = root.MustNotBeNull(message: AddMuRootRequired);
 
             _ = root.Services.AddMu(out Container container);
 

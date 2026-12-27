@@ -1,5 +1,8 @@
-﻿namespace Mu.Modelling
+namespace Mu.Modelling
 {
+    using Light.GuardClauses;
+    using static Mu.Modelling.MutationalExtensions_Resources;
+
     /// <content>Selects the write store for a query.</content>
     public static partial class MutationalExtensions
     {
@@ -10,7 +13,7 @@
         /// <returns>A query that reads from the write store.</returns>
         public static NonMutational FromWriteStore(this NonMutational nonMutational)
         {
-            return nonMutational.From(NonMutational.Kinds.WriteStore);
+            return nonMutational.MustNotBeNull(message: FromWriteStoreNonMutationalRequired).From(NonMutational.Kinds.WriteStore);
         }
     }
 }

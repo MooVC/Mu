@@ -1,0 +1,19 @@
+namespace Muify.Semantics.INamedTypeSymbolExtensionsTests;
+
+using Microsoft.CodeAnalysis;
+
+public sealed class WhenIsTransformIsCalled
+{
+    [Test]
+    public async Task GivenMissingTypeThenIdentifiesTheArgument()
+    {
+        // Arrange
+        INamedTypeSymbol type = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = type.IsTransform());
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(type));
+    }
+}

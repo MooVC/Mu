@@ -5,9 +5,11 @@
     using System.ComponentModel.DataAnnotations;
     using Fluentify;
     using Graphify;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.Validation;
     using Valuify;
+    using static Mu.Modelling.Mutational_Resources;
     using Ignore = Valuify.IgnoreAttribute;
 
     /// <summary>
@@ -58,6 +60,8 @@
         /// <inheritdoc />
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            _ = validationContext.MustNotBeNull(message: ValidateValidationContextRequired);
+
             if (IsUndefined)
             {
                 return Array.Empty<ValidationResult>();

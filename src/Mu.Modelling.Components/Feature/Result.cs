@@ -4,10 +4,13 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Light.GuardClauses;
 using MooVC;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
+using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Feature.Result_Resources;
 using Builder = MooVC.Syntax.Builder;
 using ResultModel = Mu.Modelling.Result;
 
@@ -22,6 +25,10 @@ internal sealed class Result
         Model.Graph.Areas.Area.Units.Unit.Features.Feature instance,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         ImmutableArray<ResultModel> results = instance._Value.Results;
         bool isCreational = instance._Value.Type.IsMutational && instance._Value.Mutational.Type.IsCreational;
 
@@ -37,7 +44,8 @@ internal sealed class Result
                     .New<Record>()
                     .Named(nameof(Result))
                     .ForkOn(_ => isCreational, @true: result => DefineIdentity(instance, result), @false: _ => _)
-                    .WithParameters(results))
+                    .WithParameters(results)
+                    .WithParameterGuards())
                 .Named(instance._Value.Name))
             .From(instance.Namespace)
             .ImportReferences(instance.Namespace)

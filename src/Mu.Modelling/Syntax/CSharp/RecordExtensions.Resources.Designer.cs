@@ -79,6 +79,15 @@ namespace Mu.Modelling.Syntax.CSharp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The attributes must not contain null entries..
+        /// </summary>
+        internal static string WithParametersAttributeRequired {
+            get {
+                return ResourceManager.GetString("WithParametersAttributeRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Attributes from which the Parameters are created must be provided..
         /// </summary>
         internal static string WithParametersAttributesRequired {
@@ -87,6 +96,15 @@ namespace Mu.Modelling.Syntax.CSharp {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to The parameters must not contain null entries..
+        /// </summary>
+        internal static string WithParametersParameterRequired {
+            get {
+                return ResourceManager.GetString("WithParametersParameterRequired", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to The Parameters to apply must be provided..
         /// </summary>
@@ -106,6 +124,15 @@ namespace Mu.Modelling.Syntax.CSharp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The results must not contain null entries..
+        /// </summary>
+        internal static string WithParametersResultRequired {
+            get {
+                return ResourceManager.GetString("WithParametersResultRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Results from which the Parameters are created must be provided..
         /// </summary>
         internal static string WithParametersResultsRequired {
@@ -114,6 +141,15 @@ namespace Mu.Modelling.Syntax.CSharp {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to The parameters must not contain null entries..
+        /// </summary>
+        internal static string WithPropertiesParameterRequired {
+            get {
+                return ResourceManager.GetString("WithPropertiesParameterRequired", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to The Parameters from which the Properties are created must be provided..
         /// </summary>

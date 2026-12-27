@@ -18,6 +18,9 @@
   <data name="DescribedAsStructRequired" xml:space="preserve">
     <value>The Struct to describe must be provided.</value>
   </data>
+  <data name="WithPropertiesAttributeRequired" xml:space="preserve">
+    <value>The attributes must not contain null entries.</value>
+  </data>
   <data name="WithPropertiesAttributesRequired" xml:space="preserve">
     <value>The attributes for the properties must be provided.</value>
   </data>

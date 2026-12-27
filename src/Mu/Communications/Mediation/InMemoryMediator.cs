@@ -2,11 +2,13 @@
 
 using System.Threading;
 using System.Threading.Tasks;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Mu.Communications.Messaging;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
+using static Mu.Communications.Mediation.InMemoryMediator_Resources;
 
 /// <summary>
 /// Resolves and executes handlers for use cases through dependency injection.
@@ -16,20 +18,27 @@ using Mu.Modelling.Behavior;
 public sealed partial class InMemoryMediator(ILogger<InMemoryMediator> logger, IServiceProvider provider)
     : IMediator
 {
+    private readonly ILogger<InMemoryMediator> _logger = logger.MustNotBeNull(message: ConstructorLoggerRequired);
+    private readonly IServiceProvider _provider = provider.MustNotBeNull(message: ConstructorProviderRequired);
+
     /// <inheritdoc/>
     public async Task<Result<TResult>> Execute<TUseCase, TResult>(TUseCase useCase, CancellationToken cancellationToken)
         where TUseCase : UseCase
         where TResult : notnull
     {
+        _ = useCase.MustNotBeNull(message: ExecuteUseCaseRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var scope = new Scope(useCase);
 
         Type useCaseType = typeof(TUseCase);
 
-        LogExecutionRequested(logger, useCaseType, useCase.Identity);
+        LogExecutionRequested(_logger, useCaseType, useCase.Identity);
 
         try
         {
-            IHandler<TUseCase, TResult> handler = provider.GetRequiredService<IHandler<TUseCase, TResult>>();
+            IHandler<TUseCase, TResult> handler = _provider.GetRequiredService<IHandler<TUseCase, TResult>>();
 
             var intent = new Intent<TUseCase>(scope.Ledger, useCase);
 
@@ -37,13 +46,13 @@ public sealed partial class InMemoryMediator(ILogger<InMemoryMediator> logger, I
                 .Handle(intent, cancellationToken)
                 .ConfigureAwait(false);
 
-            LogExecutionSucceeded(logger, useCaseType, useCase.Identity);
+            LogExecutionSucceeded(_logger, useCaseType, useCase.Identity);
 
             return outcome;
         }
         catch (Exception exception)
         {
-            LogExecutionFailed(logger, useCaseType, useCase.Identity, exception);
+            LogExecutionFailed(_logger, useCaseType, useCase.Identity, exception);
 
             throw;
         }

@@ -335,6 +335,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
             RecordedAddress = request.RequestUri;
             Header = request.Headers.GetValues(HeaderName).Single();
 

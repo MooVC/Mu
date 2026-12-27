@@ -1,7 +1,10 @@
 ﻿namespace Mu.Modelling
 {
+    using System;
     using System.Diagnostics.CodeAnalysis;
     using System.Text.Json;
+    using Light.GuardClauses;
+    using static Mu.Modelling.GithubOptions_Resources;
 
     /// <content>Configures access to the template repository.</content>
     public sealed partial class Options
@@ -42,12 +45,12 @@
             /// <param name="token">The access token, or an empty string for anonymous access.</param>
             public GithubOptions(string apiBaseAddress, JsonSerializerOptions json, string owner, string repository, string reference, string token)
             {
-                ApiBaseAddress = apiBaseAddress;
-                Json = json;
-                Owner = owner;
-                Repository = repository;
-                Reference = reference;
-                Token = token;
+                ApiBaseAddress = apiBaseAddress.MustBeUri(UriKind.Absolute, message: ConstructorApiBaseAddressRequired);
+                Json = json.MustNotBeNull(message: ConstructorJsonRequired);
+                Owner = owner.MustNotBeNull(message: ConstructorOwnerRequired);
+                Repository = repository.MustNotBeNull(message: ConstructorRepositoryRequired);
+                Reference = reference.MustNotBeNullOrWhiteSpace(message: ConstructorReferenceRequired);
+                Token = token.MustNotBeNull(message: ConstructorTokenRequired);
             }
 
             /// <summary>
@@ -99,6 +102,8 @@
             /// <returns>A relative API path including the revision query parameter.</returns>
             public string ContentsPath(string path)
             {
+                _ = path.MustNotBeNull(message: ContentsPathPathRequired);
+
                 if (string.IsNullOrWhiteSpace(path))
                 {
                     return $"repos/{Owner}/{Repository}/contents?ref={Reference}";

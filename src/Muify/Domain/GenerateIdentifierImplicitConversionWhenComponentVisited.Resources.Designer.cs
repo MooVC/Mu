@@ -61,7 +61,7 @@ namespace Muify.Domain {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to _ = Guard.Against.Null(subject, message: {1});
+        ///   Looks up a localized string similar to _ = global::Light.GuardClauses.Check.MustNotBeNull(subject, message: {1});
         ///
         ///return subject.{0};.
         /// </summary>
@@ -77,6 +77,15 @@ namespace Muify.Domain {
         internal static string ImplicitSubjectRequired {
             get {
                 return ResourceManager.GetString("ImplicitSubjectRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The component must be provided.
+        /// </summary>
+        internal static string ObserveComponentRequired {
+            get {
+                return ResourceManager.GetString("ObserveComponentRequired", resourceCulture);
             }
         }
     }

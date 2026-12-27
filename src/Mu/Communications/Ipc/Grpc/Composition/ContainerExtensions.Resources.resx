@@ -27,4 +27,7 @@
   <data name="RegisterGrpcHostOptionsRequired" xml:space="preserve">
     <value>The hosted gRPC settings must be provided.</value>
   </data>
+  <data name="RegisterGrpcHostPortInvalid" xml:space="preserve">
+    <value>The gRPC port must be between 0 and 65535.</value>
+  </data>
 </root>

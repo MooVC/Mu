@@ -1,7 +1,7 @@
-﻿namespace Mu.Persistence;
+namespace Mu.Persistence;
 
 using System.Collections.Immutable;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.Services;
@@ -20,6 +20,12 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
     where TAggregate : Aggregate, new()
     where TIdentity : struct
 {
+    private readonly IStream<TIdentity> _stream = stream.MustNotBeNull(message: ConstructorStreamRequired);
+    private readonly ITransform<TAggregate> _transform = transform.MustNotBeNull(message: ConstructorTransformRequired);
+
+    /// <inheritdoc />
+    public IIdempotencyStore? Idempotency => _stream as IIdempotencyStore;
+
     /// <inheritdoc />
     public async Task<TAggregate?> Get(TIdentity identity, ulong revision, CancellationToken cancellationToken)
     {
@@ -29,7 +35,9 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
             return default;
         }
 
-        ImmutableArray<Event> events = await stream
+        _ = revision.MustBePositive(message: GetRevisionRequired);
+
+        ImmutableArray<Event> events = await _stream
             .Find(
                 new()
                 {
@@ -45,7 +53,7 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
         }
 
         IEnumerable<Fact> facts = events.Select(@event => @event.Fact);
-        TAggregate aggregate = transform.ApplyAll(new TAggregate(), facts);
+        TAggregate aggregate = _transform.ApplyAll(new TAggregate(), facts);
 
         return aggregate with
         {
@@ -57,18 +65,20 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
     /// <inheritdoc />
     public async Task<Revision> Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(aggregate, message: SaveAggregateRequired);
+        _ = aggregate.MustNotBeNull(message: SaveAggregateRequired);
 
         if (!aggregate.HasChanges)
         {
             return aggregate.Revision;
         }
 
+        _ = identity.MustNotBeDefault(message: SaveIdentityRequired);
+
         ulong number = checked(aggregate.Revision.Number + (ulong)aggregate.Propositions.Length);
 
         Task<DateTimeOffset> write = aggregate.Revision.Number == 0
-            ? stream.Initiate(aggregate.Propositions, identity, cancellationToken)
-            : stream.Append(aggregate.Propositions, identity, aggregate.Revision, cancellationToken);
+            ? _stream.Initiate(aggregate.Propositions, identity, cancellationToken)
+            : _stream.Append(aggregate.Propositions, identity, aggregate.Revision, cancellationToken);
 
         DateTimeOffset committedAt = await write.ConfigureAwait(false);
 

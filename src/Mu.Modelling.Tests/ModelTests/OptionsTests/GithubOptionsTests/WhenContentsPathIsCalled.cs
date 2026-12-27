@@ -12,6 +12,19 @@ public sealed class WhenContentsPathIsCalled
     private const string Repository = "repository";
 
     [Test]
+    public async Task GivenNullPathThenIdentifiesTheArgument()
+    {
+        // Arrange
+        string path = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => GithubOptions.Default.ContentsPath(path));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(path));
+    }
+
+    [Test]
     public async Task GivenGithubOptionsThenContentsPathsAreReturned()
     {
         // Arrange

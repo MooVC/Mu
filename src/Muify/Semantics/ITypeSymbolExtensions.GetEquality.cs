@@ -1,8 +1,10 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Determines which equality members need to be generated.
@@ -17,6 +19,9 @@ namespace Muify.Semantics
         /// <returns>The equality members already supplied for this pair of types.</returns>
         public static Component.Semantics.Equality GetEquality(this ITypeSymbol symbol, ITypeSymbol type)
         {
+            _ = symbol.MustNotBeNull(message: GetEqualitySymbolRequired);
+            _ = type.MustNotBeNull(message: GetEqualityTypeRequired);
+
             bool hasEquals = false;
 
             for (ITypeSymbol current = symbol; current is object; current = current.BaseType)

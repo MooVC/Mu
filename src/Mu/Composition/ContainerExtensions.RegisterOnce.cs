@@ -1,6 +1,6 @@
 namespace Mu.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using SimpleInjector;
 using static Mu.Composition.ContainerExtensions_Resources;
@@ -20,8 +20,8 @@ public static partial class ContainerExtensions
         public Container RegisterOnce<TRegistrar>(IConfiguration configuration)
             where TRegistrar : IRegistrar
         {
-            _ = Guard.Against.Null(container, message: RegisterOnceContainerRequired);
-            _ = Guard.Against.Null(configuration, message: RegisterOnceConfigurationRequired);
+            _ = container.MustNotBeNull(message: RegisterOnceContainerRequired);
+            _ = configuration.MustNotBeNull(message: RegisterOnceConfigurationRequired);
 
             HashSet<Type> registrars = container.ContainerScope.GetOrSetItem(_registrars, static (_, _) => new HashSet<Type>());
 

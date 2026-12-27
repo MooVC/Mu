@@ -1,8 +1,10 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
     using Muify.Modelling;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Builds model components for value records.
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>The value component and its available binding metadata.</returns>
         public static Component CatalogValue(this ITypeSymbol value)
         {
+            _ = value.MustNotBeNull(message: CatalogValueValueRequired);
+
             IPropertySymbol[] properties = value.GetProperties();
 
             Component component = Component.Undefined

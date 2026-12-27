@@ -12,6 +12,26 @@ public sealed class WhenGetScopedProjectsIsCalled
     private const string UnitNameValue = "Current";
 
     [Test]
+    [Arguments("symbols")]
+    [Arguments("company")]
+    [Arguments("scope")]
+    [Arguments("names")]
+    public async Task GivenMissingArgumentThenIdentifiesTheArgument(string missing)
+    {
+        // Arrange
+        Symbol[] symbols = missing == nameof(symbols) ? default! : [];
+        Name company = missing == nameof(company) ? default! : (Name)CompanyNameValue;
+        Qualifier scope = missing == nameof(scope) ? default! : (Qualifier)ScopeValue;
+        Name[] names = missing == nameof(names) ? default! : [ModelNameValue];
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => symbols.GetScopedProjects(company, scope, names));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(missing);
+    }
+
+    [Test]
     [Arguments("", "Company.Model.Area")]
     [Arguments("Extra", "Company.Model.Extra.Area")]
     [Arguments(ScopeValue, "Company.Model.Extra.One.Area")]

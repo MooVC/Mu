@@ -2,8 +2,10 @@ namespace Muify.Semantics
 {
     using System;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Discovers the root service associated with a request.
@@ -18,6 +20,8 @@ namespace Muify.Semantics
         /// <returns>The first matching root in ordinal name order, or an unnamed qualification.</returns>
         public static Qualification GetRoot(this INamedTypeSymbol request, ITypeSymbol aggregate)
         {
+            _ = request.MustNotBeNull(message: GetRootRequestRequired);
+
             INamedTypeSymbol implementation = request.ContainingNamespace.GetAllTypes()
                 .Where(IsConcreteServiceType)
                 .OrderBy(type => type.ToDisplayString(), StringComparer.Ordinal)

@@ -1,8 +1,10 @@
 namespace Muify.Hosting
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using Mu.Modelling;
+    using static Muify.Hosting.GenerateProgramWhenApplicationVisited_Resources;
 
     /// <summary>
     /// Generates <c>Main</c> for an executable with a build method and no existing entry point.
@@ -13,6 +15,8 @@ namespace Muify.Hosting
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
+            _ = metadata.MustNotBeNull(message: ObserveMetadataRequired);
+
             if (!CanGenerateProgram(metadata._Value))
             {
                 yield break;
@@ -23,6 +27,8 @@ namespace Muify.Hosting
 
             Snippet body = Snippet.From(
                 Configuration.Options,
+                GuardClause.NotNull("args", ObserveArgumentsRequired),
+                Snippet.Blank,
                 "var builder = global::Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder(args);",
                 $"await using var app = global::{@namespace}.WebApplicationBuilderExtensions.{method}(builder);",
                 "await app.RunAsync().ConfigureAwait(false);")

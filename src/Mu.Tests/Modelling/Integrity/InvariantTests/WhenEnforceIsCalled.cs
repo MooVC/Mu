@@ -25,47 +25,20 @@ public sealed class WhenEnforceIsCalled
     }
 
     [Test]
-    public async Task GivenNullAggregateThenThrowsArgumentNullException()
+    [Arguments("aggregate")]
+    [Arguments("mutation")]
+    public async Task GivenMissingInputThenIdentifiesTheArgument(string missing)
     {
         // Arrange
         var subject = new TestInvariant();
-        TestData.TestAggregate aggregate = default!;
-        var mutation = new TestData.TestMutation();
+        TestData.TestAggregate aggregate = missing == nameof(aggregate) ? default! : TestData.CreateAggregate();
+        TestData.TestMutation mutation = missing == nameof(mutation) ? default! : new();
 
         // Act
-        Exception? exception = Capture(() => _ = subject.Enforce(aggregate, mutation, CancellationToken.None));
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = subject.Enforce(aggregate, mutation, CancellationToken.None));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    [Test]
-    public async Task GivenNullMutationThenThrowsArgumentNullException()
-    {
-        // Arrange
-        var subject = new TestInvariant();
-        TestData.TestAggregate aggregate = TestData.CreateAggregate();
-        TestData.TestMutation mutation = default!;
-
-        // Act
-        Exception? exception = Capture(() => _ = subject.Enforce(aggregate, mutation, CancellationToken.None));
-
-        // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(error.ParamName).IsEqualTo(missing);
     }
 
     private static async Task<ValidationResult[]> ToArray(IAsyncEnumerable<ValidationResult> values)

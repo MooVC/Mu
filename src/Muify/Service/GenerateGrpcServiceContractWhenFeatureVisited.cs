@@ -1,10 +1,12 @@
 ﻿namespace Muify.Service
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Modelling;
+    using static Muify.Service.GenerateGrpcServiceContractWhenFeatureVisited_Resources;
 
     /// <summary>
     /// Generates the gRPC contract for the feature request and its result.
@@ -15,6 +17,8 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasGrpcServiceContract || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;

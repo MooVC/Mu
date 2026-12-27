@@ -1,7 +1,9 @@
 namespace Mu.Modelling.State;
 
 using System.Text.Json.Serialization;
+using Light.GuardClauses;
 using ProtoBuf;
+using static Mu.Modelling.State.Reference_Resources;
 
 /// <summary>
 /// Represents a reference to a specific aggregate identity and revision.
@@ -19,7 +21,7 @@ public readonly record struct Reference<TIdentity>
     [JsonConstructor]
     public Reference(TIdentity identity, ulong revision)
     {
-        Identity = identity;
+        Identity = identity.MustNotBeDefault(message: ConstructorIdentityRequired);
         Revision = revision;
     }
 

@@ -1,10 +1,13 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
 using System.Runtime.CompilerServices;
+using System.Text.Json;
+using Light.GuardClauses;
 using MooVC.Modelling;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Domain.Allocator_Resources;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
@@ -17,6 +20,10 @@ internal sealed class Allocator
     /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (instance._Value.Identity.IsType && instance._Value.Identity.Type == typeof(Guid))
         {
             yield break;
@@ -54,7 +61,10 @@ internal sealed class Allocator
             .Returns(result => result
                 .OfType(typeof(ValueTask), task => task.WithArguments(unit._Value.Identity.GetSymbol(unit.Namespace)))
                 .WithMode(Result.Modes.Synchronous))
-            .WithBody("throw new NotImplementedException();")
+            .WithBody(Snippet.From(
+                $"_ = global::Light.GuardClauses.Check.MustNotBeNull(useCase, message: {JsonSerializer.Serialize(AllocateUseCaseRequired)});",
+                string.Empty,
+                "throw new NotImplementedException();"))
             .WithScope(Scopes.Public);
     }
 
@@ -69,7 +79,10 @@ internal sealed class Allocator
                 .OfType(typeof(CancellationToken)))
             .Named("Confirm")
             .Returns(typeof(ValueTask), result => result.WithMode(Result.Modes.Synchronous))
-            .WithBody("return ValueTask.CompletedTask;")
+            .WithBody(Snippet.From(
+                $"_ = global::Light.GuardClauses.Check.MustNotBeDefault(identity, message: {JsonSerializer.Serialize(ConfirmIdentityRequired)});",
+                string.Empty,
+                "return ValueTask.CompletedTask;"))
             .WithScope(Scopes.Public);
     }
 
@@ -84,7 +97,10 @@ internal sealed class Allocator
                 .OfType(typeof(CancellationToken)))
             .Named("Surrender")
             .Returns(typeof(ValueTask), result => result.WithMode(Result.Modes.Synchronous))
-            .WithBody("return ValueTask.CompletedTask;")
+            .WithBody(Snippet.From(
+                $"_ = global::Light.GuardClauses.Check.MustNotBeDefault(identity, message: {JsonSerializer.Serialize(SurrenderIdentityRequired)});",
+                string.Empty,
+                "return ValueTask.CompletedTask;"))
             .WithScope(Scopes.Public);
     }
 }

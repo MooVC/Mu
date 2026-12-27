@@ -1,6 +1,6 @@
 namespace Mu.Communications.Ipc.WebApi;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using static Mu.Communications.Ipc.WebApi.Response_Resources;
 
 /// <summary>
@@ -17,7 +17,7 @@ public static class Response
     public static Response<T> FromResult<T>(Result<T> result)
         where T : notnull
     {
-        _ = Guard.Against.Null(result, message: FromResultResultRequired);
+        _ = result.MustNotBeNull(message: FromResultResultRequired);
 
         if (result.IsSuccessful)
         {

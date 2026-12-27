@@ -2,7 +2,9 @@ namespace Muify.Semantics
 {
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamespaceSymbolExtensions_Resources;
 
     /// <summary>
     /// Discovers declarations and registrars within a namespace hierarchy.
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>Top-level and nested types in this namespace and all child namespaces.</returns>
         public static IEnumerable<INamedTypeSymbol> GetAllTypes(this INamespaceSymbol @namespace)
         {
+            _ = @namespace.MustNotBeNull(message: GetAllTypesNamespaceRequired);
+
             return @namespace
                 .GetTypeMembers()
                 .SelectMany(type => type.GetAllTypes())

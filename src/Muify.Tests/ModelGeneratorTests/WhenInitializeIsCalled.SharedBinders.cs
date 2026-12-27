@@ -39,6 +39,8 @@ public sealed partial class WhenInitializeIsCalled
             {
                 public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                     var meta = model.Add(typeof(Details), false);
 
                     meta.UseConstructor = false;
@@ -58,6 +60,8 @@ public sealed partial class WhenInitializeIsCalled
             {
                 public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Shared.Contracts.Details>(model))
                     {
                         _ = global::MooVC.Testing.Shared.Contracts.Details.Bind(model);
@@ -107,6 +111,8 @@ public sealed partial class WhenInitializeIsCalled
                 {
                     public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                     {
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                         var meta = model.Add(typeof(Envelope.Details), false);
 
                         meta.UseConstructor = false;
@@ -212,6 +218,8 @@ public sealed partial class WhenInitializeIsCalled
             {
                 public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Extras.Shared.Payload>(model))
                     {
                         _ = global::MooVC.Extras.Shared.Payload.Bind(model);
@@ -263,6 +271,8 @@ public sealed partial class WhenInitializeIsCalled
             {
                 public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Shared.Contracts.Details>(model))
                     {
                         _ = global::MooVC.Testing.Shared.Contracts.Details.Bind(model);

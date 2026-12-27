@@ -1,5 +1,6 @@
 ﻿namespace Mu;
 
+using Light.GuardClauses;
 using MooVC;
 using ProtoBuf;
 using static Mu.Range_Resources;
@@ -19,6 +20,9 @@ public readonly record struct Range<T>
     /// <param name="to">The inclusive upper bound for the range.</param>
     public Range(T from, T to)
     {
+        _ = from.MustNotBeNullReference(message: ConstructorFromRequired);
+        _ = to.MustNotBeNullReference(message: ConstructorToRequired);
+
         if (from.CompareTo(to) > 0)
         {
             throw new ArgumentException(ToNotLessThanFromRequired.Format(nameof(From), from, nameof(To), to), nameof(to));

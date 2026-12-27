@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using static Mu.Modelling.Integrity.Specification_Resources;
 
@@ -18,7 +18,7 @@ public abstract class Specification<TIntent>
     /// <inheritdoc/>
     public IAsyncEnumerable<ValidationResult> Enforce(TIntent intent, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(intent, message: EnforceIntentRequired);
+        _ = intent.MustNotBeNull(message: EnforceIntentRequired);
 
         return PerformEnforce(intent, cancellationToken);
     }

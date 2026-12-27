@@ -1,10 +1,12 @@
 ﻿namespace Mu.Modelling.Components.Feature;
 
 using System.Runtime.CompilerServices;
+using Light.GuardClauses;
 using MooVC;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Feature.Request_Resources;
 using Builder = MooVC.Syntax.Builder;
 
 /// <summary>
@@ -16,6 +18,10 @@ internal sealed class Request
     /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         Mutational mutation = instance._Value.Mutational;
         string attributeName = mutation.Type.IsCreational ? "CreationalAttribute" : "TransitionalAttribute";
 

@@ -4,13 +4,15 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Ardalis.GuardClauses;
 using global::Marten;
+using global::Marten.Services;
 using JasperFx.Events;
 using MooVC;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence;
+using Npgsql;
+using static Light.GuardClauses.Check;
 using static Mu.Infrastructure.Persistence.Marten.Stream_Resources;
 using DomainFact = Mu.Modelling.Behavior.Fact;
 using Event = Mu.Communications.Messaging.Event;
@@ -20,8 +22,11 @@ using Event = Mu.Communications.Messaging.Event;
 /// </summary>
 /// <typeparam name="TAggregate">The aggregate whose facts the stream stores.</typeparam>
 /// <typeparam name="TIdentity">The type of the aggregate identity.</typeparam>
-/// <remarks>The stream is thread-safe. Each database operation opens its own Marten session.</remarks>
-public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
+/// <remarks>
+/// The stream is thread-safe. Each idempotent execution shares a transaction with its own sequential reads and writes.
+/// Other operations open independent Marten sessions.
+/// </remarks>
+public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, IIdempotencyStore
     where TAggregate : Aggregate
     where TIdentity : struct
 {
@@ -30,6 +35,7 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
     private readonly Keys<TIdentity> _keys;
     private readonly JsonSerializerOptions _serializer;
     private readonly IDocumentStore _store;
+    private readonly AsyncLocal<NpgsqlTransaction?> _transaction = new();
 
     /// <summary>
     /// Initializes a <see langword="new"/> instance of the <see cref="Stream{TAggregate, TIdentity}"/> class.
@@ -51,9 +57,9 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
         JsonConverter<TIdentity>? conversion = default,
         JsonSerializerOptions? serialization = default)
     {
-        _store = Guard.Against.Null(store, message: ConstructorStoreRequired);
-        _ = Guard.Against.NullOrWhiteSpace(category, message: ConstructorCategoryRequired);
-        _ = Guard.Against.Null(facts, message: ConstructorFactTypesRequired);
+        _store = store.MustNotBeNull(message: ConstructorStoreRequired);
+        _keys = new Keys<TIdentity>(category, conversion);
+        _ = facts.MustNotBeNull(message: ConstructorFactTypesRequired);
 
         if (_store.Options.Events.StreamIdentity != StreamIdentity.AsString)
         {
@@ -72,7 +78,6 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
 
         _aliases = facts.ToFrozenDictionary(pair => pair.Value, pair => pair.Key);
         _facts = facts.ToFrozenDictionary(StringComparer.Ordinal);
-        _keys = new Keys<TIdentity>(category, conversion);
         _serializer = serialization is null ? JsonSerializerOptions.Default : new JsonSerializerOptions(serialization);
     }
 
@@ -81,7 +86,8 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
     /// <exception cref="StreamConcurrencyException">The stream is missing or its revision has changed.</exception>
     public Task<DateTimeOffset> Append(IEnumerable<DomainFact> facts, TIdentity identity, Revision revision, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.OutOfRange(revision.Number, nameof(revision), 1UL, ulong.MaxValue, message: AppendRevisionRequired);
+        _ = facts.MustNotBeNull(message: WriteFactsRequired);
+        _ = revision.Number.MustBePositive(static revision => new ArgumentOutOfRangeException(nameof(revision), revision, AppendRevisionRequired));
 
         return Write(facts, identity, revision.Number, cancellationToken);
     }
@@ -92,7 +98,8 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
     /// </exception>
     public async Task<ImmutableArray<Event>> Find(IStream<TIdentity>.FindOptions options, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(options, message: FindOptionsRequired);
+        _ = options.MustNotBeNull(message: FindOptionsRequired);
+
         cancellationToken.ThrowIfCancellationRequested();
 
         if (options.Revision.From > long.MaxValue)
@@ -100,7 +107,10 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
             return [];
         }
 
-        await using IQuerySession session = _store.QuerySession();
+        await using IQuerySession session = _transaction.Value is { } transaction
+            ? _store.QuerySession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false))
+            : _store.QuerySession();
+
         IQueryable<IEvent> query = session.Events.QueryAllRawEvents();
 
         bool all = EqualityComparer<TIdentity>.Default.Equals(options.Identity, default);
@@ -129,6 +139,31 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        return Read(rows, options, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="StreamConcurrencyException">A stream already exists for this identity in the category.</exception>
+    public Task<DateTimeOffset> Initiate(IEnumerable<DomainFact> facts, TIdentity identity, CancellationToken cancellationToken)
+    {
+        _ = facts.MustNotBeNull(message: WriteFactsRequired);
+
+        return Write(facts, identity, 0, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reconstructs domain events from the ordered rows returned by the stream query.
+    /// </summary>
+    /// <param name="rows">The stored events in stream and revision order.</param>
+    /// <param name="options">The query filters and requested stream identity.</param>
+    /// <param name="cancellationToken">A token that can cancel replay between events.</param>
+    /// <returns>The matching events with their original identities and revisions.</returns>
+    internal ImmutableArray<Event> Read(IReadOnlyList<IEvent> rows, IStream<TIdentity>.FindOptions options, CancellationToken cancellationToken)
+    {
+        _ = rows.MustNotBeNull(message: ReadRowsRequired);
+        _ = options.MustNotBeNull(message: FindOptionsRequired);
+
+        bool all = EqualityComparer<TIdentity>.Default.Equals(options.Identity, default);
         var matches = ImmutableArray.CreateBuilder<Event>(rows.Count);
 
         foreach (IEvent item in rows)
@@ -169,13 +204,6 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
         return matches.ToImmutable();
     }
 
-    /// <inheritdoc />
-    /// <exception cref="StreamConcurrencyException">A stream already exists for this identity in the category.</exception>
-    public Task<DateTimeOffset> Initiate(IEnumerable<DomainFact> facts, TIdentity identity, CancellationToken cancellationToken)
-    {
-        return Write(facts, identity, 0, cancellationToken);
-    }
-
     private static bool Includes(Range<DateTimeOffset> range, DateTimeOffset value)
     {
         return range == default || (value >= range.From && value <= range.To);
@@ -183,7 +211,7 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
 
     private Fact Encode(DomainFact fact, DateTimeOffset committedAt)
     {
-        _ = Guard.Against.Null(fact, message: WriteFactRequired);
+        _ = fact.MustNotBeNull(message: WriteFactRequired);
 
         Type type = fact.GetType();
 
@@ -205,7 +233,6 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
 
     private async Task<DateTimeOffset> Write(IEnumerable<DomainFact> facts, TIdentity identity, ulong expected, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(facts, message: WriteFactsRequired);
         cancellationToken.ThrowIfCancellationRequested();
 
         string key = _keys.Encode(identity);
@@ -222,7 +249,9 @@ public sealed class Stream<TAggregate, TIdentity> : IStream<TIdentity>
             return committedAt;
         }
 
-        await using IDocumentSession session = _store.LightweightSession();
+        await using IDocumentSession session = _transaction.Value is { } transaction
+            ? _store.LightweightSession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false))
+            : _store.LightweightSession();
 
         try
         {

@@ -3,8 +3,10 @@ namespace Muify.Semantics
     using System;
     using System.Collections.Immutable;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Discovers the invariants that constrain a feature.
@@ -19,6 +21,8 @@ namespace Muify.Semantics
         /// <returns>The matching types in ordinal name order.</returns>
         public static ImmutableArray<Qualification> GetInvariants(this INamedTypeSymbol request, ITypeSymbol aggregate)
         {
+            _ = request.MustNotBeNull(message: GetInvariantsRequestRequired);
+
             return request.ContainingNamespace
                 .GetAllTypes()
                 .Where(type => IsConcreteServiceType(type)

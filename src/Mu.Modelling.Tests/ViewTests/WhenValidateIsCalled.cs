@@ -9,6 +9,19 @@ public sealed class WhenValidateIsCalled
     private const string ViewNameValue = "View";
 
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedView()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => View.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenUndefinedThenValidationIsSkipped()
     {
         // Arrange

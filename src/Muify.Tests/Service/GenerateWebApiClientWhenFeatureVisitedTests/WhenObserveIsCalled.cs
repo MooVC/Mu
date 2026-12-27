@@ -26,8 +26,6 @@ public sealed class WhenObserveIsCalled
         string expected = $$"""
             namespace {{domainNamespace}}.{{featureName}};
 
-            using Ardalis.GuardClauses;
-
             partial class {{featureName}}Service
             {
                 public static partial class WebApi
@@ -35,18 +33,26 @@ public sealed class WhenObserveIsCalled
                     public sealed partial class Client(global::System.Net.Http.HttpClient client, global::Mu.Communications.Tracing.IScribe scribe)
                         : I{{featureName}}Service
                     {
+                        private readonly global::System.Net.Http.HttpClient _client = global::Light.GuardClauses.Check.MustNotBeNull(
+                            client,
+                            message: "The HTTP client must be provided.");
+
+                        private readonly global::Mu.Communications.Tracing.IScribe _scribe = global::Light.GuardClauses.Check.MustNotBeNull(
+                            scribe,
+                            message: "The trace scribe must be provided.");
+
                         public async global::System.Threading.Tasks.Task<global::Mu.Result<{{resultType}}>> {{featureName}}(
                             global::{{domainNamespace}}.{{featureName}}.{{featureName}} {{requestName}},
                             global::System.Threading.CancellationToken cancellationToken)
                         {
-                            _ = global::Ardalis.GuardClauses.Guard.Against.Null({{requestName}}, message: "The request must be provided.");
+                            _ = global::Light.GuardClauses.Check.MustNotBeNull({{requestName}}, message: "The request must be provided.");
 
                             return await global::Mu.Communications.Ipc.WebApi.HttpClientExtensions
                                 .ExecuteWebApi<global::{{domainNamespace}}.{{featureName}}.{{featureName}}, {{resultType}}>(
-                                    client,
+                                    _client,
                                     "{{route}}",
                                     {{requestName}},
-                                    scribe,
+                                    _scribe,
                                     cancellationToken)
                                 .ConfigureAwait(false);
                         }

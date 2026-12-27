@@ -1,6 +1,6 @@
 namespace Mu.Communications.Ipc.WebApi;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Http;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
@@ -20,8 +20,8 @@ public static partial class HttpContextExtensions
         /// <returns>The incoming ledger.</returns>
         public Ledger ToLedger(UseCase useCase)
         {
-            _ = Guard.Against.Null(context, message: ToLedgerContextRequired);
-            _ = Guard.Against.Null(useCase, message: ToLedgerUseCaseRequired);
+            _ = context.MustNotBeNull(message: ToLedgerContextRequired);
+            _ = useCase.MustNotBeNull(message: ToLedgerUseCaseRequired);
 
             if (Guid.TryParse(context.Request.Headers[CallContextExtensions.CausationHeader], out Guid causation)
              && Guid.TryParse(context.Request.Headers[CallContextExtensions.CorrelationHeader], out Guid correlation))

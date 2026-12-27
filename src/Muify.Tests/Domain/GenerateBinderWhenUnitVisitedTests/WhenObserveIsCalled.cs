@@ -18,6 +18,8 @@ public sealed class WhenObserveIsCalled
             {
                 public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                     var meta = model.Add(typeof(Car), false);
 
                     meta.UseConstructor = false;

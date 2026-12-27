@@ -1,6 +1,8 @@
 ﻿namespace Muify
 {
+    using Light.GuardClauses;
     using Valuify;
+    using static Muify.File_Resources;
 
     /// <summary>
     /// Pairs generated C# source with its Roslyn hint name.
@@ -15,8 +17,8 @@
         /// <param name="hint">The unique name Roslyn uses to identify this source.</param>
         public File(string content, string hint)
         {
-            Content = content;
-            Hint = hint;
+            Content = content.MustNotBeNull(message: ConstructorContentRequired);
+            Hint = hint.MustNotBeNullOrWhiteSpace(message: ConstructorHintRequired);
         }
 
         /// <summary>

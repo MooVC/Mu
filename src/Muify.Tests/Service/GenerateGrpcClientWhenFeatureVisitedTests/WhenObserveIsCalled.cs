@@ -15,8 +15,6 @@ public sealed partial class WhenObserveIsCalled
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
-            using Ardalis.GuardClauses;
-
             partial class RegisterService
             {
                 public static partial class Grpc
@@ -27,13 +25,25 @@ public sealed partial class WhenObserveIsCalled
                         global::System.TimeSpan timeout)
                         : IRegisterService
                     {
+                        private readonly IRegisterService.IGrpc _client = global::Light.GuardClauses.Check.MustNotBeNull(
+                            client,
+                            message: "The gRPC client must be provided.");
+
+                        private readonly global::Mu.Communications.Tracing.IScribe _scribe = global::Light.GuardClauses.Check.MustNotBeNull(
+                            scribe,
+                            message: "The trace scribe must be provided.");
+
+                        private readonly global::System.TimeSpan _timeout = global::Light.GuardClauses.Check.MustBePositive(
+                            timeout,
+                            message: "The gRPC timeout must be greater than zero.");
+
                         public async global::System.Threading.Tasks.Task<global::Mu.Result<global::MooVC.Testing.Mechanics.Car.Registration>> Register(
                             global::MooVC.Testing.Mechanics.Car.Register.Register register,
                             global::System.Threading.CancellationToken cancellationToken)
                         {
-                            _ = global::Ardalis.GuardClauses.Guard.Against.Null(register, message: "The request must be provided.");
+                            _ = global::Light.GuardClauses.Check.MustNotBeNull(register, message: "The request must be provided.");
 
-                            using var scope = scribe.Next(register, out global::Mu.Communications.Tracing.Ledger ledger);
+                            using var scope = _scribe.Next(register, out global::Mu.Communications.Tracing.Ledger ledger);
 
                             var headers = new global::Grpc.Core.Metadata
                             {
@@ -43,12 +53,20 @@ public sealed partial class WhenObserveIsCalled
 
                             var callOptions = new global::Grpc.Core.CallOptions(
                                 headers: headers,
-                                deadline: global::System.DateTime.UtcNow.Add(timeout),
+                                deadline: global::System.DateTime.UtcNow.Add(_timeout),
                                 cancellationToken: cancellationToken);
 
-                            return await client
-                                .Register(register, new global::ProtoBuf.Grpc.CallContext(callOptions))
-                                .ConfigureAwait(false);
+                            try
+                            {
+                                return await _client
+                                    .Register(register, new global::ProtoBuf.Grpc.CallContext(callOptions))
+                                    .ConfigureAwait(false);
+                            }
+                            catch (global::Grpc.Core.RpcException conflict) when (conflict.StatusCode == global::Grpc.Core.StatusCode.AlreadyExists
+                                && conflict.Trailers.GetValue(global::Mu.Communications.Ipc.IdempotencyHeaders.Conflict) == register.Identity.ToString("D"))
+                            {
+                                throw new global::Mu.Persistence.IdempotencyConflictException(register.Identity);
+                            }
                         }
                     }
                 }

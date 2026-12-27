@@ -2,7 +2,7 @@
 
 using System;
 using System.Text.Json.Serialization;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
 using ProtoBuf;
@@ -37,7 +37,7 @@ public sealed record Intent<TUseCase>
     internal Intent(Ledger ledger, DateTimeOffset preparedAt, TUseCase useCase)
         : base()
     {
-        _ = Guard.Against.Null(useCase, message: UseCaseRequired);
+        _ = useCase.MustNotBeNull(message: UseCaseRequired);
 
         Ledger = ledger;
         PreparedAt = preparedAt;
@@ -66,7 +66,7 @@ public sealed record Intent<TUseCase>
     /// <returns>The enclosed use case.</returns>
     public static implicit operator TUseCase(Intent<TUseCase> request)
     {
-        _ = Guard.Against.Null(request, message: ImplicitRequestRequired);
+        _ = request.MustNotBeNull(message: ImplicitRequestRequired);
 
         return request.UseCase;
     }
@@ -80,6 +80,8 @@ public sealed record Intent<TUseCase>
     public Outcome<TResult> Yields<TResult>(Result<TResult> result)
         where TResult : notnull
     {
+        _ = result.MustNotBeNull(message: YieldsResultRequired);
+
         Ledger ledger = Ledger.Next(UseCase.Identity);
 
         return new(ledger, result);

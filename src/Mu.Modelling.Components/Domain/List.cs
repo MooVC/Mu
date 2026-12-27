@@ -1,6 +1,7 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
 using System.Collections.Immutable;
+using Light.GuardClauses;
 using Monify;
 using MooVC;
 using MooVC.Modelling;
@@ -8,6 +9,7 @@ using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Domain.List_Resources;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
@@ -21,6 +23,10 @@ internal sealed class List
     /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Lists.List instance, CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         return Create(
             instance._Value.Description,
             instance._Value.Name,
@@ -33,6 +39,10 @@ internal sealed class List
     /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Lists.List instance, CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         return Create(
             instance._Value.Description,
             instance._Value.Name,

@@ -61,6 +61,15 @@ namespace Mu.Modelling.Syntax.CSharp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The attribute must be provided..
+        /// </summary>
+        internal static string FromAttributeRequired {
+            get {
+                return ResourceManager.GetString("FromAttributeRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Default to apply must be provided..
         /// </summary>
         internal static string FromDefaultRequired {
@@ -97,6 +106,24 @@ namespace Mu.Modelling.Syntax.CSharp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The result must be provided..
+        /// </summary>
+        internal static string FromResultRequired {
+            get {
+                return ResourceManager.GetString("FromResultRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The source parameter must be provided..
+        /// </summary>
+        internal static string FromSourceRequired {
+            get {
+                return ResourceManager.GetString("FromSourceRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Type to apply must be provided..
         /// </summary>
         internal static string FromTypeRequired {
@@ -111,6 +138,15 @@ namespace Mu.Modelling.Syntax.CSharp {
         internal static string ToAssignmentsOptionsRequired {
             get {
                 return ResourceManager.GetString("ToAssignmentsOptionsRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The parameters must not contain null entries..
+        /// </summary>
+        internal static string ToAssignmentsParameterRequired {
+            get {
+                return ResourceManager.GetString("ToAssignmentsParameterRequired", resourceCulture);
             }
         }
     }

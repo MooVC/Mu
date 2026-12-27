@@ -1,6 +1,6 @@
 ﻿namespace Mu.Modelling.State;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.Services;
 using static Mu.Modelling.State.AggregateExtensions_Resources;
@@ -25,8 +25,9 @@ public static partial class AggregateExtensions
             params IEnumerable<ITransform<TAggregate, TFact>> transforms)
             where TFact : Fact<TAggregate>
         {
-            _ = Guard.Against.Null(aggregate, message: ProposeAggregateRequired);
-            _ = Guard.Against.Null(fact, message: ProposeFactRequired);
+            _ = aggregate.MustNotBeNull(message: ProposeAggregateRequired);
+            _ = fact.MustNotBeNull(message: ProposeFactRequired);
+            _ = transforms.MustNotBeNull(message: ProposeTransformsRequired);
 
             aggregate = aggregate with
             {

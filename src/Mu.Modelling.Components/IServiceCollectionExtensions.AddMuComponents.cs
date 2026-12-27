@@ -1,7 +1,7 @@
 namespace Mu.Modelling.Components;
 
-using Ardalis.GuardClauses;
 using Graphify;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MooVC.Modelling;
@@ -22,7 +22,7 @@ public static partial class IServiceCollectionExtensions
     /// <returns>The same collection with the model navigator and visitors registered.</returns>
     public static IServiceCollection AddMuComponents(this IServiceCollection services)
     {
-        _ = Guard.Against.Null(services, message: AddMuComponentsServicesRequired);
+        _ = services.MustNotBeNull(message: AddMuComponentsServicesRequired);
 
         AddVisitor<Model.Graph.Areas, Solution>();
         AddVisitor<AreaGraph, Domain.Project>();

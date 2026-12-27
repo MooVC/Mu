@@ -77,5 +77,14 @@ namespace Mu.Modelling.State {
                 return ResourceManager.GetString("ProposeFactRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The transforms for the proposed fact must be provided.
+        /// </summary>
+        internal static string ProposeTransformsRequired {
+            get {
+                return ResourceManager.GetString("ProposeTransformsRequired", resourceCulture);
+            }
+        }
     }
 }

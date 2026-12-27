@@ -1,7 +1,7 @@
 ﻿namespace Mu.Modelling.Syntax.CSharp
 {
     using System.ComponentModel;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.FieldExtensions_Resources;
@@ -19,8 +19,8 @@
         /// <returns>The updated field, or the original declaration for an empty description.</returns>
         public static Field DescribedAs(this Field field, Description description)
         {
-            _ = Guard.Against.Null(field, message: DescribedAsFieldRequired);
-            _ = Guard.Against.Null(description, message: DescribedAsDescriptionRequired);
+            _ = field.MustNotBeNull(message: DescribedAsFieldRequired);
+            _ = description.MustNotBeNull(message: DescribedAsDescriptionRequired);
 
             return field.ForkOn(
                 _ => description.IsUndescribed,

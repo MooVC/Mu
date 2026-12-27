@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
     using ModellingResult = Mu.Modelling.Result;
 
     /// <content>
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>The result record, or null when the request declares none.</returns>
         public static INamedTypeSymbol GetResultType(this ITypeSymbol request)
         {
+            _ = request.MustNotBeNull(message: GetResultTypeRequestRequired);
+
             return request
                 .GetTypeMembers()
                 .FirstOrDefault(type => type.IsRecord && type.Name == typeof(ModellingResult).Name);

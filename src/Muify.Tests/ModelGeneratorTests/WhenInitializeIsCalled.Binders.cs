@@ -1,6 +1,8 @@
 namespace Muify.ModelGeneratorTests;
 
+using System.IO;
 using System.Reflection;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +14,84 @@ using SimpleInjector.Lifestyles;
 
 public sealed partial class WhenInitializeIsCalled
 {
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GivenSeveralHostsUsingTheSameFeatureThenItsBinderRunsOnceEvenAfterSerialization(bool customBinder)
+    {
+        // Arrange
+        const int expectedBindings = 1;
+        const int generatedField = 4;
+        const int customField = 17;
+        const int hostCount = 3;
+        const string featureName = "Open";
+        string unit = customBinder ? "AccountCustomBindings" : "AccountGeneratedBindings";
+        string qualifier = $"{HostingAreaNamespace}.{unit}";
+        string featureNamespace = $"{qualifier}.{featureName}";
+        HostingProject domain = await CompileHostingProject(CreateHostingDomainSource(unit, countBindings: true), qualifier);
+
+        string source = CreateHostingFeatureSource(qualifier, featureName);
+
+        if (customBinder)
+        {
+            source += $$"""
+
+                namespace {{featureNamespace}}
+                {
+                    using Mu.Serialization;
+                    using ProtoBuf.Meta;
+
+                    public sealed partial record Open : IBinder
+                    {
+                        public static int Bindings { get; private set; }
+
+                        static RuntimeTypeModel IBinder.Bind(RuntimeTypeModel model)
+                        {
+                            Bindings++;
+                            var metadata = model.Add(typeof(Open), false);
+                            metadata.UseConstructor = false;
+                            metadata.Add(1, nameof(Identity));
+                            metadata.Add(2, nameof(Proposed));
+                            metadata.Add({{customField}}, nameof(Name));
+
+                            return model;
+                        }
+                    }
+                }
+                """;
+        }
+
+        HostingProject feature = await CompileHostingProject(source, featureNamespace, OutputKind.DynamicallyLinkedLibrary, "Definitions.cs", domain.Reference);
+        Type aggregate = domain.Assembly.GetType($"{qualifier}.{unit}", throwOnError: true)!;
+        Type request = feature.Assembly.GetType($"{featureNamespace}.{featureName}", throwOnError: true)!;
+        object original = Activator.CreateInstance(request)!;
+        PropertyInfo name = request.GetProperty("Name")!;
+        name.SetValue(original, HostingPayload);
+        using var buffer = new MemoryStream();
+
+        // Act
+        await Task.WhenAll(Enumerable.Range(0, hostCount).Select(_ => Task.Run(async () =>
+        {
+            await using WebApplication host = InvokeHostingBuild(feature, featureNamespace, featureName, CreateHostingBuilder(featureName));
+        })));
+
+        RuntimeTypeModel.Default.Serialize(buffer, original);
+        buffer.Position = 0;
+        await using WebApplication restarted = InvokeHostingBuild(feature, featureNamespace, featureName, CreateHostingBuilder(featureName));
+        object restored = RuntimeTypeModel.Default.Deserialize(buffer, value: null, type: request);
+
+        // Assert
+        _ = await Assert.That(aggregate.GetProperty("Bindings")!.GetValue(default)).IsEqualTo(expectedBindings);
+        _ = await Assert.That(name.GetValue(restored)).IsEqualTo(HostingPayload);
+        ValueMember field = RuntimeTypeModel.Default[request].GetFields().Single(member => member.Name == name.Name);
+        _ = await Assert.That(field.FieldNumber).IsEqualTo(customBinder ? customField : generatedField);
+
+        if (customBinder)
+        {
+            _ = await Assert.That(request.GetProperty("Bindings")!.GetValue(default)).IsEqualTo(expectedBindings);
+        }
+    }
+
     [Test]
     [Arguments("class")]
     [Arguments("record")]

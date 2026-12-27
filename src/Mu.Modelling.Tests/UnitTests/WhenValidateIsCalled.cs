@@ -7,6 +7,19 @@ using MooVC.Syntax;
 public sealed class WhenValidateIsCalled
 {
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedUnit()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Unit.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenUndefinedThenValidationIsSkipped()
     {
         // Arrange

@@ -2,11 +2,12 @@
 {
     using System.Collections.Generic;
     using System.Threading;
-    using Microsoft.CodeAnalysis.CSharp;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Modelling;
+    using Muify.Syntax.CSharp;
     using static Muify.Service.GenerateServiceWhenFeatureVisited_Resources;
 
     /// <summary>
@@ -18,6 +19,8 @@
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasService || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;
@@ -31,7 +34,6 @@
                 .WithArguments(result);
 
             Symbol contract = ($"I{feature._Value.Name}Service", Qualifier.Unqualified);
-            Symbol guard = (Name: "Guard", Qualifier: "Ardalis.GuardClauses");
 
             Symbol mediator = (Name: "IMediator", Qualifier: "Mu.Communications.Mediation");
 
@@ -48,15 +50,13 @@
             Snippet body = Snippet
                 .From(
                     Configuration.Options,
-                    "return await mediator",
+                    "return await _mediator",
                     $"    .Execute<{request.ToSnippet(Configuration.Options)}, {result.ToSnippet(Configuration.Options)}>({parameter}, cancellationToken)",
                     "    .ConfigureAwait(false);")
-                .Block(Configuration.Options, $"using (scribe.Next({parameter}, out _))")
-                .Block(Configuration.Options, $"using (manager.Begin({scope.ToSnippet(Configuration.Options)}.Internal))")
+                .Block(Configuration.Options, $"using (_scribe.Next({parameter}, out _))")
+                .Block(Configuration.Options, $"using (_manager.Begin({scope.ToSnippet(Configuration.Options)}.Internal))")
                 .Prepend(Configuration.Options, Snippet.Blank)
-                .Prepend(
-                    Configuration.Options,
-                    $"_ = {guard.ToSnippet(Configuration.Options)}.Against.Null({parameter}, message: {SymbolDisplay.FormatLiteral(ObserveRequestRequired, quote: true)});");
+                .Prepend(Configuration.Options, GuardClause.NotNull(parameter, ObserveRequestRequired));
 
             string content = Builder
                 .New<Definition>()
@@ -69,11 +69,10 @@
                         .Named(feature._Value.Name)
                         .Returns(task)
                         .WithBody(body))
-                    .WithParameters((Name: "Mediator", Type: mediator))
-                    .WithParameters((Name: "Manager", Type: manager))
-                    .WithParameters((Name: "Scribe", Type: scribe)))
+                    .WithDependency("mediator", mediator, ObserveMediatorRequired)
+                    .WithDependency("manager", manager, ObserveManagerRequired)
+                    .WithDependency("scribe", scribe, ObserveScribeRequired))
                 .From(feature.Namespace)
-                .Referencing((Alias: string.Empty, Qualifier: "Ardalis.GuardClauses"))
                 .ToSnippet(Configuration.Options);
 
             yield return new File(content, $"{feature.Namespace}.{feature._Value.Name}Service");

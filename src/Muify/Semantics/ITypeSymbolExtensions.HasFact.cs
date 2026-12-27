@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Determines whether a declared fact can be reused.
@@ -15,6 +17,8 @@ namespace Muify.Semantics
         /// <returns>Whether the fact type resolves to a class.</returns>
         public static bool HasFact(this ITypeSymbol request)
         {
+            _ = request.MustNotBeNull(message: HasFactRequestRequired);
+
             ITypeSymbol fact = request
                 .GetAttributes()
                 .Select(attribute => attribute.AttributeClass)

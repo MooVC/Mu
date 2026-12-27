@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Recognizes use case inheritance.
@@ -17,6 +19,8 @@ namespace Muify.Semantics
         /// <returns>Whether the request derives from <c>Mu.Modelling.Behavior.UseCase</c>.</returns>
         public static bool HasUseCaseBase(this ITypeSymbol request)
         {
+            _ = request.MustNotBeNull(message: HasUseCaseBaseRequestRequired);
+
             ITypeSymbol current = request.BaseType;
 
             while (current is object)

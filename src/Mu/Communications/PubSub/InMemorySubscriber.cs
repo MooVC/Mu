@@ -4,10 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Channels;
+using Light.GuardClauses;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Mu.Communications.Mediation;
 using Mu.Communications.Messaging;
+using static Mu.Communications.PubSub.InMemorySubscriber_Resources;
 
 /// <summary>
 /// Reads events from an in-memory channel and notifies subscribers.
@@ -19,25 +21,28 @@ public sealed partial class InMemorySubscriber(ChannelReader<Event> channel, ILo
     : BackgroundService,
       ISubscriber
 {
+    private readonly ChannelReader<Event> _channel = channel.MustNotBeNull(message: ConstructorChannelRequired);
+    private readonly ILogger<InMemorySubscriber> _logger = logger.MustNotBeNull(message: ConstructorLoggerRequired);
+
     /// <inheritdoc/>
     public event ISubscriber.EventReceivedHandler? Received;
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (Event @event in channel.ReadAllAsync(stoppingToken))
+        await foreach (Event @event in _channel.ReadAllAsync(stoppingToken))
         {
             try
             {
-                LogExecutionRequested(logger, @event);
+                LogExecutionRequested(_logger, @event);
 
                 await (Received?.Invoke(this, @event, stoppingToken) ?? Task.CompletedTask);
 
-                LogExecutionSucceeded(logger, @event);
+                LogExecutionSucceeded(_logger, @event);
             }
             catch (Exception cause)
             {
-                LogExecutionFailed(logger, @event, cause);
+                LogExecutionFailed(_logger, @event, cause);
             }
         }
     }

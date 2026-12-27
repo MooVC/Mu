@@ -1,6 +1,7 @@
 namespace Muify.Service
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis.CSharp;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
@@ -19,6 +20,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             bool canGenerate = CanGenerateApplicationExtension(feature._Value);
 
             if (!CanGenerateBuilderExtension(feature._Value, canGenerate))
@@ -83,7 +86,7 @@ namespace Muify.Service
             Snippet body = Snippet
                 .From(
                     Configuration.Options,
-                    GenerateRegisterModeWhenFeatureVisited.GetGuard("app", ObserveApplicationRequired),
+                    GuardClause.NotNull("app", ObserveApplicationRequired),
                     Snippet.Blank,
                     $"var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException({SymbolDisplay.FormatLiteral(ObserveContainerRequired, quote: true)});",
                     Snippet.Blank,
@@ -133,7 +136,7 @@ namespace Muify.Service
 
             Snippet body = Snippet.From(
                 Configuration.Options,
-                GenerateRegisterModeWhenFeatureVisited.GetGuard("builder", ObserveBuilderRequired),
+                GuardClause.NotNull("builder", ObserveBuilderRequired),
                 Snippet.Blank,
                 "var app = global::Mu.Composition.WebApplicationBuilderExtensions.BuildMu(builder);",
                 Snippet.Blank,

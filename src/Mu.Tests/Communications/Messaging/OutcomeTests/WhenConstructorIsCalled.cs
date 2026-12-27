@@ -6,6 +6,20 @@ using Mu.Testing;
 public sealed class WhenConstructorIsCalled
 {
     [Test]
+    public async Task GivenNullResultThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Result<string> result = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() =>
+            _ = new Outcome<string>(TestData.CreateLedger(), TestData.PreparedAt, result));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(result));
+    }
+
+    [Test]
     public async Task GivenValuesThenPropertiesAreAssigned()
     {
         // Arrange

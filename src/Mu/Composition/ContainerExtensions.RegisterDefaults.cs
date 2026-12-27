@@ -1,6 +1,6 @@
 namespace Mu.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using Mu.Auditing;
 using Mu.Communications.Mediation;
@@ -21,8 +21,8 @@ public static partial class ContainerExtensions
         /// <returns>The container.</returns>
         public Container RegisterDefaults(IConfiguration configuration)
         {
-            _ = Guard.Against.Null(container, message: RegisterDefaultsContainerRequired);
-            _ = Guard.Against.Null(configuration, message: RegisterDefaultsConfigurationRequired);
+            _ = container.MustNotBeNull(message: RegisterDefaultsContainerRequired);
+            _ = configuration.MustNotBeNull(message: RegisterDefaultsConfigurationRequired);
 
             _ = RegistrationFallbacks.Register<IAuditor, InMemoryAuditor>(container, Lifestyle.Singleton);
 

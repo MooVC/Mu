@@ -1,15 +1,31 @@
 namespace Muify.ModelGeneratorTests;
 
 using System.Reflection;
+using Light.GuardClauses.Exceptions;
+using Microsoft.CodeAnalysis;
 using Mu.Modelling;
 
 public sealed partial class WhenInitializeIsCalled
 {
     [Test]
+    public async Task GivenUninitializedContextThenIdentifiesTheArgument()
+    {
+        // Arrange
+        var generator = new ModelGenerator();
+        IncrementalGeneratorInitializationContext context = default;
+
+        // Act
+        ArgumentDefaultException error = Assert.Throws<ArgumentDefaultException>(() => generator.Initialize(context));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(context));
+    }
+
+    [Test]
     public async Task GivenTheModelDependenciesThenTheGeneratorUsesASupportedGuardAssembly()
     {
         // Arrange
-        const string dependencyName = "Ardalis.GuardClauses";
+        const string dependencyName = "Light.GuardClauses";
 
         // Act
         AssemblyName modelDependency = typeof(Model).Assembly.GetReferencedAssemblies()
@@ -19,7 +35,7 @@ public sealed partial class WhenInitializeIsCalled
             .Single(dependency => dependency.Name == dependencyName);
 
         // Assert
-        _ = await Assert.That(generatorDependency.Version!.Major <= modelDependency.Version!.Major).IsTrue();
+        _ = await Assert.That(generatorDependency.Version).IsEqualTo(modelDependency.Version);
     }
 
     [Test]

@@ -2,14 +2,14 @@
 {
     using System;
     using System.Collections.Generic;
-
     using System.ComponentModel.DataAnnotations;
-    using Ardalis.GuardClauses;
     using Fluentify;
     using Graphify;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.Validation;
     using Valuify;
+    using static Mu.Modelling.Member_Resources;
     using Ignore = Valuify.IgnoreAttribute;
 
     /// <summary>
@@ -63,7 +63,7 @@
         /// <returns>A member with the supplied name and no description.</returns>
         public static implicit operator Member(Name name)
         {
-            Guard.Against.Conversion<Name, Member>(name);
+            _ = name.MustNotBeNull(message: ImplicitNameRequired);
 
             return new Member()
                 .Named(name);
@@ -76,7 +76,8 @@
         /// <returns>A member with the supplied description and name.</returns>
         public static implicit operator Member((Description Description, Name Name) member)
         {
-            Guard.Against.Conversion<(Description Description, Name Name), Member>(member);
+            _ = member.Description.MustNotBeNull(message: ImplicitDescriptionRequired);
+            _ = member.Name.MustNotBeNull(message: ImplicitNameRequired);
 
             return new Member()
                 .DescribedAs(member.Description)
@@ -86,6 +87,8 @@
         /// <inheritdoc />
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            _ = validationContext.MustNotBeNull(message: ValidateValidationContextRequired);
+
             if (IsUndefined)
             {
                 return Array.Empty<ValidationResult>();

@@ -14,9 +14,11 @@
   <Folder Name="/Build/">
     <File Path="build/Libraries.props" />
     <File Path="build/Mu.Executables.props" />
+    <File Path="build/Muify.targets" />
     <File Path="build/Roslyn.props" />
     <File Path="build/Tests.props" />
     <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
     <File Path="Directory.Packages.props" />
   </Folder>
   <Folder Name="/Configuration/">
@@ -35,6 +37,8 @@
     <File Path="CHANGELOG.md" />
     <File Path="docs/feature-constructors.md" />
     <File Path="docs/executable-features-and-hosts.md" />
+    <File Path="docs/idempotency.md" />
+    <File Path="docs/protobuf-contracts.md" />
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>

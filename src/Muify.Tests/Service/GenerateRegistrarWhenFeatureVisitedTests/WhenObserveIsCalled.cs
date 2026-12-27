@@ -20,7 +20,10 @@ public sealed partial class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
-                    _ = global::MooVC.Testing.Mechanics.Car.Register.Register.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
+                    _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Register.Register>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     _ = global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, configuration);
                 }
             }
@@ -60,12 +63,15 @@ public sealed partial class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
                     if (!global::Mu.Serialization.RuntimeTypeModelExtensions.HasBinding<global::MooVC.Testing.Mechanics.Car.Register.Extras.Details>(global::ProtoBuf.Meta.RuntimeTypeModel.Default))
                     {
-                        _ = global::MooVC.Testing.Mechanics.Car.Register.Extras.Details.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                        _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Register.Extras.Details>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     }
 
-                    _ = global::MooVC.Testing.Mechanics.Car.Register.Register.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                    _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Register.Register>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
                     _ = global::MooVC.Testing.Mechanics.Car.Register.ContainerExtensions.RegisterMode(container, configuration);
                 }
             }
@@ -115,7 +121,10 @@ public sealed partial class WhenObserveIsCalled
             {
                 public static void Register(global::Microsoft.Extensions.Configuration.IConfiguration configuration, global::SimpleInjector.Container container)
                 {
-                    _ = global::MooVC.Testing.Mechanics.Car.Register.Register.Bind(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(configuration, message: "The source for configuration values must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(container, message: "The container must be provided.");
+
+                    _ = global::Mu.Serialization.RuntimeTypeModelExtensions.BindOnce<global::MooVC.Testing.Mechanics.Car.Register.Register>(global::ProtoBuf.Meta.RuntimeTypeModel.Default);
 
                     _ = global::Mu.Composition.ContainerExtensions.RegisterOnce<global::MooVC.Testing.Mechanics.Car.Register.CustomRegistrar>(
                         container,

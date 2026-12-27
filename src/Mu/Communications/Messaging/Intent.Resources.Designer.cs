@@ -77,5 +77,14 @@ namespace Mu.Communications.Messaging {
                 return ResourceManager.GetString("UseCaseRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The result of the intent must be provided.
+        /// </summary>
+        internal static string YieldsResultRequired {
+            get {
+                return ResourceManager.GetString("YieldsResultRequired", resourceCulture);
+            }
+        }
     }
 }

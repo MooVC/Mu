@@ -1,7 +1,7 @@
 ﻿namespace Mu.Composition;
 
 using System;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using SimpleInjector;
@@ -44,7 +44,7 @@ public static partial class WebApplicationBuilderExtensions
             Action<KestrelServerOptions>? kestrel = default,
             Action<SimpleInjectorUseOptions>? use = default)
         {
-            _ = Guard.Against.Null(builder, message: BuildMuBuilderRequired);
+            _ = builder.MustNotBeNull(message: BuildMuBuilderRequired);
 
             var composition = CompositionContext.Find(builder.Services);
 

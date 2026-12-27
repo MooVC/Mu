@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="FromAttributeRequired" xml:space="preserve">
+    <value>The attribute must be provided.</value>
+  </data>
   <data name="FromDefaultRequired" xml:space="preserve">
     <value>The Default to apply must be provided.</value>
   </data>
@@ -24,10 +27,19 @@
   <data name="FromParameterRequired" xml:space="preserve">
     <value>The Parameter to configure must be provided.</value>
   </data>
+  <data name="FromResultRequired" xml:space="preserve">
+    <value>The result must be provided.</value>
+  </data>
+  <data name="FromSourceRequired" xml:space="preserve">
+    <value>The source parameter must be provided.</value>
+  </data>
   <data name="FromTypeRequired" xml:space="preserve">
     <value>The Type to apply must be provided.</value>
   </data>
   <data name="ToAssignmentsOptionsRequired" xml:space="preserve">
     <value>The Options used to create the Assignments must be provided.</value>
+  </data>
+  <data name="ToAssignmentsParameterRequired" xml:space="preserve">
+    <value>The parameters must not contain null entries.</value>
   </data>
 </root>

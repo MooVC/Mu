@@ -3,6 +3,7 @@ namespace Muify.Service
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis.CSharp;
     using MooVC;
     using MooVC.Syntax;
@@ -20,6 +21,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasModeRegistration || !CanGenerate(feature))
             {
                 yield break;
@@ -32,8 +35,8 @@ namespace Muify.Service
             Snippet configuration = Snippet
                 .From(
                     Configuration.Options,
-                    GetGuard("container", ObserveContainerRequired),
-                    GetGuard("configuration", ObserveConfigurationRequired),
+                    GuardClause.NotNull("container", ObserveContainerRequired),
+                    GuardClause.NotNull("configuration", ObserveConfigurationRequired),
                     Snippet.Blank,
                     $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{options}>(global::Mu.Configuration.IConfigurationExtensions.GetSection<{options}>(configuration)) ?? {defaults};",
                     Snippet.Blank,
@@ -55,7 +58,7 @@ namespace Muify.Service
             Snippet mode = Snippet
                 .From(
                     Configuration.Options,
-                    GetGuard("container", ObserveContainerRequired),
+                    GuardClause.NotNull("container", ObserveContainerRequired),
                     $"options ??= {defaults};",
                     Snippet.Blank,
                     hosted,
@@ -126,17 +129,6 @@ namespace Muify.Service
             return options.IsUndefined
                 ? (Symbol)(Name: $"{feature._Value.Name}Options", Qualifier: feature.Namespace)
                 : (Symbol)options.Qualification;
-        }
-
-        /// <summary>
-        /// Renders an Ardalis null guard with a C# string literal for the message.
-        /// </summary>
-        /// <param name="parameter">The identifier to check.</param>
-        /// <param name="message">The error message to emit.</param>
-        /// <returns>The guard statement for the generated method.</returns>
-        internal static string GetGuard(string parameter, string message)
-        {
-            return $"_ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, {parameter}, nameof({parameter}), message: {SymbolDisplay.FormatLiteral(message, quote: true)});";
         }
 
         /// <summary>

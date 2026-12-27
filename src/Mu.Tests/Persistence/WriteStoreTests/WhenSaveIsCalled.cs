@@ -1,6 +1,7 @@
 namespace Mu.Persistence.WriteStoreTests;
 
 using System.Collections.Immutable;
+using Light.GuardClauses.Exceptions;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Services;
 using Mu.Modelling.State;
@@ -85,6 +86,25 @@ public sealed class WhenSaveIsCalled
     }
 
     [Test]
+    public async Task GivenDefaultIdentityWithChangesThenRejectsTheWriteBeforeCallingTheStream()
+    {
+        // Arrange
+        Guid identity = Guid.Empty;
+        IStream<Guid> stream = Substitute.For<IStream<Guid>>();
+        var subject = new WriteStore<TestData.TestAggregate, Guid>(stream, Substitute.For<ITransform<TestData.TestAggregate>>());
+        TestData.TestAggregate proposed = TestData.CreateAggregate().Propose(new TestData.TestFact(), _transform);
+
+        // Act
+        ArgumentDefaultException? error = await Assert.ThrowsAsync<ArgumentDefaultException>(() =>
+            subject.Save(proposed, identity, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(identity));
+        _ = await Assert.That(error!.Message).StartsWith(WriteStore_Resources.SaveIdentityRequired);
+        _ = await Assert.That(stream.ReceivedCalls()).IsEmpty();
+    }
+
+    [Test]
     public async Task GivenDuplicateCreationThenPreservesTheFirstCommitAndReportsAConflict()
     {
         // Arrange
@@ -142,6 +162,21 @@ public sealed class WhenSaveIsCalled
         _ = await Assert.That(current!.Revision.Number).IsEqualTo(thirdRevision);
         _ = await Assert.That(current.Revision).IsEqualTo(appended);
         _ = await Assert.That(current.Value).IsEqualTo(proposed.Value + TestData.FactValue);
+    }
+
+    [Test]
+    public async Task GivenNullAggregateThenIdentifiesTheArgumentWithoutWriting()
+    {
+        // Arrange
+        TestData.TestAggregate aggregate = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            _store.Save(aggregate, TestData.Identity, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(aggregate));
+        _ = await Assert.That(await _stream.Find(new(), CancellationToken.None)).IsEmpty();
     }
 
     [Test]

@@ -22,29 +22,16 @@ public sealed class WhenConstructorIsCalled
     }
 
     [Test]
-    public async Task GivenNullUseCaseThenThrowsArgumentNullException()
+    public async Task GivenNullUseCaseThenIdentifiesTheArgument()
     {
         // Arrange
         TestData.TestMutation useCase = default!;
 
         // Act
-        Exception? exception = Capture(() => _ = new Intent<TestData.TestMutation>(TestData.CreateLedger(), TestData.PreparedAt, useCase));
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() =>
+            _ = new Intent<TestData.TestMutation>(TestData.CreateLedger(), TestData.PreparedAt, useCase));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(useCase));
     }
 }

@@ -1,7 +1,9 @@
 ﻿namespace Muify
 {
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
+    using static Muify.Configuration_Resources;
     using Options = MooVC.Syntax.CSharp.Options;
 
     /// <summary>
@@ -26,6 +28,8 @@
         /// <returns>The rendered C# reference.</returns>
         public static string Render(Symbol symbol)
         {
+            _ = symbol.MustNotBeNull(message: RenderSymbolRequired);
+
             return symbol.ToSnippet(Options.Types);
         }
 

@@ -4,7 +4,7 @@ using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using ProtoBuf;
 using static Mu.Result_Resources;
 
@@ -19,15 +19,6 @@ public sealed partial record Result<T>
     private Result(T value)
         : this([], true, value)
     {
-    }
-
-    private Result(params IEnumerable<ValidationResult> failures)
-        : this([.. failures], false, default)
-    {
-        if (Failures.Length == 0)
-        {
-            throw new ArgumentException(FailuresRequired, nameof(failures));
-        }
     }
 
     [JsonConstructor]
@@ -69,7 +60,7 @@ public sealed partial record Result<T>
     /// <param name="value">The successful value.</param>
     public static implicit operator Result<T>(T value)
     {
-        return new(value);
+        return new(value.MustNotBeNullReference(message: ImplicitValueRequired));
     }
 
     /// <summary>
@@ -78,7 +69,7 @@ public sealed partial record Result<T>
     /// <param name="failure">The validation failure.</param>
     public static implicit operator Result<T>(ValidationResult failure)
     {
-        return new([failure], false, default);
+        return new([failure.MustNotBeNull(message: ImplicitFailureRequired)], false, default);
     }
 
     /// <summary>
@@ -87,7 +78,14 @@ public sealed partial record Result<T>
     /// <param name="failures">The validation failures.</param>
     public static implicit operator Result<T>(ImmutableArray<ValidationResult> failures)
     {
-        return new((IEnumerable<ValidationResult>)failures);
+        Check.InvalidArgument(failures.IsDefaultOrEmpty, nameof(failures), FailuresRequired);
+
+        foreach (ValidationResult failure in failures)
+        {
+            _ = failure.MustNotBeNull(message: ImplicitFailureItemRequired);
+        }
+
+        return new(failures, false, default);
     }
 
     /// <summary>
@@ -142,7 +140,7 @@ public sealed partial record Result<T>
     public Result<TResult> Select<TResult>(Func<T, TResult> success)
         where TResult : notnull
     {
-        _ = Guard.Against.Null(success, message: SelectSuccessRequired);
+        _ = success.MustNotBeNull(message: SelectSuccessRequired);
 
         if (IsSuccessful)
         {
@@ -161,7 +159,7 @@ public sealed partial record Result<T>
     public async Task<Result<TResult>> Select<TResult>(Func<T, Task<TResult>> success)
         where TResult : notnull
     {
-        _ = Guard.Against.Null(success, message: SelectSuccessRequired);
+        _ = success.MustNotBeNull(message: SelectSuccessRequired);
 
         if (IsSuccessful)
         {
@@ -181,8 +179,8 @@ public sealed partial record Result<T>
     /// <returns>The value produced by the applicable projection.</returns>
     public TResult Select<TResult>(Func<ImmutableArray<ValidationResult>, TResult> failure, Func<T, TResult> success)
     {
-        _ = Guard.Against.Null(success, message: SelectSuccessRequired);
-        _ = Guard.Against.Null(failure, message: SelectFailureRequired);
+        _ = success.MustNotBeNull(message: SelectSuccessRequired);
+        _ = failure.MustNotBeNull(message: SelectFailureRequired);
 
         return IsSuccessful
             ? success(Value)
@@ -198,8 +196,8 @@ public sealed partial record Result<T>
     /// <returns>The value produced by the applicable projection.</returns>
     public Task<TResult> Select<TResult>(Func<ImmutableArray<ValidationResult>, Task<TResult>> failure, Func<T, Task<TResult>> success)
     {
-        _ = Guard.Against.Null(success, message: SelectSuccessRequired);
-        _ = Guard.Against.Null(failure, message: SelectFailureRequired);
+        _ = success.MustNotBeNull(message: SelectSuccessRequired);
+        _ = failure.MustNotBeNull(message: SelectFailureRequired);
 
         return IsSuccessful
             ? success(Value)

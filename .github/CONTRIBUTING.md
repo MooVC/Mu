@@ -253,6 +253,7 @@ To ensure consistency and maintainability across the Mu codebase, we follow a se
 - **Localization**
   - Use resource strings for all messaging produced by the library.
   - Create a resource file per type.
+  - Give every guard a message from the declaring type's resources. For generated code, supply the message from the generator's resources.
   - Name the file `{Type Name}.Resources.{locale}.resx`.
   - Name each resource string based on the context within which it is used.
   - Use the following pattern: `{Context}{Subject}{Purpose}`.
@@ -301,6 +302,7 @@ To ensure consistency and maintainability across the Mu codebase, we follow a se
 
 - **Code Layout**:
   - Maintain a consistent code layout with proper spacing, alignment.
+  - Leave a blank line before and after `cancellationToken.ThrowIfCancellationRequested();` when another statement precedes or follows it in the same block. Omit the blank line at a block boundary.
   - Never  use of regions.
   
 By following these style guidelines, we ensure that the Mu codebase remains clean, consistent, and easy to maintain. Contributions that align with these practices are more likely to be accepted and integrated into the project.

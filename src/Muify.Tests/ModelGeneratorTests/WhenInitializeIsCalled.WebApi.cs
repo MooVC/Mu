@@ -626,12 +626,15 @@ public sealed partial class WhenInitializeIsCalled
                 {
                     public static int Executions { get; private set; }
 
+                    public static {{featureName}} LastRequest { get; private set; }
+
                     public async global::System.Collections.Generic.IAsyncEnumerable<global::System.ComponentModel.DataAnnotations.ValidationResult> Enforce(
                         global::{{unitNamespace}}.{{unitName}} aggregate,
                         {{featureName}} mutation,
                         [global::System.Runtime.CompilerServices.EnumeratorCancellation] global::System.Threading.CancellationToken cancellationToken)
                     {
                         Executions++;
+                        LastRequest = mutation;
                         await global::System.Threading.Tasks.Task.CompletedTask;
 
                         if (global::System.String.IsNullOrEmpty(mutation.Name))

@@ -9,6 +9,51 @@ public sealed class WhenSelectIsCalled
     private const int ProjectedValue = 6;
 
     [Test]
+    public async Task GivenNullAsyncSelectorThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Result<string> subject = TestData.ResultValue;
+        Func<string, Task<int>> success = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Select<int>(success));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(success));
+    }
+
+    [Test]
+    public async Task GivenNullSuccessAlongsideFailureThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Result<string> subject = TestData.ResultValue;
+        Func<string, int> success = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = subject.Select(failures => failures.Length, success));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(success));
+    }
+
+    [Test]
+    [Arguments("failure")]
+    [Arguments("success")]
+    public async Task GivenMissingAsyncSelectorThenIdentifiesTheArgument(string missing)
+    {
+        // Arrange
+        Result<string> subject = TestData.ResultValue;
+        Func<ImmutableArray<ValidationResult>, Task<int>> failure = missing == nameof(failure) ? default! : failures => Task.FromResult(failures.Length);
+        Func<string, Task<int>> success = missing == nameof(success) ? default! : value => Task.FromResult(value.Length);
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() => subject.Select<int>(failure, success));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(missing);
+    }
+
+    [Test]
     public async Task GivenSuccessfulResultThenProjectsValue()
     {
         // Arrange

@@ -2,7 +2,9 @@ namespace Muify.Semantics
 {
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Traverses nested type declarations.
@@ -16,6 +18,8 @@ namespace Muify.Semantics
         /// <returns>The nested types recursively, followed by the declaring type.</returns>
         public static IEnumerable<INamedTypeSymbol> GetAllTypes(this INamedTypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: GetAllTypesTypeRequired);
+
             INamedTypeSymbol[] types = type
                 .GetTypeMembers()
                 .SelectMany(member => member.GetAllTypes())

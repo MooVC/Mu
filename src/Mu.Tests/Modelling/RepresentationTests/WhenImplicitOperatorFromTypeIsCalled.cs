@@ -1,5 +1,6 @@
 namespace Mu.Modelling.RepresentationTests;
 
+using System.Reflection;
 using Mu.Modelling.State;
 using Mu.Testing;
 
@@ -21,73 +22,60 @@ public sealed class WhenImplicitOperatorFromTypeIsCalled
     }
 
     [Test]
-    public async Task GivenAbstractAggregateTypeThenThrowsArgumentException()
+    [Arguments(typeof(string))]
+    [Arguments(typeof(AbstractAggregate))]
+    [Arguments(typeof(UnsealedAggregate))]
+    public async Task GivenInvalidAggregateTypeThenIdentifiesTheArgument(Type type)
     {
-        // Arrange
-        Type type = typeof(AbstractAggregate);
-
         // Act
-        Exception? exception = Capture(() =>
-        {
-            Representation result = type;
-
-            _ = result;
-        });
+        ArgumentException error = Assert.Throws<ArgumentException>(() => _ = (Representation)type);
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentException>();
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(type));
     }
 
     [Test]
-    public async Task GivenNonAggregateTypeThenThrowsArgumentException()
+    [Arguments(nameof(Type.Assembly))]
+    [Arguments(nameof(Type.FullName))]
+    [Arguments(nameof(Type.Namespace))]
+    public async Task GivenMissingTypeMetadataThenIdentifiesTheArgument(string missing)
     {
         // Arrange
-        Type type = typeof(string);
+        Type type = new IncompleteType(missing);
 
         // Act
-        Exception? exception = Capture(() =>
-        {
-            Representation result = type;
-
-            _ = result;
-        });
+        ArgumentException error = Assert.Throws<ArgumentException>(() => _ = (Representation)type);
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentException>();
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(type));
     }
 
     [Test]
-    public async Task GivenNullTypeThenThrowsArgumentNullException()
+    public async Task GivenNullTypeThenIdentifiesTheArgument()
     {
         // Arrange
         Type type = default!;
 
         // Act
-        Exception? exception = Capture(() =>
-        {
-            Representation result = type;
-
-            _ = result;
-        });
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (Representation)type);
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(type));
     }
 
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
+    private abstract record AbstractAggregate(int Value)
+        : UnsealedAggregate;
 
-        return default;
-    }
-
-    private abstract record AbstractAggregate
+    private record UnsealedAggregate
         : Aggregate;
+
+    private sealed class IncompleteType(string missing)
+        : TypeDelegator(typeof(TestData.TestAggregate))
+    {
+        public override Assembly Assembly => missing == nameof(Assembly) ? default! : base.Assembly;
+
+        public override string? FullName => missing == nameof(FullName) ? default : base.FullName;
+
+        public override string? Namespace => missing == nameof(Namespace) ? default : base.Namespace;
+    }
 }

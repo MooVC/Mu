@@ -3,10 +3,12 @@ namespace Muify.Service
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Service.GenerateRegistrarWhenFeatureVisited_Resources;
 
     /// <summary>
     /// Generates a feature registrar that configures serialization, dependencies and execution mode.
@@ -17,6 +19,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (!CanGenerateRegistrar(feature._Value))
             {
                 yield break;

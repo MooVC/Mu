@@ -3,12 +3,14 @@ namespace Muify.Service
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
     using Microsoft.CodeAnalysis.CSharp.Syntax;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Service.GenerateConstructorsWhenFeatureVisited_Resources;
     using Parameter = MooVC.Syntax.CSharp.Parameter;
 
     /// <summary>
@@ -20,6 +22,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (!feature._Value.Metadata.IsPartial || feature._Value.Metadata.HasConstructors || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;
@@ -80,7 +84,9 @@ namespace Muify.Service
                         .WithScope(Scopes.Internal)))
                 .From(feature.Namespace)
                 .ImportReferences(feature.Namespace)
-                .ToSnippet(Configuration.Options);
+                .ToSnippet(Configuration.Options)
+                .Prepend(Configuration.Options, Snippet.Blank)
+                .Prepend(Configuration.Options, "#nullable enable annotations");
 
             string source = content;
 

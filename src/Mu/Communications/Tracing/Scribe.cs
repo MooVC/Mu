@@ -1,6 +1,6 @@
 namespace Mu.Communications.Tracing;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using static Mu.Communications.Tracing.Scribe_Resources;
 
@@ -16,7 +16,7 @@ public sealed partial class Scribe
     /// <inheritdoc/>
     public IDisposable Next(UseCase useCase, out Ledger current)
     {
-        _ = Guard.Against.Null(useCase, message: NextUseCaseRequired);
+        _ = useCase.MustNotBeNull(message: NextUseCaseRequired);
 
         State? previous = _current.Value;
         current = previous?.Ledger ?? new Ledger(useCase.Identity);
@@ -32,12 +32,7 @@ public sealed partial class Scribe
     /// <inheritdoc/>
     public IDisposable Set(Ledger ledger)
     {
-        _ = Guard.Against.InvalidInput(
-            ledger,
-            nameof(ledger),
-            _ => _current.Value is null,
-            message: SetLedgerAlreadyEstablished,
-            exceptionCreator: () => new InvalidOperationException(SetLedgerAlreadyEstablished));
+        Check.InvalidOperation(_current.Value is not null, SetLedgerAlreadyEstablished);
 
         return Begin(default, ledger);
     }

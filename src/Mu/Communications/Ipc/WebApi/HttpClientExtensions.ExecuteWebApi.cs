@@ -3,9 +3,10 @@ namespace Mu.Communications.Ipc.WebApi;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
+using Mu.Persistence;
 using static Mu.Communications.Ipc.WebApi.HttpClientExtensions_Resources;
 
 /// <summary>
@@ -25,6 +26,7 @@ public static partial class HttpClientExtensions
         /// <param name="scribe">The trace scribe.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>The application result.</returns>
+        /// <exception cref="IdempotencyConflictException">The server rejected reuse of the request identity with different content.</exception>
         public async Task<Result<TResult>> ExecuteWebApi<TRequest, TResult>(
             string route,
             TRequest request,
@@ -33,10 +35,10 @@ public static partial class HttpClientExtensions
             where TRequest : UseCase
             where TResult : notnull
         {
-            _ = Guard.Against.Null(client, message: ExecuteWebApiClientRequired);
-            _ = Guard.Against.NullOrWhiteSpace(route, message: ExecuteWebApiRouteRequired);
-            _ = Guard.Against.Null(request, message: ExecuteWebApiRequestRequired);
-            _ = Guard.Against.Null(scribe, message: ExecuteWebApiScribeRequired);
+            _ = client.MustNotBeNull(message: ExecuteWebApiClientRequired);
+            _ = route.MustNotBeNullOrWhiteSpace(message: ExecuteWebApiRouteRequired);
+            _ = request.MustNotBeNull(message: ExecuteWebApiRequestRequired);
+            _ = scribe.MustNotBeNull(message: ExecuteWebApiScribeRequired);
 
             using IDisposable scope = scribe.Next(request, out Ledger ledger);
 
@@ -49,6 +51,13 @@ public static partial class HttpClientExtensions
             message.Headers.Add(CallContextExtensions.CorrelationHeader, ledger.Correlation.ToString("D"));
 
             using HttpResponseMessage response = await client.SendAsync(message, cancellationToken).ConfigureAwait(false);
+
+            if (response.StatusCode == HttpStatusCode.Conflict
+                && response.Headers.TryGetValues(IdempotencyHeaders.Conflict, out IEnumerable<string>? identities)
+                && identities.SequenceEqual([request.Identity.ToString("D")]))
+            {
+                throw new IdempotencyConflictException(request.Identity);
+            }
 
             if (response.StatusCode != HttpStatusCode.BadRequest)
             {

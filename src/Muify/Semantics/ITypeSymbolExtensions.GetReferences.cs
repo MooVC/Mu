@@ -3,10 +3,12 @@
     using System.Collections.Generic;
     using System.Collections.Immutable;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Collects types that may need protobuf bindings.
@@ -21,6 +23,9 @@
         /// <returns>The declaration, accessibility and binding information for the type.</returns>
         public static Poco CatalogReference(this ITypeSymbol type, IAssemblySymbol assembly)
         {
+            _ = type.MustNotBeNull(message: CatalogReferenceTypeRequired);
+            _ = assembly.MustNotBeNull(message: CatalogReferenceAssemblyRequired);
+
             return CatalogReference(type, assembly, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
         }
 
@@ -32,6 +37,8 @@
         /// <returns>The distinct referenced types excluding the request itself.</returns>
         public static ImmutableArray<Poco> GetReferences(this ITypeSymbol symbol, ITypeSymbol aggregate = null)
         {
+            _ = symbol.MustNotBeNull(message: GetReferencesSymbolRequired);
+
             var domainBindings = new HashSet<ITypeSymbol>(GetDomainBindings(aggregate, symbol), SymbolEqualityComparer.Default);
 
             return symbol

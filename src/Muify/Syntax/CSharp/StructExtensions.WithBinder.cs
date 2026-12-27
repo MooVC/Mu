@@ -1,8 +1,10 @@
-﻿namespace Muify.Syntax.CSharp
+namespace Muify.Syntax.CSharp
 {
     using System.ComponentModel;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
+    using static Muify.Syntax.CSharp.StructExtensions_Resources;
     using Characteristics = Mu.Modelling.Characteristics;
 
     /// <summary>
@@ -20,6 +22,11 @@
         /// <returns>The declaration with a static <c>Bind</c> method.</returns>
         public static Struct WithBinder(this Struct @struct, Snippet body, Characteristics characteristics, Name name)
         {
+            _ = @struct.MustNotBeNull(message: WithBinderStructRequired);
+            _ = body.MustNotBeNull(message: WithBinderBodyRequired);
+            _ = characteristics.MustNotBeNull(message: WithBinderCharacteristicsRequired);
+            _ = name.MustNotBeNull(message: WithBinderNameRequired);
+
             Symbol model = (Name: "RuntimeTypeModel", Qualifier: "ProtoBuf.Meta");
 
             Struct.Kinds behaviors = GetBehavior(characteristics);
@@ -36,7 +43,7 @@
                     .Returns(result => result
                         .OfType(model)
                         .WithMode(Result.Modes.Synchronous))
-                    .WithBody(body)
+                    .WithBody(body.Prepend(Configuration.Options, GuardClause.NotNull("model", WithBinderModelRequired), Snippet.Blank))
                     .WithExtensibility(Modifiers.Static))
                 .WithBehavior(behaviors)
                 .WithScope(Scopes.Unspecified);

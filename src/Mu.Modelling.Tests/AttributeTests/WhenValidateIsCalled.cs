@@ -9,6 +9,19 @@ using ModellingAttribute = Mu.Modelling.Attribute;
 public sealed class WhenValidateIsCalled
 {
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedAttribute()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => ModellingAttribute.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenMultiLineDefaultThenValidationErrorReturned()
     {
         // Arrange

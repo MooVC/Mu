@@ -2,11 +2,12 @@ namespace Muify.Service
 {
     using System.Collections.Generic;
     using System.Collections.Immutable;
-    using Microsoft.CodeAnalysis.CSharp;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Modelling;
+    using Muify.Syntax.CSharp;
     using static Muify.Service.GenerateWebApiServiceWhenFeatureVisited_Resources;
 
     /// <summary>
@@ -18,6 +19,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (feature._Value.Metadata.HasWebApiService || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;
@@ -25,7 +28,6 @@ namespace Muify.Service
 
             Symbol context = (Name: "HttpContext", Qualifier: "Microsoft.AspNetCore.Http");
             Symbol extensions = (Name: "HttpContextExtensions", Qualifier: "Mu.Communications.Ipc.WebApi");
-            Symbol guard = (Name: "Guard", Qualifier: "Ardalis.GuardClauses");
             Symbol ledger = (Name: "Ledger", Qualifier: "Mu.Communications.Tracing");
             Symbol manager = (Name: "IScopeManager", Qualifier: "Mu.Auditing");
             Symbol mediator = (Name: "IMediator", Qualifier: "Mu.Communications.Mediation");
@@ -48,18 +50,18 @@ namespace Muify.Service
             Snippet body = Snippet
                 .From(
                     Configuration.Options,
-                    "return await mediator",
+                    "return await _mediator",
                     $"    .Execute<{request.ToSnippet(Configuration.Options)}, {result.ToSnippet(Configuration.Options)}>({parameter}, context.RequestAborted)",
                     "    .ConfigureAwait(false);")
-                .Block(Configuration.Options, "using (scribe.Set(ledger))")
-                .Block(Configuration.Options, $"using (manager.Begin({scope.ToSnippet(Configuration.Options)}.External))")
+                .Block(Configuration.Options, "using (_scribe.Set(ledger))")
+                .Block(Configuration.Options, $"using (_manager.Begin({scope.ToSnippet(Configuration.Options)}.External))")
                 .Prepend(Configuration.Options, Snippet.Blank)
                 .Prepend(Configuration.Options, $"{ledger.ToSnippet(Configuration.Options)} ledger = {extensions.ToSnippet(Configuration.Options)}.ToLedger(context, {parameter});")
                 .Prepend(Configuration.Options, Snippet.Blank)
                 .Prepend(
                     Configuration.Options,
-                    $"_ = {guard.ToSnippet(Configuration.Options)}.Against.Null({parameter}, message: {SymbolDisplay.FormatLiteral(ObserveRequestRequired, quote: true)});",
-                    $"_ = {guard.ToSnippet(Configuration.Options)}.Against.Null(context, message: {SymbolDisplay.FormatLiteral(ObserveContextRequired, quote: true)});");
+                    GuardClause.NotNull(parameter, ObserveRequestRequired),
+                    GuardClause.NotNull("context", ObserveContextRequired));
 
             Class service = Class.Undefined
                 .Named("Service")
@@ -69,9 +71,9 @@ namespace Muify.Service
                     .Named(feature._Value.Name)
                     .Returns(task)
                     .WithBody(body))
-                .WithParameters((Name: "Mediator", Type: mediator))
-                .WithParameters((Name: "Manager", Type: manager))
-                .WithParameters((Name: "Scribe", Type: scribe));
+                .WithDependency("mediator", mediator, ObserveMediatorRequired)
+                .WithDependency("manager", manager, ObserveManagerRequired)
+                .WithDependency("scribe", scribe, ObserveScribeRequired);
 
             string content = Builder
                 .New<Definition>()
@@ -84,7 +86,6 @@ namespace Muify.Service
                     .WithExtensibility(Modifiers.Implicit)
                     .WithScope(Scopes.Unspecified))
                 .From(feature.Namespace)
-                .Referencing((Alias: string.Empty, Qualifier: "Ardalis.GuardClauses"))
                 .ToSnippet(Configuration.Options);
 
             yield return new File(content, $"{feature.Namespace}.{feature._Value.Name}Service.WebApi.Service");

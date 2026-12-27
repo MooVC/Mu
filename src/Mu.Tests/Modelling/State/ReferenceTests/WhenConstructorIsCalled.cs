@@ -1,9 +1,23 @@
 namespace Mu.Modelling.State.ReferenceTests;
 
+using Light.GuardClauses.Exceptions;
 using Mu.Testing;
 
 public sealed class WhenConstructorIsCalled
 {
+    [Test]
+    public async Task GivenDefaultIdentityThenIdentifiesTheArgument()
+    {
+        // Arrange
+        Guid identity = Guid.Empty;
+
+        // Act
+        ArgumentDefaultException error = Assert.Throws<ArgumentDefaultException>(() => _ = new Reference<Guid>(identity, 0));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(identity));
+    }
+
     [Test]
     public async Task GivenValuesThenPropertiesAreAssigned()
     {

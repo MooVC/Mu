@@ -79,6 +79,15 @@ namespace Mu.Modelling.Syntax.CSharp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The attributes must not contain null entries..
+        /// </summary>
+        internal static string WithPropertiesAttributeRequired {
+            get {
+                return ResourceManager.GetString("WithPropertiesAttributeRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Attributes from which the Properties are created must be provided..
         /// </summary>
         internal static string WithPropertiesAttributesRequired {

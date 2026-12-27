@@ -15,4 +15,13 @@
   <data name="PublishEventsAcceptedRequired" xml:space="preserve">
     <value>The following events failed to be published to the channel:{0}{0}{1}</value>
   </data>
+  <data name="ConstructorChannelRequired" xml:space="preserve">
+    <value>The channel writer for published events must be provided.</value>
+  </data>
+  <data name="PublishEventRequired" xml:space="preserve">
+    <value>The events to publish must not contain null entries.</value>
+  </data>
+  <data name="PublishEventsRequired" xml:space="preserve">
+    <value>The events to publish must be provided.</value>
+  </data>
 </root>

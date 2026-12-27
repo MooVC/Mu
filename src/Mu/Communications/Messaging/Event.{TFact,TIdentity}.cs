@@ -1,7 +1,7 @@
 ﻿namespace Mu.Communications.Messaging;
 
 using System.Text.Json.Serialization;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
@@ -31,7 +31,7 @@ public sealed record Event<TFact, TIdentity>
     internal Event(DateTimeOffset committedAt, Ledger context, TFact fact, Reference<TIdentity> origin, DateTimeOffset preparedAt)
         : base()
     {
-        _ = Guard.Against.Null(fact, message: FactRequired);
+        _ = fact.MustNotBeNull(message: FactRequired);
 
         CommittedAt = committedAt;
         Fact = fact;

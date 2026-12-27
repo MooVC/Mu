@@ -5,20 +5,20 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
-using Ardalis.GuardClauses;
 using MooVC;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence.Configuration;
+using static Light.GuardClauses.Check;
 using static Mu.Persistence.InMemoryStream_Resources;
 
 /// <summary>
 /// Stores aggregate events in memory for development and testing scenarios.
 /// </summary>
 /// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
-public sealed class InMemoryStream<TIdentity>
-    : IStream<TIdentity>
+public sealed partial class InMemoryStream<TIdentity>
+    : IStream<TIdentity>, IIdempotencyStore
     where TIdentity : struct
 {
     /// <summary>
@@ -27,8 +27,9 @@ public sealed class InMemoryStream<TIdentity>
     public static readonly WriteStoreType InMemory = new(nameof(InMemory));
 
     private readonly List<StoredEvent> _events = [];
-    private readonly Dictionary<TIdentity, ulong> _revisions = [];
     private readonly SemaphoreSlim _semaphore;
+    private readonly TimeProvider _timeProvider;
+    private ImmutableDictionary<TIdentity, ulong> _revisions = ImmutableDictionary<TIdentity, ulong>.Empty;
 
     /// <summary>
     /// Initializes a <see langword="new"/> instance of the <see cref="InMemoryStream{TIdentity}"/> class.
@@ -42,22 +43,27 @@ public sealed class InMemoryStream<TIdentity>
     /// Initializes a <see langword="new"/> instance of the <see cref="InMemoryStream{TIdentity}"/> class.
     /// </summary>
     /// <param name="semaphore">The semaphore used to synchronize access to the stream.</param>
-    internal InMemoryStream(SemaphoreSlim semaphore)
+    /// <param name="timeProvider">The clock used for commit timestamps and idempotency retention.</param>
+    internal InMemoryStream(SemaphoreSlim semaphore, TimeProvider? timeProvider = default)
     {
-        _semaphore = Guard.Against.Null(semaphore, message: SemaphoreRequired);
+        _semaphore = semaphore.MustNotBeNull(message: SemaphoreRequired);
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     /// <inheritdoc />
     public async Task<DateTimeOffset> Append(IEnumerable<Fact> facts, TIdentity identity, Revision revision, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(facts, message: AppendFactsRequired.Format(identity, revision.Number));
-        _ = Guard.Against.Default(identity, message: AppendIdentityRequired);
+        _ = facts.MustNotBeNull(message: AppendFactsRequired.Format(identity, revision.Number));
+        _ = identity.MustNotBeDefault(message: AppendIdentityRequired);
+        _ = revision.Number.MustBePositive(static revision => new ArgumentOutOfRangeException(nameof(revision), revision, AppendRevisionRequired));
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         ImmutableArray<Fact> buffered = [.. facts];
 
         if (buffered.Length == 0)
         {
-            return DateTimeOffset.UtcNow;
+            return _timeProvider.GetUtcNow();
         }
 
         await _semaphore
@@ -66,7 +72,9 @@ public sealed class InMemoryStream<TIdentity>
 
         try
         {
-            if (!_revisions.TryGetValue(identity, out ulong current))
+            Transaction? transaction = Current;
+
+            if (!(transaction?.Revisions ?? _revisions).TryGetValue(identity, out ulong current))
             {
                 throw new InvalidOperationException(AppendIdentityInitiatedRequired.Format(identity));
             }
@@ -77,7 +85,7 @@ public sealed class InMemoryStream<TIdentity>
                     AppendRevisionMatchRequired.Format(identity, current, revision.Number));
             }
 
-            return Write(buffered, identity, current);
+            return Write(buffered, identity, current, transaction);
         }
         finally
         {
@@ -88,7 +96,7 @@ public sealed class InMemoryStream<TIdentity>
     /// <inheritdoc />
     public async Task<ImmutableArray<Event>> Find(IStream<TIdentity>.FindOptions options, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(options, message: FindOptionsRequired);
+        _ = options.MustNotBeNull(message: FindOptionsRequired);
 
         await _semaphore
             .WaitAsync(cancellationToken)
@@ -96,7 +104,10 @@ public sealed class InMemoryStream<TIdentity>
 
         try
         {
-            IEnumerable<StoredEvent> matches = _events;
+            Transaction? transaction = Current;
+            IEnumerable<StoredEvent> matches = transaction is null
+                ? _events
+                : _events.Take(transaction.Offset).Concat(transaction.Events);
 
             if (!options.Facts.IsDefaultOrEmpty)
             {
@@ -134,10 +145,13 @@ public sealed class InMemoryStream<TIdentity>
     /// <inheritdoc />
     public async Task<DateTimeOffset> Initiate(IEnumerable<Fact> facts, TIdentity identity, CancellationToken cancellationToken)
     {
-        _ = Guard.Against.Null(facts, message: InitiateFactsRequired.Format(identity));
-        _ = Guard.Against.Default(identity, message: InitiateIdentityRequired.Format(identity));
+        _ = facts.MustNotBeNull(message: InitiateFactsRequired.Format(identity));
+        _ = identity.MustNotBeDefault(message: InitiateIdentityRequired.Format(identity));
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         ImmutableArray<Fact> buffered = [.. facts];
+        InvalidArgument(buffered.IsEmpty, nameof(facts), InitiateFactsRequired.Format(identity));
 
         await _semaphore
             .WaitAsync(cancellationToken)
@@ -145,12 +159,14 @@ public sealed class InMemoryStream<TIdentity>
 
         try
         {
-            if (_revisions.ContainsKey(identity))
+            Transaction? transaction = Current;
+
+            if ((transaction?.Revisions ?? _revisions).ContainsKey(identity))
             {
                 throw new StreamConcurrencyException(InitiateIdentityUninitiatedRequired.Format(identity));
             }
 
-            return Write(buffered, identity, 0);
+            return Write(buffered, identity, 0, transaction);
         }
         finally
         {
@@ -164,16 +180,16 @@ public sealed class InMemoryStream<TIdentity>
         return value.CompareTo(range.From) >= 0 && value.CompareTo(range.To) <= 0;
     }
 
-    private DateTimeOffset Write(ImmutableArray<Fact> facts, TIdentity identity, ulong revision)
+    private DateTimeOffset Write(ImmutableArray<Fact> facts, TIdentity identity, ulong revision, Transaction? transaction)
     {
-        DateTimeOffset committedAt = DateTimeOffset.UtcNow;
+        DateTimeOffset committedAt = _timeProvider.GetUtcNow();
         var events = new List<StoredEvent>(facts.Length);
 
         for (int index = 0; index < facts.Length; index++)
         {
             Fact fact = facts[index];
 
-            _ = Guard.Against.Null(fact, message: WriteFactRequired.Format(index, identity, revision));
+            _ = fact.MustNotBeNull(message: WriteFactRequired.Format(index, identity, revision));
 
             revision = checked(revision + 1);
 
@@ -183,8 +199,16 @@ public sealed class InMemoryStream<TIdentity>
             events.Add(new StoredEvent(@event, identity, revision));
         }
 
-        _events.AddRange(events);
-        _revisions[identity] = revision;
+        if (transaction is null)
+        {
+            _revisions = _revisions.SetItem(identity, revision);
+            _events.AddRange(events);
+        }
+        else
+        {
+            transaction.Revisions = transaction.Revisions.SetItem(identity, revision);
+            transaction.Events.AddRange(events);
+        }
 
         return committedAt;
     }

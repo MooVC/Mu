@@ -1,6 +1,6 @@
 namespace Mu.Persistence.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Mu.Composition;
 using Mu.Modelling.Services;
 using Mu.Modelling.State;
@@ -23,9 +23,10 @@ public static partial class ContainerExtensions
             where TAggregate : Aggregate, new()
             where TIdentity : struct
         {
-            _ = Guard.Against.Null(container, message: RegisterStreamContainerRequired);
-            _ = Guard.Against.Null(stream, message: RegisterStreamStreamRequired);
+            _ = container.MustNotBeNull(message: RegisterStreamContainerRequired);
+            _ = stream.MustNotBeNull(message: RegisterStreamStreamRequired);
 
+            RegisterIdempotency<TAggregate, TIdentity>(container);
             _ = RegistrationFallbacks.Register<ITransform<TAggregate>, ReflectionTransform<TAggregate>>(container, Lifestyle.Scoped);
 
             container.Register<IWriteStore<TAggregate, TIdentity>>(

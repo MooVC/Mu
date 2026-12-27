@@ -1,9 +1,11 @@
-﻿namespace Mu.Communications.PubSub;
+namespace Mu.Communications.PubSub;
 
+using Light.GuardClauses;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.Services;
 using Mu.Modelling.State;
+using static Mu.Communications.PubSub.IdentityConfirmationPolicy_Resources;
 
 /// <summary>
 /// Confirms an allocated aggregate identity when its fact is published.
@@ -18,10 +20,16 @@ public sealed class IdentityConfirmationPolicy<TAggregate, TFact, TIdentity>(IAl
     where TFact : Fact<TAggregate>
     where TIdentity : struct
 {
+    private readonly IAllocator<TIdentity> _allocator = allocator.MustNotBeNull(message: ConstructorAllocatorRequired);
+
     /// <inheritdoc/>
     public Task Apply(Event<TFact, TIdentity> @event, CancellationToken cancellationToken)
     {
-        return allocator
+        _ = @event.MustNotBeNull(message: ApplyEventRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return _allocator
             .Confirm(@event.Origin, cancellationToken)
             .AsTask();
     }

@@ -49,11 +49,21 @@ The [example model](scripts/Scaffold/Generate/Program.cs) defines an account wit
 
 `Mu.Modelling.Components` includes a `Solution` visitor for the model's `Areas` node. It emits a root-level `{Company}.{Model}.slnx`, including `Model.Scope` in the name when set, such as `MooVC.Testing.Payments.Internal.slnx`. The solution contains every generated area, unit, and feature project under the `/src/` solution folder, using the same scoped project names and `src/{Project}/{Project}.csproj` paths as the project visitors. Entries are deduplicated and ordered by project name. An undefined model emits nothing; a named model without projects emits an empty solution.
 
+## Stable Protobuf field numbers
+
+Before changing a published type, run this command in its project with the original model.
+
+```sh
+dotnet build -t:MuMaterializeBinder -p:MuBinder=Rename
+```
+
+Commit the resulting `Rename.Binder.cs`. Muify detects the partial `IBinder` implementation and leaves that type's mapping to you. Keep the published numbers and assign new fields unused numbers. See [evolving a Protobuf contract](docs/protobuf-contracts.md) for a worked example and guidance on replaying JSON facts.
+
 ## Application composition
 
 `IServiceCollection.AddMu()` registers the shared application services in Simple Injector: the container itself as `IServiceProvider` and singleton `IScribe` and `IScopeManager` implementations. It also configures logging and the asynchronous scoped lifestyle. `WebApplicationBuilder.BuildMu()` uses these shared registrations. `IHostApplicationBuilder.AddMu()` also reads the `Audit` and `Mediation` configuration sections into their corresponding options records to register the auditor and mediator.
 
-Generated application extensions compose persistence and map hosted gRPC or Web API endpoints. Generated unit registrars apply the aggregate and component binders to `RuntimeTypeModel.Default`; generated feature registrars apply the request, local payload, and result/view binders, invoke custom registrars, and call their feature's `ContainerExtensions.RegisterMode`. Result/view discovery includes the nested `{Feature.Name}.Result` record and its local output types, including collection elements and nested DTOs. Generated binders require partial declarations for the type and any enclosing types; existing custom binders are preserved and registered. Empty partial results also receive a binder. Each model must be bound exactly once during application startup.
+Generated application extensions compose persistence and map hosted gRPC or Web API endpoints. Generated unit registrars apply the aggregate and component binders to `RuntimeTypeModel.Default`; generated feature registrars apply the request, local payload, and result/view binders, invoke custom registrars, and call their feature's `ContainerExtensions.RegisterMode`. Result/view discovery includes the nested `{Feature.Name}.Result` record and its local output types, including collection elements and nested DTOs. Generated binders require partial declarations for the type and any enclosing types; existing custom binders are preserved and registered. Empty partial results also receive a binder. Generated registrars use `BindOnce` to share mappings safely when several hosts use the same runtime model.
 
 Projects referencing Muify that do not represent a Unit, Feature, or Host are treated as shared model libraries. Muify generates binders for their public and internal partial classes, records, and structs, including unreferenced and empty types, and exports a public `Binder` implementing `Mu.Serialization.IBinder` in the project's root namespace. Host and standalone feature application extensions discover referenced assembly binders and invoke them through `BindOnce` before feature registration. Binding is tracked per runtime model, and individual contracts are also checked before binding. Existing custom type binders are preserved; a public conventional `Binder : IBinder` replaces the generated assembly binder. Open generic, static, ref-like, file-local, and inaccessible types are excluded; nested types require partial enclosing declarations.
 
@@ -101,6 +111,21 @@ When a generated creational service uses a `Guid` identity and no custom allocat
 
 The default auditor, mediator, scope manager, and scribe registrations are conditional fallbacks. Register custom implementations with `RegisterConditional` before calling the corresponding registration extension so matching custom registrations take precedence. For mediator registration through the `IServiceCollection.AddMu()` options callback, add the custom conditional registration before calling `RegisterMediator()`. Simple Injector does not allow mixing conditional and unconditional registrations for these interfaces, even when `AllowOverridingRegistrations` is enabled.
 
+## Retrying a mutation
+
+Generated hosted features use transactional request idempotency with both the in-memory and Marten stores. If the response is lost, resend the original request, including its `Identity` and `Proposed` timestamp. Construct a new request for a new operation.
+
+```csharp
+var request = new Open { Owner = new Owner("Ada") };
+Result<Guid> first = await mediator.Execute<Open, Guid>(request, cancellationToken);
+Result<Guid> retry = await mediator.Execute<Open, Guid>(request, cancellationToken);
+// The retry returns the same account ID. The history contains one Opened fact.
+```
+
+A retry replays the original success or validation failures. Reusing the same key with changed input raises `IdempotencyConflictException`. Queries execute every time. Receipts persist indefinitely by default. In-memory receipts last only for the lifetime of the stream.
+
+See [transactional request idempotency](docs/idempotency.md) for caller isolation, authorization, retention, PostgreSQL migrations and custom providers.
+
 ## PostgreSQL persistence with Marten
 
 Install `Mu.Infrastructure.Persistence.Marten` alongside the matching version of `Mu`. The provider supports .NET 10 and 11. Supply a PostgreSQL connection string through `ConnectionStrings__Accounts` or your application's configuration provider. For the generated account feature, register persistence before building the application.
@@ -123,6 +148,8 @@ await using IDocumentStore documents = DocumentStore.For(options =>
 {
     options.Connection(connection);
     options.Events.StreamIdentity = StreamIdentity.AsString;
+    _ = options.Events.AddEventType<Mu.Infrastructure.Persistence.Marten.Fact>();
+    _ = options.Schema.For<Mu.Infrastructure.Persistence.Marten.IdempotencyReceipt>();
 });
 
 builder.Configuration["WriteStore:Type"] = "Marten";

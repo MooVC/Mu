@@ -1,9 +1,11 @@
 ﻿namespace Mu.Modelling.Services;
 
 using System.Threading.Tasks;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence;
+using static Mu.Modelling.Services.CreationalService_Resources;
 
 /// <summary>
 /// Executes creational use cases by allocating an identity, applying the mutation, and persisting <see langword="new"/> facts.
@@ -20,6 +22,10 @@ public sealed class CreationalService<TAggregate, TIdentity, TUseCase>(IAllocato
     where TIdentity : struct
     where TUseCase : Creational
 {
+    private readonly IAllocator<TIdentity> _allocator = allocator.MustNotBeNull(message: ConstructorAllocatorRequired);
+    private readonly IRoot<TAggregate, TUseCase> _root = root.MustNotBeNull(message: ConstructorRootRequired);
+    private readonly IWriteStore<TAggregate, TIdentity> _store = store.MustNotBeNull(message: ConstructorStoreRequired);
+
     /// <summary>
     /// Executes the creational use case.
     /// </summary>
@@ -28,7 +34,11 @@ public sealed class CreationalService<TAggregate, TIdentity, TUseCase>(IAllocato
     /// <returns>The allocated identity on success, or the validation failures.</returns>
     public async Task<Result<TIdentity>> Execute(TUseCase useCase, CancellationToken cancellationToken)
     {
-        TIdentity identity = await allocator
+        _ = useCase.MustNotBeNull(message: ExecuteUseCaseRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        TIdentity identity = await _allocator
             .Allocate(useCase, cancellationToken)
             .ConfigureAwait(false);
 
@@ -38,13 +48,13 @@ public sealed class CreationalService<TAggregate, TIdentity, TUseCase>(IAllocato
         {
             var aggregate = new TAggregate();
 
-            created = await root
+            created = await _root
                 .Apply(aggregate, useCase, cancellationToken)
                 .ConfigureAwait(false);
 
             if (created.IsSuccessful)
             {
-                _ = await store
+                _ = await _store
                     .Save(created.Value, identity, cancellationToken)
                     .ConfigureAwait(false);
 
@@ -53,14 +63,14 @@ public sealed class CreationalService<TAggregate, TIdentity, TUseCase>(IAllocato
         }
         catch
         {
-            await allocator
+            await _allocator
                 .Surrender(identity, cancellationToken)
                 .ConfigureAwait(false);
 
             throw;
         }
 
-        await allocator
+        await _allocator
             .Surrender(identity, cancellationToken)
             .ConfigureAwait(false);
 

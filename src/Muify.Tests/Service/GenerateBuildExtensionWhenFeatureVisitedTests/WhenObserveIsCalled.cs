@@ -16,7 +16,7 @@ public sealed class WhenObserveIsCalled
             {
                 public global::Microsoft.AspNetCore.Builder.WebApplication BuildRegister()
                 {
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, app, nameof(app), message: "The application must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(app, message: "The application must be provided.");
 
                     var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building features.");
 
@@ -63,7 +63,7 @@ public sealed class WhenObserveIsCalled
             {
                 public global::Microsoft.AspNetCore.Builder.WebApplication BuildRegister()
                 {
-                    _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, builder, nameof(builder), message: "The application builder must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(builder, message: "The application builder must be provided.");
 
                     var app = global::Mu.Composition.WebApplicationBuilderExtensions.BuildMu(builder);
 
@@ -127,7 +127,7 @@ public sealed class WhenObserveIsCalled
                 {
                     public global::Microsoft.AspNetCore.Builder.WebApplication BuildRegister()
                     {
-                        _ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, app, nameof(app), message: "The application must be provided.");
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(app, message: "The application must be provided.");
 
                         var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException("Mu must be added before building features.");
 

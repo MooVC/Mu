@@ -1,7 +1,7 @@
 namespace Mu.Serialization;
 
 using System.Runtime.CompilerServices;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using ProtoBuf.Meta;
 using static Mu.Serialization.RuntimeTypeModelExtensions_Resources;
 
@@ -21,7 +21,7 @@ public static partial class RuntimeTypeModelExtensions
         /// <returns>The configured runtime model.</returns>
         public RuntimeTypeModel AddMu()
         {
-            _ = Guard.Against.Null(model, message: AddMuModelRequired);
+            _ = model.MustNotBeNull(message: AddMuModelRequired);
 
             lock (_sync)
             {

@@ -68,5 +68,32 @@ namespace Mu.Communications.PubSub {
                 return ResourceManager.GetString("PublishEventsAcceptedRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The channel writer for published events must be provided.
+        /// </summary>
+        internal static string ConstructorChannelRequired {
+            get {
+                return ResourceManager.GetString("ConstructorChannelRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The events to publish must not contain null entries.
+        /// </summary>
+        internal static string PublishEventRequired {
+            get {
+                return ResourceManager.GetString("PublishEventRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The events to publish must be provided.
+        /// </summary>
+        internal static string PublishEventsRequired {
+            get {
+                return ResourceManager.GetString("PublishEventsRequired", resourceCulture);
+            }
+        }
     }
 }

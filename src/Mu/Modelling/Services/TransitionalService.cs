@@ -1,10 +1,13 @@
-﻿namespace Mu.Modelling.Services;
+namespace Mu.Modelling.Services;
 
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
+using Light.GuardClauses;
+using MooVC;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence;
+using static Mu.Modelling.Services.TransitionalService_Resources;
 
 /// <summary>
 /// Executes transitional use cases by loading a target aggregate, applying the mutation, and persisting resulting facts.
@@ -20,6 +23,9 @@ public sealed class TransitionalService<TAggregate, TIdentity, TUseCase>(IRoot<T
     where TIdentity : struct
     where TUseCase : Transitional<TAggregate, TIdentity>
 {
+    private readonly IRoot<TAggregate, TUseCase> _root = root.MustNotBeNull(message: ConstructorRootRequired);
+    private readonly IWriteStore<TAggregate, TIdentity> _store = store.MustNotBeNull(message: ConstructorStoreRequired);
+
     /// <summary>
     /// Executes the transitional use case.
     /// </summary>
@@ -28,16 +34,20 @@ public sealed class TransitionalService<TAggregate, TIdentity, TUseCase>(IRoot<T
     /// <returns>The committed revision on success, or the validation failures.</returns>
     public async Task<Result<Revision>> Execute(TUseCase useCase, CancellationToken cancellationToken)
     {
-        TAggregate? aggregate = await store
+        _ = useCase.MustNotBeNull(message: ExecuteUseCaseRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        TAggregate? aggregate = await _store
             .Get(useCase.Target.Identity, useCase.Target.Revision, cancellationToken)
             .ConfigureAwait(false);
 
         if (aggregate is null || (aggregate.Revision.Number != 0 && aggregate.Revision.Number != useCase.Target.Revision))
         {
-            return new ValidationResult($"`{typeof(TAggregate)}` `{useCase.Target}` does not exist.");
+            return new ValidationResult(ExecuteTargetRequired.Format(typeof(TAggregate), useCase.Target));
         }
 
-        Result<TAggregate> updated = await root
+        Result<TAggregate> updated = await _root
             .Apply(aggregate, useCase, cancellationToken)
             .ConfigureAwait(false);
 
@@ -46,7 +56,7 @@ public sealed class TransitionalService<TAggregate, TIdentity, TUseCase>(IRoot<T
             return updated.Failures;
         }
 
-        return await store
+        return await _store
             .Save(updated.Value, useCase.Target.Identity, cancellationToken)
             .ConfigureAwait(false);
     }

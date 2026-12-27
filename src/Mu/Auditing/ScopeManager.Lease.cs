@@ -1,6 +1,8 @@
 ﻿namespace Mu.Auditing;
 
 using System;
+using Light.GuardClauses;
+using static Mu.Auditing.Lease_Resources;
 
 public partial class ScopeManager
 {
@@ -12,7 +14,7 @@ public partial class ScopeManager
 
         public Lease(State state)
         {
-            _state = state;
+            _state = state.MustNotBeNull(message: ConstructorStateRequired);
         }
 
         public void Dispose()

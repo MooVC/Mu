@@ -3,7 +3,7 @@
     <Description>PostgreSQL event storage for Mu aggregates using Marten.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Ardalis.GuardClauses" />
+    <PackageReference Include="Light.GuardClauses" />
     <PackageReference Include="Marten" />
     <ProjectReference Include="..\Mu\Mu.csproj" />
   </ItemGroup>

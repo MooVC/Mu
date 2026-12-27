@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Recognizes the service registration contract.
@@ -17,6 +19,8 @@ namespace Muify.Semantics
         /// <returns>Whether this is <c>Mu.Composition.IRegistrar</c>.</returns>
         public static bool IsRegistrar(this INamedTypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: IsRegistrarTypeRequired);
+
             INamedTypeSymbol definition = type.OriginalDefinition;
 
             return definition.MetadataName == RegistrarInterfaceMetadataName

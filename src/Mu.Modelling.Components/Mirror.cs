@@ -5,7 +5,9 @@ using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using Light.GuardClauses;
 using MooVC.Modelling;
+using static Mu.Modelling.Components.Mirror_Resources;
 using static Mu.Modelling.Options;
 
 /// <summary>
@@ -18,15 +20,21 @@ internal sealed class Mirror(IHttpClientFactory factory)
     private const string Directory = "dir";
     private const string File = "file";
 
+    private readonly IHttpClientFactory _factory = factory.MustNotBeNull(message: ConstructorFactoryRequired);
+
     /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Options instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (!instance._Value.Github.IsConfigured)
         {
             yield break;
         }
 
-        HttpClient httpClient = factory.CreateClient(nameof(Mirror));
+        HttpClient httpClient = _factory.CreateClient(nameof(Mirror));
 
         ImmutableArray<string> paths = await GetPaths(httpClient, instance._Value.Github, cancellationToken)
             .ConfigureAwait(false);

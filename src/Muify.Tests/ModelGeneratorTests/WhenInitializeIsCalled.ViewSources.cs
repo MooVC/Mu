@@ -24,6 +24,8 @@ public sealed partial class WhenInitializeIsCalled
                 {
                     public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                     {
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                         var meta = model.Add(typeof(ReadSourceView.Result), false);
 
                         meta.UseConstructor = false;
@@ -73,6 +75,8 @@ public sealed partial class WhenInitializeIsCalled
                 {
                     public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                     {
+                        _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                         var meta = model.Add(typeof(Envelope.View), false);
 
                         meta.UseConstructor = false;
@@ -111,6 +115,8 @@ public sealed partial class WhenInitializeIsCalled
             {
                 public static global::ProtoBuf.Meta.RuntimeTypeModel Bind(global::ProtoBuf.Meta.RuntimeTypeModel model)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(model, message: "The protobuf runtime model must be provided.");
+
                     var meta = model.Add(typeof(View), false);
 
                     meta.UseConstructor = false;

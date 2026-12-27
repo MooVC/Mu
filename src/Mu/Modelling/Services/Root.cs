@@ -3,9 +3,11 @@
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.Integrity;
 using Mu.Modelling.State;
+using static Mu.Modelling.Services.Root_Resources;
 
 /// <summary>
 /// Checks invariants before converting a mutation to a fact and proposing it on the aggregate.
@@ -21,16 +23,24 @@ public sealed class Root<TAggregate, TFact, TMutation>(IEnumerable<IInvariant<TA
     where TFact : Fact<TAggregate>, IConvertFrom<TFact, TMutation>
     where TMutation : Mutational
 {
+    private readonly IEnumerable<IInvariant<TAggregate, TMutation>> _invariants = invariants.MustNotBeNull(message: ConstructorInvariantsRequired);
+    private readonly IEnumerable<ITransform<TAggregate, TFact>> _transforms = transforms.MustNotBeNull(message: ConstructorTransformsRequired);
+
     /// <inheritdoc/>
     public async Task<Result<TAggregate>> Apply(TAggregate aggregate, TMutation mutation, CancellationToken cancellationToken)
     {
-        ImmutableArray<ValidationResult> failures = await invariants
+        _ = aggregate.MustNotBeNull(message: ApplyAggregateRequired);
+        _ = mutation.MustNotBeNull(message: ApplyMutationRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        ImmutableArray<ValidationResult> failures = await _invariants
             .EnforceAll(aggregate, mutation, cancellationToken)
             .ConfigureAwait(false);
 
         if (failures.Length == 0)
         {
-            return aggregate.Propose(mutation, transforms);
+            return aggregate.Propose(mutation, _transforms);
         }
 
         return failures;

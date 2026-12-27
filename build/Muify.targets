@@ -1,0 +1,34 @@
+<Project>
+  <Target Name="_MuPrepareBinder">
+    <Error Condition="'$(TargetFramework)' == ''" Text="Choose a target framework with -f before materializing a binder." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(MuBinder)', '^[\p{L}_][\p{L}\p{Nd}_]*(\.[\p{L}_][\p{L}\p{Nd}_]*)*$'))"
+           Text="Specify a type with -p:MuBinder=TypeName or -p:MuBinder=Namespace.TypeName." />
+
+    <PropertyGroup>
+      <_MuBinderType>$(MuBinder)</_MuBinderType>
+      <_MuBinderType Condition="!$(MuBinder.Contains('.')) and '$(RootNamespace)' != ''">$(RootNamespace).$(MuBinder)</_MuBinderType>
+      <_MuBinderName>$([System.Text.RegularExpressions.Regex]::Replace('$(MuBinder)', '^.*\.', ''))</_MuBinderName>
+      <_MuBinderFile>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(_MuBinderName).Binder.cs'))</_MuBinderFile>
+      <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+      <CompilerGeneratedFilesOutputPath>$(IntermediateOutputPath)muify</CompilerGeneratedFilesOutputPath>
+      <_MuBinderSource>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(CompilerGeneratedFilesOutputPath)', 'Muify', 'Muify.ModelGenerator', '$(_MuBinderType).Binder.g.cs'))</_MuBinderSource>
+    </PropertyGroup>
+
+    <Error Condition="Exists('$(_MuBinderFile)')" Text="Refusing to overwrite '$(_MuBinderFile)'." />
+
+    <!-- Request a fresh binder even if the project is up to date or the type now supplies its own. -->
+    <Delete Files="$(_MuBinderSource)" />
+    <ItemGroup>
+      <CustomAdditionalCompileOutputs Include="$(_MuBinderSource)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="MuMaterializeBinder" DependsOnTargets="_MuPrepareBinder;Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(_MuBinderSource)')" Text="Muify did not generate a binder for '$(_MuBinderType)'. Check the namespace and whether the type already implements IBinder." />
+    <!-- The shared assembly registrar also has a .Binder.g.cs hint, but only type binders add a model. -->
+    <Error Condition="!$([System.IO.File]::ReadAllText('$(_MuBinderSource)').Contains('model.Add'))" Text="Specify a type in '$(_MuBinderType)' instead of its assembly binder." />
+    <Error Condition="Exists('$(_MuBinderFile)')" Text="The file '$(_MuBinderFile)' was created during the build. Refusing to overwrite it." />
+    <Copy SourceFiles="$(_MuBinderSource)" DestinationFiles="$(_MuBinderFile)" />
+    <Message Importance="high" Text="Created '$(_MuBinderFile)'. Maintain its Protobuf field numbers in source from now on." />
+  </Target>
+</Project>

@@ -1,4 +1,4 @@
-﻿namespace Mu.Persistence;
+namespace Mu.Persistence;
 
 using Mu.Modelling.State;
 
@@ -12,12 +12,18 @@ public interface IWriteStore<TAggregate, TIdentity>
     where TIdentity : struct
 {
     /// <summary>
+    /// Gets the transaction coordinator for this store, or null when the store does not support request replay.
+    /// </summary>
+    IIdempotencyStore? Idempotency => this as IIdempotencyStore;
+
+    /// <summary>
     /// Rehydrates an aggregate instance at the requested revision.
     /// </summary>
     /// <param name="identity">The identifier of the aggregate stream.</param>
     /// <param name="revision">The highest revision to include when replaying the stream.</param>
     /// <param name="cancellationToken">A token that can cancel the operation.</param>
     /// <returns>The aggregate at the last matching revision, or <see langword="null"/> for a default identity or an empty history.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The revision is zero for a specified identity.</exception>
     Task<TAggregate?> Get(TIdentity identity, ulong revision, CancellationToken cancellationToken);
 
     /// <summary>
@@ -30,6 +36,8 @@ public interface IWriteStore<TAggregate, TIdentity>
     /// <param name="identity">The identifier of the aggregate stream.</param>
     /// <param name="cancellationToken">A token that can cancel the operation.</param>
     /// <returns>The revision after committing the batch, or the existing revision if there are no changes.</returns>
+    /// <exception cref="ArgumentNullException">The aggregate is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The identity is the default value and the aggregate has pending facts.</exception>
     /// <exception cref="StreamConcurrencyException">Another writer created the stream or changed its revision.</exception>
     Task<Revision> Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken);
 }

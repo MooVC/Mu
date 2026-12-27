@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="GetAllTypesTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="GetImplementationMetadataNameRequired" xml:space="preserve">
+    <value>The metadata name must contain at least one non-whitespace character.</value>
+  </data>
+  <data name="GetImplementationQualifierRequired" xml:space="preserve">
+    <value>The namespace qualifier must contain at least one non-whitespace character.</value>
+  </data>
+  <data name="GetImplementationRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetInvariantsRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetOptionsRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetRootRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="GetTransformsRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
+  <data name="HasAggregateBaseDefinitionRequired" xml:space="preserve">
+    <value>The unit definition must be provided.</value>
+  </data>
+  <data name="HasApplicationExtensionCompilationRequired" xml:space="preserve">
+    <value>The compilation must be provided.</value>
+  </data>
+  <data name="HasApplicationExtensionNameRequired" xml:space="preserve">
+    <value>The method name must be provided.</value>
+  </data>
+  <data name="HasApplicationExtensionReceiverRequired" xml:space="preserve">
+    <value>The receiver type name must contain at least one non-whitespace character.</value>
+  </data>
+  <data name="HasBinderTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="HasConstructorsTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="HasContainerExtensionNameRequired" xml:space="preserve">
+    <value>The method name must contain at least one non-whitespace character.</value>
+  </data>
+  <data name="HasOptionsBaseOptionsRequired" xml:space="preserve">
+    <value>The options type must be provided.</value>
+  </data>
+  <data name="HasRegistrarTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsAllocatorTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsBinderTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsComparableToComparedTypeRequired" xml:space="preserve">
+    <value>The type to compare against must be provided.</value>
+  </data>
+  <data name="IsComparableToSymbolRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsInvariantTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsRegistrarTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+  <data name="IsTransformTypeRequired" xml:space="preserve">
+    <value>The type symbol must be provided.</value>
+  </data>
+</root>

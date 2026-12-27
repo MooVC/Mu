@@ -21,4 +21,7 @@
   <data name="ApplyInstanceRequired" xml:space="preserve">
     <value>The transform for `{0}` and `{1}` could not be created.</value>
   </data>
+  <data name="ConstructorProviderRequired" xml:space="preserve">
+    <value>The service provider that resolves transforms must be provided.</value>
+  </data>
 </root>

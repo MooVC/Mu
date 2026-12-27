@@ -3,8 +3,10 @@ namespace Muify.Semantics
     using System;
     using System.Collections.Immutable;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Discovers transformations for an aggregate and fact pair.
@@ -20,6 +22,8 @@ namespace Muify.Semantics
         /// <returns>The matching types in ordinal name order.</returns>
         public static ImmutableArray<Qualification> GetTransforms(this INamedTypeSymbol request, ITypeSymbol aggregate, ITypeSymbol fact)
         {
+            _ = request.MustNotBeNull(message: GetTransformsRequestRequired);
+
             return request
                 .ContainingNamespace
                 .GetAllTypes()

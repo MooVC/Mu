@@ -27,4 +27,13 @@
   <data name="SelectFailureRequired" xml:space="preserve">
     <value>The selector for an unsuccessful result must be provided.</value>
   </data>
+  <data name="ImplicitFailureItemRequired" xml:space="preserve">
+    <value>The validation failures must not contain null entries.</value>
+  </data>
+  <data name="ImplicitFailureRequired" xml:space="preserve">
+    <value>A validation failure must be provided.</value>
+  </data>
+  <data name="ImplicitValueRequired" xml:space="preserve">
+    <value>A successful result must have a value.</value>
+  </data>
 </root>

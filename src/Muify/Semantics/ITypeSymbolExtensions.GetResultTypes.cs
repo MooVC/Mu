@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Traverses the output types referenced by a feature.
@@ -15,6 +17,8 @@ namespace Muify.Semantics
         /// <returns>Eligible output types defined in the request assembly or providing their own binder.</returns>
         public static IEnumerable<ITypeSymbol> GetResultTypes(this ITypeSymbol request)
         {
+            _ = request.MustNotBeNull(message: GetResultTypesRequestRequired);
+
             INamedTypeSymbol result = request.GetResultType();
 
             if (result is null)

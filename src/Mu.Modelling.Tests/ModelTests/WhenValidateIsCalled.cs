@@ -13,6 +13,19 @@ public sealed class WhenValidateIsCalled
     private const string ModelNameValue = "Model";
 
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedModel()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Model.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenUndefinedThenValidationIsSkipped()
     {
         // Arrange

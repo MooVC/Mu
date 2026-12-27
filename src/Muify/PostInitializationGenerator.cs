@@ -1,10 +1,12 @@
 namespace Muify
 {
     using System.Text;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.Text;
     using Muify.Domain;
     using Muify.Service;
+    using static Muify.PostInitializationGenerator_Resources;
 
     /// <summary>
     /// Adds the embedded marker attributes Muify uses to recognize units, identities and feature requests.
@@ -25,6 +27,8 @@ namespace Muify
         /// <inheritdoc/>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
+            _ = context.MustNotBeDefault(message: InitializeContextRequired);
+
             context.RegisterPostInitializationOutput(Generate);
         }
 

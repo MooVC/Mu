@@ -15,7 +15,19 @@
   <data name="ObserveContextRequired" xml:space="preserve">
     <value>The HTTP context must be provided.</value>
   </data>
+  <data name="ObserveFeatureRequired" xml:space="preserve">
+    <value>The feature must be provided.</value>
+  </data>
+  <data name="ObserveManagerRequired" xml:space="preserve">
+    <value>The audit scope manager must be provided.</value>
+  </data>
+  <data name="ObserveMediatorRequired" xml:space="preserve">
+    <value>The mediator must be provided.</value>
+  </data>
   <data name="ObserveRequestRequired" xml:space="preserve">
     <value>The request must be provided.</value>
+  </data>
+  <data name="ObserveScribeRequired" xml:space="preserve">
+    <value>The trace scribe must be provided.</value>
   </data>
 </root>

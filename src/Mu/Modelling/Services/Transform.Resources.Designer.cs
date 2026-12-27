@@ -68,5 +68,32 @@ namespace Mu.Modelling.Services {
                 return ResourceManager.GetString("ApplyFactTypeRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The aggregate to transform must be provided.
+        /// </summary>
+        internal static string ApplyAggregateRequired {
+            get {
+                return ResourceManager.GetString("ApplyAggregateRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The fact to apply must be provided.
+        /// </summary>
+        internal static string ApplyFactRequired {
+            get {
+                return ResourceManager.GetString("ApplyFactRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The transforms to apply must be provided.
+        /// </summary>
+        internal static string ConstructorTransformsRequired {
+            get {
+                return ResourceManager.GetString("ConstructorTransformsRequired", resourceCulture);
+            }
+        }
     }
 }

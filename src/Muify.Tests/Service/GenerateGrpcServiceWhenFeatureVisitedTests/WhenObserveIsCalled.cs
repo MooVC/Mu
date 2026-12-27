@@ -17,8 +17,6 @@ public sealed class WhenObserveIsCalled
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
-            using Ardalis.GuardClauses;
-
             partial class RegisterService
             {
                 public static partial class Grpc
@@ -29,19 +27,31 @@ public sealed class WhenObserveIsCalled
                         global::Mu.Communications.Tracing.IScribe scribe)
                         : IRegisterService.IGrpc
                     {
+                        private readonly global::Mu.Auditing.IScopeManager _manager = global::Light.GuardClauses.Check.MustNotBeNull(
+                            manager,
+                            message: "The audit scope manager must be provided.");
+
+                        private readonly global::Mu.Communications.Mediation.IMediator _mediator = global::Light.GuardClauses.Check.MustNotBeNull(
+                            mediator,
+                            message: "The mediator must be provided.");
+
+                        private readonly global::Mu.Communications.Tracing.IScribe _scribe = global::Light.GuardClauses.Check.MustNotBeNull(
+                            scribe,
+                            message: "The trace scribe must be provided.");
+
                         public async global::System.Threading.Tasks.ValueTask<global::Mu.Result<global::MooVC.Testing.Mechanics.Car.Registration>> Register(
                             global::MooVC.Testing.Mechanics.Car.Register.Register register,
                             global::ProtoBuf.Grpc.CallContext context = default)
                         {
-                            _ = global::Ardalis.GuardClauses.Guard.Against.Null(register, message: "The request must be provided.");
+                            _ = global::Light.GuardClauses.Check.MustNotBeNull(register, message: "The request must be provided.");
 
                             global::Mu.Communications.Tracing.Ledger ledger = global::Mu.Communications.Tracing.CallContextExtensions.ToLedger(context, register);
 
-                            using (manager.Begin(global::Mu.Auditing.Scope.External))
+                            using (_manager.Begin(global::Mu.Auditing.Scope.External))
                             {
-                                using (scribe.Set(ledger))
+                                using (_scribe.Set(ledger))
                                 {
-                                    return await mediator
+                                    return await _mediator
                                         .Execute<global::MooVC.Testing.Mechanics.Car.Register.Register, global::MooVC.Testing.Mechanics.Car.Registration>(
                                             register,
                                             context.CancellationToken)

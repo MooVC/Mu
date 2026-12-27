@@ -1,9 +1,11 @@
 namespace Mu.Communications.Ipc.WebApi.Composition;
 
-using Ardalis.GuardClauses;
+using System.Net;
+using Light.GuardClauses;
 using Mu.Composition;
 using Mu.Configuration;
 using SimpleInjector;
+using static Light.GuardClauses.Range;
 using static Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions_Resources;
 using OptionsFactory = Microsoft.Extensions.Options.Options;
 
@@ -21,9 +23,9 @@ public static partial class ContainerExtensions
         public Container RegisterWebApiHost<TService>(Hosted.WebApiOptions options)
             where TService : class
         {
-            _ = Guard.Against.Null(container, message: RegisterWebApiHostContainerRequired);
-            _ = Guard.Against.Null(options, message: RegisterWebApiHostOptionsRequired);
-            _ = Guard.Against.OutOfRange(options.Port, nameof(options), 0, 65535, message: RegisterWebApiHostPortInvalid);
+            _ = container.MustNotBeNull(message: RegisterWebApiHostContainerRequired);
+            _ = options.MustNotBeNull(message: RegisterWebApiHostOptionsRequired);
+            _ = options.Port.MustBeIn(InclusiveBetween(IPEndPoint.MinPort, IPEndPoint.MaxPort), message: RegisterWebApiHostPortInvalid);
 
             if (options.MaxRequestBodySize < 0)
             {

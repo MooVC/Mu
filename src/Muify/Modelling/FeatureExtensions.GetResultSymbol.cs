@@ -1,7 +1,9 @@
 namespace Muify.Modelling
 {
+    using Light.GuardClauses;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
+    using static Muify.Modelling.FeatureExtensions_Resources;
     using Feature = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Features.Feature;
 
     /// <summary>
@@ -16,6 +18,8 @@ namespace Muify.Modelling
         /// <returns>The nested result record for a query or explicit result, otherwise the new identity for creation or the revision for a transition.</returns>
         public static Symbol GetResultSymbol(this Feature feature)
         {
+            _ = feature.MustNotBeNull(message: GetResultSymbolFeatureRequired);
+
             if (feature._Value.Results.Length > 0 || !feature._Value.Type.IsMutational)
             {
                 return (Name: $"{feature._Value.Name}.Result", Qualifier: feature.Namespace);

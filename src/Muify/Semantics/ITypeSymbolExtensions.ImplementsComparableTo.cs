@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Checks whether an operand supports ordering.
@@ -16,6 +18,9 @@ namespace Muify.Semantics
         /// <returns>Whether the type implements <c>IComparable</c> for that operand.</returns>
         public static bool ImplementsComparableTo(this ITypeSymbol symbol, ITypeSymbol comparedType)
         {
+            _ = symbol.MustNotBeNull(message: ImplementsComparableToSymbolRequired);
+            _ = comparedType.MustNotBeNull(message: ImplementsComparableToComparedTypeRequired);
+
             return symbol is INamedTypeSymbol named
                 && named.AllInterfaces.Any(@interface => @interface.IsComparableTo(comparedType));
         }

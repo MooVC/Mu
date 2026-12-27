@@ -27,16 +27,22 @@ public sealed class WhenObserveIsCalled
                 public ValueTask<Registration> Allocate<TUseCase>(TUseCase useCase, CancellationToken cancellationToken)
                     where TUseCase : UseCase
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(useCase, message: "The use case must be provided.");
+
                     throw new NotImplementedException();
                 }
 
                 public ValueTask Confirm(Registration identity, CancellationToken cancellationToken)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeDefault(identity, message: "The identity to confirm must not be the default value.");
+
                     return ValueTask.CompletedTask;
                 }
 
                 public ValueTask Surrender(Registration identity, CancellationToken cancellationToken)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeDefault(identity, message: "The identity to surrender must not be the default value.");
+
                     return ValueTask.CompletedTask;
                 }
             }

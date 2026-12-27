@@ -3,11 +3,13 @@ namespace Muify.Serialization
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Service;
     using Muify.Syntax.CSharp;
+    using static Muify.Serialization.GenerateBinderWhenSharedAssemblyVisited_Resources;
 
     /// <summary>
     /// Generates an assembly binder that registers serialization mappings for shared types.
@@ -27,6 +29,8 @@ namespace Muify.Serialization
         /// <returns>The registration statements in deterministic order, or an empty snippet when there are no binders.</returns>
         public static Snippet GetApplicationRegistrations(IEnumerable<Qualification> binders)
         {
+            _ = binders.MustNotBeNull(message: GetApplicationRegistrationsBindersRequired);
+
             string[] registrations = binders
                 .Distinct()
                 .OrderBy(binder => Configuration.Render((Symbol)binder), StringComparer.Ordinal)
@@ -41,6 +45,8 @@ namespace Muify.Serialization
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
+            _ = metadata.MustNotBeNull(message: ObserveMetadataRequired);
+
             if (!metadata._Value.IsSharedProject || metadata._Value.HasBinder)
             {
                 yield break;

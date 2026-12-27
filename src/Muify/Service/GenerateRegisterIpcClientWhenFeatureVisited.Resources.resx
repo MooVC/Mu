@@ -21,4 +21,7 @@
   <data name="ObserveIpcNotSupported" xml:space="preserve">
     <value>The configured IPC transport is not supported.</value>
   </data>
+  <data name="ObserveFeatureRequired" xml:space="preserve">
+    <value>The feature must be provided.</value>
+  </data>
 </root>

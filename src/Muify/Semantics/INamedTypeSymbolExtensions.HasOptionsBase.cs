@@ -1,6 +1,8 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.INamedTypeSymbolExtensions_Resources;
 
     /// <content>
     /// Recognizes configuration options by inheritance.
@@ -14,6 +16,8 @@ namespace Muify.Semantics
         /// <returns>Whether the class derives from <c>Mu.Configuration.Options</c>.</returns>
         public static bool HasOptionsBase(this INamedTypeSymbol options)
         {
+            _ = options.MustNotBeNull(message: HasOptionsBaseOptionsRequired);
+
             INamedTypeSymbol current = options.BaseType;
 
             while (current is object)

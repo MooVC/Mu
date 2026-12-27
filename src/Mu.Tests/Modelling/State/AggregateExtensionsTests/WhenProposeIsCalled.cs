@@ -1,5 +1,6 @@
 namespace Mu.Modelling.State.AggregateExtensionsTests;
 
+using Mu.Modelling.Services;
 using Mu.Testing;
 
 public sealed class WhenProposeIsCalled
@@ -23,44 +24,20 @@ public sealed class WhenProposeIsCalled
     }
 
     [Test]
-    public async Task GivenNullAggregateThenThrowsArgumentNullException()
+    [Arguments("aggregate")]
+    [Arguments("fact")]
+    [Arguments("transforms")]
+    public async Task GivenMissingInputThenIdentifiesTheArgument(string missing)
     {
         // Arrange
-        TestData.TestAggregate aggregate = default!;
-        var fact = new TestData.TestFact();
+        TestData.TestAggregate aggregate = missing == nameof(aggregate) ? default! : TestData.CreateAggregate();
+        TestData.TestFact fact = missing == nameof(fact) ? default! : new();
+        ITransform<TestData.TestAggregate, TestData.TestFact>[] transforms = missing == nameof(transforms) ? default! : [];
 
         // Act
-        Exception? exception = Capture(() => _ = aggregate.Propose(fact));
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = aggregate.Propose(fact, transforms));
 
         // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    [Test]
-    public async Task GivenNullFactThenThrowsArgumentNullException()
-    {
-        // Arrange
-        TestData.TestAggregate aggregate = TestData.CreateAggregate();
-        TestData.TestFact fact = default!;
-
-        // Act
-        Exception? exception = Capture(() => _ = aggregate.Propose(fact));
-
-        // Assert
-        _ = await Assert.That(exception).IsTypeOf<ArgumentNullException>();
-    }
-
-    private static Exception? Capture(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
-
-        return default;
+        _ = await Assert.That(error.ParamName).IsEqualTo(missing);
     }
 }

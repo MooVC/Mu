@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Channels;
+using Light.GuardClauses;
 using MooVC;
 using Mu.Communications.Messaging;
 using static Mu.Communications.PubSub.InMemoryPublisher_Resources;
@@ -14,11 +15,20 @@ using static Mu.Communications.PubSub.InMemoryPublisher_Resources;
 public sealed class InMemoryPublisher(ChannelWriter<Event> channel)
     : IPublisher
 {
+    private readonly ChannelWriter<Event> _channel = channel.MustNotBeNull(message: ConstructorChannelRequired);
+
     /// <inheritdoc/>
     /// <exception cref="InvalidOperationException">The channel rejected one or more events.</exception>
     public Task Publish(CancellationToken cancellationToken, params IEnumerable<Event> events)
     {
-        string failures = string.Join(Environment.NewLine, events.Where(@event => !channel.TryWrite(@event)));
+        _ = events.MustNotBeNull(message: PublishEventsRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        events = events as Event[] ?? events.ToArray();
+        _ = events.MustNotContainNull(message: PublishEventRequired);
+
+        string failures = string.Join(Environment.NewLine, events.Where(@event => !_channel.TryWrite(@event)));
 
         if (!string.IsNullOrEmpty(failures))
         {

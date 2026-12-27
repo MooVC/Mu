@@ -1,5 +1,8 @@
 ﻿namespace Mu.Modelling
 {
+    using Light.GuardClauses;
+    using static Mu.Modelling.MutationalExtensions_Resources;
+
     /// <content>Configures transitions on existing aggregates.</content>
     public static partial class MutationalExtensions
     {
@@ -10,7 +13,7 @@
         /// <returns>A transitional mutation.</returns>
         public static Mutational IsTransitional(this Mutational mutational)
         {
-            return mutational.OfType(Mutational.Kinds.Transitional);
+            return mutational.MustNotBeNull(message: IsTransitionalMutationalRequired).OfType(Mutational.Kinds.Transitional);
         }
     }
 }

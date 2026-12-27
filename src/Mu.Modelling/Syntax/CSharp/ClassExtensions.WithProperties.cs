@@ -1,8 +1,8 @@
-﻿namespace Mu.Modelling.Syntax.CSharp
+namespace Mu.Modelling.Syntax.CSharp
 {
     using System.Collections.Generic;
     using System.Linq;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.ClassExtensions_Resources;
@@ -19,12 +19,12 @@
         /// <returns>The class with the additional properties.</returns>
         public static Class WithProperties(this Class @class, IEnumerable<Attribute> attributes)
         {
-            _ = Guard.Against.Null(@class, message: WithPropertiesClassRequired);
-            _ = Guard.Against.Null(attributes, message: WithPropertiesAttributesRequired);
+            _ = @class.MustNotBeNull(message: WithPropertiesClassRequired);
+            _ = attributes.MustNotBeNull(message: WithPropertiesAttributesRequired);
 
             return @class.Enumerate(
                 (attribute, subject) => subject.WithProperties(property => property.From(attribute)),
-                attributes.OrderBy(attribute => attribute.Name));
+                attributes.OrderBy(attribute => attribute.MustNotBeNull(message: WithPropertiesAttributeRequired).Name));
         }
     }
 }

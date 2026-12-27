@@ -1,7 +1,7 @@
-﻿namespace Mu.Modelling.Components.Syntax.CSharp
+namespace Mu.Modelling.Components.Syntax.CSharp
 {
     using System.ComponentModel;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.StructExtensions_Resources;
@@ -19,8 +19,8 @@
         /// <returns>The updated struct, or the original declaration for an empty description.</returns>
         public static Struct DescribedAs(this Struct @struct, Description description)
         {
-            _ = Guard.Against.Null(@struct, message: DescribedAsStructRequired);
-            _ = Guard.Against.Null(description, message: DescribedAsDescriptionRequired);
+            _ = @struct.MustNotBeNull(message: DescribedAsStructRequired);
+            _ = description.MustNotBeNull(message: DescribedAsDescriptionRequired);
 
             return @struct.ForkOn(
                 _ => description.IsUndescribed,

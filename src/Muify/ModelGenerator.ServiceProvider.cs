@@ -2,11 +2,13 @@ namespace Muify
 {
     using System;
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using Mu.Modelling;
     using Muify.Domain;
     using Muify.Hosting;
     using Muify.Serialization;
     using Muify.Service;
+    using static Muify.ServiceProvider_Resources;
     using AreaComponent = Mu.Modelling.Model.Graph.Areas.Area.Components.Component;
     using Feature = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Features.Feature;
     using FeatureReference = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Features.Feature.Metadata.References.Poco;
@@ -114,6 +116,8 @@ namespace Muify
             /// <inheritdoc />
             public object GetService(Type serviceType)
             {
+                _ = serviceType.MustNotBeNull(message: GetServiceServiceTypeRequired);
+
                 if (_services.TryGetValue(serviceType, out object service))
                 {
                     return service;

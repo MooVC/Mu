@@ -3,8 +3,10 @@ namespace Mu.Modelling.Components;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using Light.GuardClauses;
 using MooVC.Modelling;
 using MooVC.Syntax;
+using static Mu.Modelling.Components.Solution_Resources;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 using ModellingFeature = Mu.Modelling.Feature;
 
@@ -17,6 +19,8 @@ internal sealed class Solution
     /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
         cancellationToken.ThrowIfCancellationRequested();
 
         Model model = instance._Root;
@@ -56,6 +60,7 @@ internal sealed class Solution
         foreach (Area area in areas._Value)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
             Qualifier areaNamespace = modelNamespace.Append(area.Name);
 
             yield return areaNamespace;
@@ -63,6 +68,7 @@ internal sealed class Solution
             foreach (Unit unit in area.Units)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
                 Qualifier unitNamespace = areaNamespace.Append(unit.Name);
 
                 yield return unitNamespace;

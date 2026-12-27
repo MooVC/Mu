@@ -1,8 +1,10 @@
 ﻿namespace Muify.Syntax.CSharp
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
     using Muify.Semantics;
+    using static Muify.Syntax.CSharp.AttributeExtensions_Resources;
 
     /// <summary>
     /// Converts Roslyn property declarations into model attributes.
@@ -17,6 +19,9 @@
         /// <returns>The populated attribute.</returns>
         public static Attribute From(this Attribute attribute, IPropertySymbol property)
         {
+            _ = attribute.MustNotBeNull(message: FromAttributeRequired);
+            _ = property.MustNotBeNull(message: FromPropertyRequired);
+
             return attribute
                 .Named(property.Name)
                 .OfType(property.Type.ToSyntax());

@@ -50,6 +50,50 @@ try {
     dotnet run --project $generate --no-restore --disable-build-servers "-p:MuVersion=$Version" -- $workspace.FullName
     dotnet restore $solution @restore
     dotnet build $solution --no-restore --disable-build-servers -warnaserror -m:1
+
+    # Start from an up-to-date build and take ownership of the published Rename mapping.
+    $rename = Join-Path $workspace.FullName 'src/Acme.Bank.Customers.Account.Rename'
+    $project = Join-Path $rename 'Acme.Bank.Customers.Account.Rename.csproj'
+    $binder = Join-Path $rename 'Rename.Binder.cs'
+    $materialize = @('build', $project, '--no-restore', '--disable-build-servers', '-warnaserror', '-m:1', '-t:MuMaterializeBinder')
+    dotnet @materialize -p:MuBinder=Rename
+
+    $original = [IO.File]::ReadAllText($binder)
+    if (!$original.Contains('meta.Add(4, "DisplayName");') -or !$original.Contains('meta.Add(5, "Target");')) {
+        throw 'Unexpected field numbers in the materialized Rename binder.'
+    }
+
+    # Address sorts before DisplayName. Give it a new tag without shifting DisplayName or Target.
+    $updated = $original.Replace('return model;', 'meta.Add(6, nameof(Address));' + [Environment]::NewLine + '        return model;')
+    [IO.File]::WriteAllText($binder, $updated)
+    @"
+#nullable enable
+namespace Acme.Bank.Customers.Account.Rename;
+
+public sealed partial record Rename
+{
+    public string? Address { get; init; }
+}
+"@ | Set-Content -LiteralPath "$rename/Rename.Address.cs" -Encoding utf8
+
+    dotnet build $solution --no-restore --disable-build-servers -warnaserror -m:1
+
+    # Repeating the command with a fully qualified name must preserve the developer's edits.
+    & {
+        $PSNativeCommandUseErrorActionPreference = $false
+        $output = dotnet @materialize -p:MuBinder=Acme.Bank.Customers.Account.Rename.Rename 2>&1
+        if ($LASTEXITCODE -eq 0 -or !($output -match 'Refusing to overwrite') -or [IO.File]::ReadAllText($binder) -cne $updated) {
+            throw "Expected Muify to protect the edited binder. $output"
+        }
+
+        # A custom filename must not let an old compiler output reintroduce a duplicate binder.
+        Rename-Item -LiteralPath $binder -NewName 'Rename.Serialization.cs'
+        $output = dotnet @materialize -p:MuBinder=Acme.Bank.Customers.Account.Rename.Rename 2>&1
+        if ($LASTEXITCODE -eq 0 -or !($output -match 'Muify did not generate a binder') -or (Test-Path -LiteralPath $binder)) {
+            throw "Expected Muify to recognize the renamed partial binder. $output"
+        }
+    }
+
     dotnet restore $verify @restore
     dotnet run --project $verify --no-restore --disable-build-servers -p:BuildInParallel=false
 }

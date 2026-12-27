@@ -1,7 +1,7 @@
 ﻿namespace Mu.Modelling.Syntax.CSharp
 {
     using System.ComponentModel;
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.PropertyExtensions_Resources;
@@ -19,8 +19,8 @@
         /// <returns>The updated property, or the original declaration for an empty description.</returns>
         public static Property DescribedAs(this Property property, Description description)
         {
-            _ = Guard.Against.Null(property, message: DescribedAsPropertyRequired);
-            _ = Guard.Against.Null(description, message: DescribedAsDescriptionRequired);
+            _ = property.MustNotBeNull(message: DescribedAsPropertyRequired);
+            _ = description.MustNotBeNull(message: DescribedAsDescriptionRequired);
 
             return property.ForkOn(
                 _ => description.IsUndescribed,

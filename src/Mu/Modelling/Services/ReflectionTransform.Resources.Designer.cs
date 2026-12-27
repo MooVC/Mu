@@ -86,5 +86,14 @@ namespace Mu.Modelling.Services {
                 return ResourceManager.GetString("ApplyInstanceRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The service provider that resolves transforms must be provided.
+        /// </summary>
+        internal static string ConstructorProviderRequired {
+            get {
+                return ResourceManager.GetString("ConstructorProviderRequired", resourceCulture);
+            }
+        }
     }
 }

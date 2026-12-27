@@ -1,11 +1,13 @@
 namespace Muify.Domain
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Domain.GenerateBinderWhenComponentVisited_Resources;
     using Attribute = Mu.Modelling.Attribute;
 
     /// <summary>
@@ -18,12 +20,16 @@ namespace Muify.Domain
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
+            _ = component.MustNotBeNull(message: ObserveComponentRequired);
+
             return Generate(component._Value, component.Namespace);
         }
 
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
+            _ = component.MustNotBeNull(message: ObserveComponentRequired);
+
             return Generate(component._Value, component.Namespace);
         }
 

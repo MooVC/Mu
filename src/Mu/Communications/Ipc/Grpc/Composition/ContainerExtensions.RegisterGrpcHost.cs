@@ -2,13 +2,15 @@ namespace Mu.Communications.Ipc.Grpc.Composition;
 
 using System;
 using System.Diagnostics.CodeAnalysis;
-using Ardalis.GuardClauses;
+using System.Net;
 using global::Grpc.AspNetCore.Server;
+using Light.GuardClauses;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Mu.Composition;
 using Mu.Configuration;
 using SimpleInjector;
+using static Light.GuardClauses.Range;
 using static Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions_Resources;
 using OptionsFactory = Microsoft.Extensions.Options.Options;
 
@@ -26,8 +28,9 @@ public static partial class ContainerExtensions
         public Container RegisterGrpcHost<TService>(Hosted.GrpcOptions options)
             where TService : class
         {
-            _ = Guard.Against.Null(container, message: RegisterGrpcHostContainerRequired);
-            _ = Guard.Against.Null(options, message: RegisterGrpcHostOptionsRequired);
+            _ = container.MustNotBeNull(message: RegisterGrpcHostContainerRequired);
+            _ = options.MustNotBeNull(message: RegisterGrpcHostOptionsRequired);
+            _ = options.Port.MustBeIn(InclusiveBetween(IPEndPoint.MinPort, IPEndPoint.MaxPort), message: RegisterGrpcHostPortInvalid);
 
             var settings = new GrpcServiceOptions<TService>
             {

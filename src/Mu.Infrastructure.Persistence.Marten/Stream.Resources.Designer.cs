@@ -70,15 +70,6 @@ namespace Mu.Infrastructure.Persistence.Marten {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The stream category must be provided..
-        /// </summary>
-        internal static string ConstructorCategoryRequired {
-            get {
-                return ResourceManager.GetString("ConstructorCategoryRequired", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Specify a unique stable name for each concrete fact type belonging to this aggregate..
         /// </summary>
         internal static string ConstructorFactTypesInvalid {
@@ -115,6 +106,33 @@ namespace Mu.Infrastructure.Persistence.Marten {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The callback that executes the mutation must be provided..
+        /// </summary>
+        internal static string ExecuteCallbackRequired {
+            get {
+                return ResourceManager.GetString("ExecuteCallbackRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An idempotent operation cannot start another idempotent operation on the same stream..
+        /// </summary>
+        internal static string ExecuteNestedOperationInvalid {
+            get {
+                return ResourceManager.GetString("ExecuteNestedOperationInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The idempotency request must be provided..
+        /// </summary>
+        internal static string ExecuteRequestRequired {
+            get {
+                return ResourceManager.GetString("ExecuteRequestRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The stream contains an invalid Mu event at revision {0}..
         /// </summary>
         internal static string FindInvalidEvent {
@@ -147,6 +165,24 @@ namespace Mu.Infrastructure.Persistence.Marten {
         internal static string InitiateFactsRequired {
             get {
                 return ResourceManager.GetString("InitiateFactsRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The mutation callback must return a result..
+        /// </summary>
+        internal static string InvokeResultRequired {
+            get {
+                return ResourceManager.GetString("InvokeResultRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The stored events to replay must be provided..
+        /// </summary>
+        internal static string ReadRowsRequired {
+            get {
+                return ResourceManager.GetString("ReadRowsRequired", resourceCulture);
             }
         }
 
@@ -192,15 +228,6 @@ namespace Mu.Infrastructure.Persistence.Marten {
         internal static string WriteFactTypeUnregistered {
             get {
                 return ResourceManager.GetString("WriteFactTypeUnregistered", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to A stream identity must be non-default and round-trip through JSON serialization..
-        /// </summary>
-        internal static string WriteIdentityInvalid {
-            get {
-                return ResourceManager.GetString("WriteIdentityInvalid", resourceCulture);
             }
         }
     }

@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
     using System;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Identifies serializable output properties.
@@ -15,6 +17,8 @@ namespace Muify.Semantics
         /// <returns>The result properties, or an empty array when there is no result record.</returns>
         public static IPropertySymbol[] GetResults(this ITypeSymbol request)
         {
+            _ = request.MustNotBeNull(message: GetResultsRequestRequired);
+
             INamedTypeSymbol result = request.GetResultType();
 
             if (result is null)

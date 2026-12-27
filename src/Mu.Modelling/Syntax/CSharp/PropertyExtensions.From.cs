@@ -1,6 +1,6 @@
 ﻿namespace Mu.Modelling.Syntax.CSharp
 {
-    using Ardalis.GuardClauses;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.PropertyExtensions_Resources;
@@ -18,8 +18,8 @@
         /// <returns>The configured property declaration.</returns>
         public static Property From(this Property property, Attribute attribute)
         {
-            _ = Guard.Against.Null(property, message: FromPropertyRequired);
-            _ = Guard.Against.Null(attribute, message: FromAttributeRequired);
+            _ = property.MustNotBeNull(message: FromPropertyRequired);
+            _ = attribute.MustNotBeNull(message: FromAttributeRequired);
 
             return property
                 .DescribedAs(attribute.Description)
@@ -36,8 +36,8 @@
         /// <returns>The configured property with a Pascal-cased name.</returns>
         public static Property From(this Property property, Parameter parameter)
         {
-            _ = Guard.Against.Null(property, message: FromPropertyRequired);
-            _ = Guard.Against.Null(parameter, message: FromParameterRequired);
+            _ = property.MustNotBeNull(message: FromPropertyRequired);
+            _ = parameter.MustNotBeNull(message: FromParameterRequired);
 
             return property
                 .DescribedAs(parameter.Description)

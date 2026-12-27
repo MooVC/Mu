@@ -1,6 +1,6 @@
 namespace Mu.Communications.Mediation.Composition;
 
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using Mu.Communications.Mediation.Configuration;
 using Mu.Configuration;
@@ -21,8 +21,8 @@ public static partial class ContainerExtensions
         /// <returns>The container.</returns>
         public Container RegisterMediator(IConfiguration configuration)
         {
-            _ = Guard.Against.Null(container, message: RegisterMediatorContainerRequired);
-            _ = Guard.Against.Null(configuration, message: RegisterMediatorConfigurationRequired);
+            _ = container.MustNotBeNull(message: RegisterMediatorContainerRequired);
+            _ = configuration.MustNotBeNull(message: RegisterMediatorConfigurationRequired);
 
             MediationOptions? options = configuration
                 .GetSection<MediationOptions>()
@@ -38,7 +38,7 @@ public static partial class ContainerExtensions
         /// <returns>The container.</returns>
         public Container RegisterMediator(MediationOptions? options = default)
         {
-            _ = Guard.Against.Null(container, message: RegisterMediatorContainerRequired);
+            _ = container.MustNotBeNull(message: RegisterMediatorContainerRequired);
 
             options ??= MediationOptions.Default;
 

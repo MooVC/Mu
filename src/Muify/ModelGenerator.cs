@@ -4,10 +4,12 @@ namespace Muify
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.Text;
     using Mu.Modelling;
     using Muify.Semantics;
+    using static Muify.ModelGenerator_Resources;
 
     /// <summary>
     /// Generates C# source from the Mu model inferred from a project and its references.
@@ -21,6 +23,8 @@ namespace Muify
         /// <inheritdoc />
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
+            _ = context.MustNotBeDefault(message: InitializeContextRequired);
+
             IncrementalValueProvider<string> namespaces = context.AnalyzerConfigOptionsProvider.Select((provider, _) =>
                 provider.GlobalOptions.TryGetValue("build_property.RootNamespace", out string rootNamespace) ? rootNamespace : string.Empty);
 

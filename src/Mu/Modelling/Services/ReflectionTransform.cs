@@ -3,7 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Ardalis.GuardClauses;
+using Light.GuardClauses;
 using MooVC;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
@@ -22,16 +22,17 @@ public sealed class ReflectionTransform<TAggregate>(IServiceProvider provider)
     private static readonly Type _enumerable = typeof(IEnumerable<>);
     private static readonly Type _transform = typeof(ITransform<,>);
     private static readonly Type _wrapper = typeof(Transform<,>);
+    private readonly IServiceProvider _provider = provider.MustNotBeNull(message: ConstructorProviderRequired);
 
     /// <inheritdoc/>
     public TAggregate Apply(TAggregate aggregate, Fact fact)
     {
-        _ = Guard.Against.Null(aggregate, message: ApplyAggregateRequired.Format(typeof(TAggregate)));
-        _ = Guard.Against.Null(fact, message: ApplyFactRequired.Format(typeof(TAggregate)));
+        _ = aggregate.MustNotBeNull(message: ApplyAggregateRequired.Format(typeof(TAggregate)));
+        _ = fact.MustNotBeNull(message: ApplyFactRequired.Format(typeof(TAggregate)));
 
         Type type = fact.GetType();
         Type transform = _transform.MakeGenericType(_aggregate, type);
-        object? matches = provider.GetService(_enumerable.MakeGenericType(transform));
+        object? matches = _provider.GetService(_enumerable.MakeGenericType(transform));
 
         if (matches is not IEnumerable transforms)
         {

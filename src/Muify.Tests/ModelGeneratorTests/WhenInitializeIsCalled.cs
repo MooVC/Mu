@@ -69,6 +69,9 @@ public sealed partial class WhenInitializeIsCalled
                     global::MooVC.Testing.Modelling.Account.Account aggregate,
                     global::MooVC.Testing.Modelling.Account.Open.Opened fact)
                 {
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(aggregate, message: "The aggregate to update must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(fact, message: "The fact to apply must be provided.");
+
                     return aggregate with
                     {
                         Owner = fact.Owner,

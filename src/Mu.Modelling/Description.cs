@@ -1,10 +1,10 @@
 ﻿namespace Mu.Modelling
 {
-    using Ardalis.GuardClauses;
     using Fluentify;
+    using Light.GuardClauses;
     using Monify;
     using MooVC.Syntax;
-    using MooVC.Syntax.Validation;
+    using static Mu.Modelling.Description_Resources;
 
     /// <summary>
     /// Holds descriptive text for a model element or generated declaration.
@@ -40,7 +40,7 @@
         /// <returns>A snippet containing the description text.</returns>
         public static implicit operator Snippet(Description description)
         {
-            Guard.Against.Conversion<Description, Snippet>(description);
+            _ = description.MustNotBeNull(message: ImplicitDescriptionRequired);
 
             return description._value;
         }

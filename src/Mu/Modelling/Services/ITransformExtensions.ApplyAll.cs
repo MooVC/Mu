@@ -1,7 +1,9 @@
 ﻿namespace Mu.Modelling.Services;
 
+using Light.GuardClauses;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
+using static Mu.Modelling.Services.ITransformExtensions_Resources;
 
 /// <summary>
 /// Provides helpers to apply one or more transforms to an aggregate across a sequence of facts.
@@ -18,6 +20,8 @@ public static partial class ITransformExtensions
         /// <returns>The resulting aggregate, or the original aggregate if there are no facts.</returns>
         public Aggregate ApplyAll(Aggregate aggregate, params IEnumerable<Fact> facts)
         {
+            _ = transform.MustNotBeNull(message: ApplyAllTransformRequired);
+
             IEnumerable<ITransform> transforms = [transform];
 
             return transforms.ApplyAll(aggregate, facts);
@@ -34,11 +38,17 @@ public static partial class ITransformExtensions
         /// <returns>The final aggregate state, or the original state if there are no facts or transforms.</returns>
         public Aggregate ApplyAll(Aggregate aggregate, params IEnumerable<Fact> facts)
         {
+            _ = transforms.MustNotBeNull(message: ApplyAllTransformsRequired);
+            _ = aggregate.MustNotBeNull(message: ApplyAllAggregateRequired);
+            _ = facts.MustNotBeNull(message: ApplyAllFactsRequired);
+
             foreach (Fact fact in facts)
             {
+                _ = fact.MustNotBeNull(message: ApplyAllFactRequired);
+
                 foreach (ITransform transform in transforms)
                 {
-                    aggregate = transform.Apply(aggregate, fact);
+                    aggregate = transform.MustNotBeNull(message: ApplyAllTransformItemRequired).Apply(aggregate, fact);
                 }
             }
 
@@ -57,6 +67,8 @@ public static partial class ITransformExtensions
         /// <returns>The resulting aggregate, or the original aggregate if there are no facts.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<Fact> facts)
         {
+            _ = transform.MustNotBeNull(message: ApplyAllTransformRequired);
+
             IEnumerable<ITransform<TAggregate>> transforms = [transform];
 
             return transforms.ApplyAll(aggregate, facts);
@@ -74,11 +86,17 @@ public static partial class ITransformExtensions
         /// <returns>The final aggregate state, or the original state if there are no facts or transforms.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<Fact> facts)
         {
+            _ = transforms.MustNotBeNull(message: ApplyAllTransformsRequired);
+            _ = aggregate.MustNotBeNull(message: ApplyAllAggregateRequired);
+            _ = facts.MustNotBeNull(message: ApplyAllFactsRequired);
+
             foreach (Fact fact in facts)
             {
+                _ = fact.MustNotBeNull(message: ApplyAllFactRequired);
+
                 foreach (ITransform<TAggregate> transform in transforms)
                 {
-                    aggregate = transform.Apply(aggregate, fact);
+                    aggregate = transform.MustNotBeNull(message: ApplyAllTransformItemRequired).Apply(aggregate, fact);
                 }
             }
 
@@ -98,6 +116,8 @@ public static partial class ITransformExtensions
         /// <returns>The resulting aggregate, or the original aggregate if there are no facts.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<TFact> facts)
         {
+            _ = transform.MustNotBeNull(message: ApplyAllTransformRequired);
+
             IEnumerable<ITransform<TAggregate, TFact>> transforms = [transform];
 
             return transforms.ApplyAll(aggregate, facts);
@@ -116,11 +136,17 @@ public static partial class ITransformExtensions
         /// <returns>The final aggregate state, or the original state if there are no facts or transforms.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<TFact> facts)
         {
+            _ = transforms.MustNotBeNull(message: ApplyAllTransformsRequired);
+            _ = aggregate.MustNotBeNull(message: ApplyAllAggregateRequired);
+            _ = facts.MustNotBeNull(message: ApplyAllFactsRequired);
+
             foreach (TFact fact in facts)
             {
+                _ = fact.MustNotBeNull(message: ApplyAllFactRequired);
+
                 foreach (ITransform<TAggregate, TFact> transform in transforms)
                 {
-                    aggregate = transform.Apply(aggregate, fact);
+                    aggregate = transform.MustNotBeNull(message: ApplyAllTransformItemRequired).Apply(aggregate, fact);
                 }
             }
 

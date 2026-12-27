@@ -2,6 +2,7 @@ namespace Muify.Hosting
 {
     using System.Collections.Generic;
     using System.Linq;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis.CSharp;
     using MooVC.Syntax;
     using Mu.Modelling;
@@ -18,6 +19,8 @@ namespace Muify.Hosting
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
+            _ = metadata.MustNotBeNull(message: ObserveMetadataRequired);
+
             if (!metadata._Value.IsHost)
             {
                 yield break;
@@ -50,7 +53,7 @@ namespace Muify.Hosting
 
             Snippet body = Snippet.From(
                 Configuration.Options,
-                GenerateRegisterModeWhenFeatureVisited.GetGuard("app", ObserveApplicationRequired),
+                GuardClause.NotNull("app", ObserveApplicationRequired),
                 Snippet.Blank,
                 $"var container = global::Mu.Composition.WebApplicationExtensions.GetMuContainer(app) ?? throw new global::System.InvalidOperationException({SymbolDisplay.FormatLiteral(ObserveContainerRequired, quote: true)});",
                 Snippet.Blank,

@@ -17,25 +17,35 @@ public sealed class WhenObserveIsCalled
         const string expected = """
             namespace MooVC.Testing.Mechanics.Car.Register;
 
-            using Ardalis.GuardClauses;
-
             public sealed partial class RegisterService(
                 global::Mu.Communications.Mediation.IMediator mediator,
                 global::Mu.Auditing.IScopeManager manager,
                 global::Mu.Communications.Tracing.IScribe scribe)
                 : IRegisterService
             {
+                private readonly global::Mu.Auditing.IScopeManager _manager = global::Light.GuardClauses.Check.MustNotBeNull(
+                    manager,
+                    message: "The audit scope manager must be provided.");
+
+                private readonly global::Mu.Communications.Mediation.IMediator _mediator = global::Light.GuardClauses.Check.MustNotBeNull(
+                    mediator,
+                    message: "The mediator must be provided.");
+
+                private readonly global::Mu.Communications.Tracing.IScribe _scribe = global::Light.GuardClauses.Check.MustNotBeNull(
+                    scribe,
+                    message: "The trace scribe must be provided.");
+
                 public async global::System.Threading.Tasks.Task<global::Mu.Result<global::MooVC.Testing.Mechanics.Car.Registration>> Register(
                     global::MooVC.Testing.Mechanics.Car.Register.Register register,
                     global::System.Threading.CancellationToken cancellationToken)
                 {
-                    _ = global::Ardalis.GuardClauses.Guard.Against.Null(register, message: "The request must be provided.");
+                    _ = global::Light.GuardClauses.Check.MustNotBeNull(register, message: "The request must be provided.");
 
-                    using (manager.Begin(global::Mu.Auditing.Scope.Internal))
+                    using (_manager.Begin(global::Mu.Auditing.Scope.Internal))
                     {
-                        using (scribe.Next(register, out _))
+                        using (_scribe.Next(register, out _))
                         {
-                            return await mediator
+                            return await _mediator
                                 .Execute<global::MooVC.Testing.Mechanics.Car.Register.Register, global::MooVC.Testing.Mechanics.Car.Registration>(
                                     register,
                                     cancellationToken)

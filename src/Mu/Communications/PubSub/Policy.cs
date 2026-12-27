@@ -1,6 +1,7 @@
-﻿namespace Mu.Communications.PubSub;
+namespace Mu.Communications.PubSub;
 
 using System;
+using Light.GuardClauses;
 using MooVC;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
@@ -17,15 +18,21 @@ internal sealed class Policy<TFact, TIdentity>(IEnumerable<IPolicy<TFact, TIdent
     where TFact : Fact
     where TIdentity : struct
 {
+    private readonly IEnumerable<IPolicy<TFact, TIdentity>> _services = services.MustNotBeNull(message: ConstructorServicesRequired);
+
     /// <inheritdoc/>
     public async Task Apply(Event @event, CancellationToken cancellationToken)
     {
+        _ = @event.MustNotBeNull(message: ApplyEventRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (@event is not Event<TFact, TIdentity> expected)
         {
             throw new InvalidCastException(ApplyEventTypeRequired.Format(typeof(TFact).Name, typeof(TIdentity).Name));
         }
 
-        IEnumerable<Task> policies = services.Select(service => service.Apply(expected, cancellationToken));
+        IEnumerable<Task> policies = _services.Select(service => service.Apply(expected, cancellationToken));
 
         await Task
             .WhenAll(policies)

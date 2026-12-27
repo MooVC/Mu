@@ -1,11 +1,13 @@
 ﻿namespace Mu.Modelling.Components.Domain;
 
 using System.Collections.Immutable;
+using Light.GuardClauses;
 using MooVC.Modelling;
 using MooVC.Syntax;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
+using static Mu.Modelling.Components.Domain.Value_Resources;
 using Attribute = Mu.Modelling.Attribute;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
@@ -20,6 +22,10 @@ internal sealed class Value
     /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component instance, CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         return Create(
             instance._Value.Description,
             instance._Value.Identifier,
@@ -33,6 +39,10 @@ internal sealed class Value
     /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component instance, CancellationToken cancellationToken)
     {
+        _ = instance.MustNotBeNull(message: ObserveInstanceRequired);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         return Create(
             instance._Value.Description,
             instance._Value.Identifier,
@@ -62,7 +72,8 @@ internal sealed class Value
             .For<Record>(record => record
                 .DescribedAs(description)
                 .Named(name)
-                .WithParameters(properties))
+                .WithParameters(properties)
+                .WithParameterGuards())
             .From(@namespace)
             .ImportReferences(@namespace)
             .ToSnippet(options);

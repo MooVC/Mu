@@ -15,4 +15,10 @@
   <data name="FindArgumentsCountRequired" xml:space="preserve">
     <value>Event type `{0}` is not supported as it does not have the expected number of generic arguments.</value>
   </data>
+  <data name="FindEventRequired" xml:space="preserve">
+    <value>The event for which to find policies must be provided.</value>
+  </data>
+  <data name="FindProviderRequired" xml:space="preserve">
+    <value>The service provider that resolves policies must be provided.</value>
+  </data>
 </root>

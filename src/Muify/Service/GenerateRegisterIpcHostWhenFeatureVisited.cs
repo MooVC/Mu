@@ -1,6 +1,7 @@
 namespace Muify.Service
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis.CSharp;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
@@ -17,6 +18,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (!GenerateRegisterModeWhenFeatureVisited.CanGenerate(feature) || feature._Value.Metadata.HasIpcHostRegistration)
             {
                 yield break;
@@ -28,8 +31,8 @@ namespace Muify.Service
 
             Snippet configuration = Snippet.From(
                 Configuration.Options,
-                GenerateRegisterModeWhenFeatureVisited.GetGuard("container", ObserveContainerRequired),
-                GenerateRegisterModeWhenFeatureVisited.GetGuard("configuration", ObserveConfigurationRequired),
+                GuardClause.NotNull("container", ObserveContainerRequired),
+                GuardClause.NotNull("configuration", ObserveConfigurationRequired),
                 Snippet.Blank,
                 $"var options = global::Microsoft.Extensions.Configuration.ConfigurationBinder.Get<{Render(options)}>(",
                 $"    global::Mu.Configuration.IConfigurationExtensions.GetSection<{Render(options)}>(configuration)) ?? {defaults};",
@@ -39,7 +42,7 @@ namespace Muify.Service
 
             Snippet registration = Snippet.From(
                 Configuration.Options,
-                GenerateRegisterModeWhenFeatureVisited.GetGuard("container", ObserveContainerRequired),
+                GuardClause.NotNull("container", ObserveContainerRequired),
                 "options ??= new global::Mu.Configuration.Hosted();",
                 Snippet.Blank,
                 GetRegistration(feature, "Grpc"),

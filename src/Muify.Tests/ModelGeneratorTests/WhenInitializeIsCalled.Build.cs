@@ -1,11 +1,13 @@
 namespace Muify.ModelGeneratorTests;
 
+using System.Globalization;
 using System.Reflection;
 using Grpc.AspNetCore.Server;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.Configuration;
@@ -101,8 +103,9 @@ public sealed partial class WhenInitializeIsCalled
         const string secondFeature = "Start";
         const string secondOptions = "Start";
         const string secondUnit = "VehicleBuildChainStart";
-        const string dynamicPort = "0";
-        const int fallbackPort = 50051;
+        const int dynamicPort = 0;
+        string configuredPort = dynamicPort.ToString(CultureInfo.InvariantCulture);
+        int? requestedPort = default;
         string firstNamespace = GetBuildFeatureNamespace(firstUnit, firstFeature);
         string secondNamespace = GetBuildFeatureNamespace(secondUnit, secondFeature);
         Assembly firstAssembly = await CompileRegistrar(CreateBuildFeatureSource(firstUnit, firstFeature), firstNamespace);
@@ -115,11 +118,12 @@ public sealed partial class WhenInitializeIsCalled
 
         var settings = new Dictionary<string, string?>
         {
-            [$"{firstOptions}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.Port)}"] = dynamicPort,
-            [$"{secondOptions}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.Port)}"] = dynamicPort,
+            [$"{firstOptions}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.Port)}"] = configuredPort,
+            [$"{secondOptions}:{nameof(Options.Hosted)}:{nameof(Hosted.Grpc)}:{nameof(Hosted.GrpcOptions.Port)}"] = configuredPort,
         };
 
         _ = builder.Configuration.AddInMemoryCollection(settings);
+        _ = builder.Services.Configure<KestrelServerOptions>(options => options.ConfigureEndpointDefaults(listener => requestedPort = listener.IPEndPoint!.Port));
         await using WebApplication application = builder.BuildMu(out Container container);
         RegisterBuildWriteStore(container, firstAggregate);
         RegisterBuildWriteStore(container, secondAggregate);
@@ -155,8 +159,9 @@ public sealed partial class WhenInitializeIsCalled
         _ = await Assert.That(secondInstance.GetType()).IsEqualTo(secondService);
         _ = await Assert.That(methods.Any(method => method.ServiceType == firstService)).IsTrue();
         _ = await Assert.That(methods.Any(method => method.ServiceType == secondService)).IsTrue();
+        _ = await Assert.That(requestedPort).IsEqualTo(dynamicPort);
         string address = await Assert.That(addresses).HasSingleItem();
-        _ = await Assert.That(new Uri(address).Port).IsNotEqualTo(fallbackPort);
+        _ = await Assert.That(new Uri(address).Port).IsGreaterThan(dynamicPort);
     }
 
     [Test]

@@ -44,7 +44,7 @@ Disposing the execution scope restores the incoming ledger. Disposing the incomi
 
 Use `using` to ensure restoration even when execution throws. Dispose leases in reverse order of creation. Repeated disposal has no effect on the current context. Attempting to dispose a parent before its active child throws `InvalidOperationException` and leaves both scopes intact.
 
-Ardalis guard clauses enforce the following conditions with resource-backed messages:
+The scribe uses `Light.GuardClauses` to enforce these rules with resource-backed messages.
 
 - `Next(null)` throws `ArgumentNullException` without changing the scope.
 - `Set` throws `InvalidOperationException` while any scope is active, including a scope containing an identical or default ledger.

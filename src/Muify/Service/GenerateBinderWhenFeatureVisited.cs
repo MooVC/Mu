@@ -1,10 +1,12 @@
 namespace Muify.Service
 {
     using System.Collections.Generic;
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
+    using static Muify.Service.GenerateBinderWhenFeatureVisited_Resources;
     using Parameter = Mu.Modelling.Parameter;
 
     /// <summary>
@@ -16,6 +18,8 @@ namespace Muify.Service
         /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
+            _ = feature.MustNotBeNull(message: ObserveFeatureRequired);
+
             if (!feature._Value.Metadata.IsPartial || feature._Value.Metadata.HasBinder || feature._Value.Metadata.IsOutOfScope)
             {
                 yield break;

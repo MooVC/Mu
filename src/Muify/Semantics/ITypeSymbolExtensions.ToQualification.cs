@@ -1,7 +1,9 @@
 namespace Muify.Semantics
 {
+    using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
+    using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
     /// <content>
     /// Preserves nested type names in qualified references.
@@ -15,6 +17,8 @@ namespace Muify.Semantics
         /// <returns>The qualification, with no namespace prefix for a global type.</returns>
         public static Qualification ToQualification(this ITypeSymbol type)
         {
+            _ = type.MustNotBeNull(message: ToQualificationTypeRequired);
+
             string name = type.ContainingType is null
                 ? type.Name
                 : $"{type.ContainingType.ToQualification().Moniker}.{type.Name}";

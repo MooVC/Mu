@@ -1,7 +1,7 @@
 namespace Mu.Communications.Ipc.Grpc.Composition;
 
-using Ardalis.GuardClauses;
 using global::Grpc.Net.Client;
+using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using Mu.Configuration;
 using ProtoBuf.Grpc.Client;
@@ -27,9 +27,9 @@ public static partial class ContainerExtensions
             where TContract : class
             where TClient : class
         {
-            _ = Guard.Against.Null(container, message: RegisterGrpcClientContainerRequired);
-            _ = Guard.Against.Null(options, message: RegisterGrpcClientOptionsRequired);
-            _ = Guard.Against.Null(factory, message: RegisterGrpcClientFactoryRequired);
+            _ = container.MustNotBeNull(message: RegisterGrpcClientContainerRequired);
+            _ = options.MustNotBeNull(message: RegisterGrpcClientOptionsRequired);
+            _ = factory.MustNotBeNull(message: RegisterGrpcClientFactoryRequired);
 
             var channel = GrpcChannel.ForAddress(options.Address, new GrpcChannelOptions
             {

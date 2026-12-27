@@ -8,6 +8,19 @@ using MooVC.Syntax;
 public sealed class WhenValidateIsCalled
 {
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedParameter()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Parameter.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+    }
+
+    [Test]
     public async Task GivenMultiLineDefaultThenValidationErrorReturned()
     {
         // Arrange

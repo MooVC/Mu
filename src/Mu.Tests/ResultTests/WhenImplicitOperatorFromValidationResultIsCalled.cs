@@ -6,6 +6,32 @@ using Mu.Testing;
 public sealed class WhenImplicitOperatorFromValidationResultIsCalled
 {
     [Test]
+    public async Task GivenNullFailureWhenConvertingToContractThenIdentifiesTheArgument()
+    {
+        // Arrange
+        ValidationResult failure = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (Result.Failure)failure);
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(failure));
+    }
+
+    [Test]
+    public async Task GivenNullValidationResultThenIdentifiesTheArgument()
+    {
+        // Arrange
+        ValidationResult failure = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => _ = (Result<string>)failure);
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(failure));
+    }
+
+    [Test]
     public async Task GivenFailureThenReturnsUnsuccessfulResult()
     {
         // Arrange

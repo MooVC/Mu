@@ -18,8 +18,14 @@
   <data name="DescribedAsRecordRequired" xml:space="preserve">
     <value>The Record to describe must be provided.</value>
   </data>
+  <data name="WithParametersAttributeRequired" xml:space="preserve">
+    <value>The attributes must not contain null entries.</value>
+  </data>
   <data name="WithParametersAttributesRequired" xml:space="preserve">
     <value>The Attributes from which the Parameters are created must be provided.</value>
+  </data>
+  <data name="WithParametersParameterRequired" xml:space="preserve">
+    <value>The parameters must not contain null entries.</value>
   </data>
   <data name="WithParametersParametersRequired" xml:space="preserve">
     <value>The Parameters to apply must be provided.</value>
@@ -27,8 +33,14 @@
   <data name="WithParametersRecordRequired" xml:space="preserve">
     <value>The Record to which the Parameters are applied must be provided.</value>
   </data>
+  <data name="WithParametersResultRequired" xml:space="preserve">
+    <value>The results must not contain null entries.</value>
+  </data>
   <data name="WithParametersResultsRequired" xml:space="preserve">
     <value>The Results from which the Parameters are created must be provided.</value>
+  </data>
+  <data name="WithPropertiesParameterRequired" xml:space="preserve">
+    <value>The parameters must not contain null entries.</value>
   </data>
   <data name="WithPropertiesParametersRequired" xml:space="preserve">
     <value>The Parameters from which the Properties are created must be provided.</value>

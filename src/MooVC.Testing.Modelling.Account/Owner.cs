@@ -1,5 +1,8 @@
 namespace MooVC.Testing.Modelling.Account;
 
+using Light.GuardClauses;
+using static MooVC.Testing.Modelling.Account.Owner_Resources;
+
 /// <summary>
 /// Identifies the owner of a test account.
 /// </summary>
@@ -15,4 +18,7 @@ public sealed partial record Owner(string Name)
         : this(string.Empty)
     {
     }
+
+    /// <summary>Gets the owner's name, or empty text for an unspecified owner.</summary>
+    public string Name { get; init; } = Name.MustNotBeNull(message: ConstructorNameRequired);
 }

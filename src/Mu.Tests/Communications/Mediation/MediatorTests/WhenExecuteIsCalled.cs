@@ -80,6 +80,44 @@ public sealed class WhenExecuteIsCalled
         await AssertEntry(entries[1], LogLevel.Error, 3, useCase, exception);
     }
 
+    [Test]
+    public async Task GivenNullUseCaseThenRejectsItBeforeLoggingOrResolvingTheHandler()
+    {
+        // Arrange
+        var logger = new TestLogger();
+        IServiceProvider provider = Substitute.For<IServiceProvider>();
+        var subject = new InMemoryMediator(logger, provider);
+        TestUseCase useCase = default!;
+
+        // Act
+        ArgumentNullException? error = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            subject.Execute<TestUseCase, string>(useCase, CancellationToken.None));
+
+        // Assert
+        _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(useCase));
+        _ = await Assert.That(logger.Entries).IsEmpty();
+        _ = await Assert.That(provider.ReceivedCalls()).IsEmpty();
+    }
+
+    [Test]
+    public async Task GivenCanceledTokenThenCancelsBeforeLoggingOrResolvingTheHandler()
+    {
+        // Arrange
+        var logger = new TestLogger();
+        IServiceProvider provider = Substitute.For<IServiceProvider>();
+        var subject = new InMemoryMediator(logger, provider);
+        var token = new CancellationToken(canceled: true);
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            subject.Execute<TestUseCase, string>(new TestUseCase(), token));
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(token);
+        _ = await Assert.That(logger.Entries).IsEmpty();
+        _ = await Assert.That(provider.ReceivedCalls()).IsEmpty();
+    }
+
     private static async Task AssertEntry(LogEntry entry, LogLevel level, int eventId, TestUseCase useCase, Exception? exception = null)
     {
         _ = await Assert.That(entry.EventId.Id).IsEqualTo(eventId);

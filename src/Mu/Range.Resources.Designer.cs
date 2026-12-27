@@ -61,11 +61,29 @@ namespace Mu {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The {0} value of `{1}` must be lower than the To value {2} `{3}`..
+        ///   Looks up a localized string similar to The {0} value `{1}` must be less than or equal to the {2} value `{3}`..
         /// </summary>
         internal static string ToNotLessThanFromRequired {
             get {
                 return ResourceManager.GetString("ToNotLessThanFromRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The lower bound of the range must be provided.
+        /// </summary>
+        internal static string ConstructorFromRequired {
+            get {
+                return ResourceManager.GetString("ConstructorFromRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The upper bound of the range must be provided.
+        /// </summary>
+        internal static string ConstructorToRequired {
+            get {
+                return ResourceManager.GetString("ConstructorToRequired", resourceCulture);
             }
         }
     }

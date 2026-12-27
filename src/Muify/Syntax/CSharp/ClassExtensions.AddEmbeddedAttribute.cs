@@ -1,6 +1,8 @@
-﻿namespace Muify.Syntax.CSharp
+namespace Muify.Syntax.CSharp
 {
+    using Light.GuardClauses;
     using MooVC.Syntax.CSharp;
+    using static Muify.Syntax.CSharp.ClassExtensions_Resources;
 
     /// <summary>
     /// Builds class declarations for generated attributes, binders and registrars.
@@ -14,6 +16,8 @@
         /// <returns>The declaration with the Roslyn embedded attribute.</returns>
         public static Class AddEmbeddedAttribute(this Class @class)
         {
+            _ = @class.MustNotBeNull(message: AddEmbeddedAttributeClassRequired);
+
             return @class.AttributedWith(attribute => attribute
                 .Named((Name: "EmbeddedAttribute", Qualifier: "Microsoft.CodeAnalysis")));
         }

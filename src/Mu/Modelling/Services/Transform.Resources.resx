@@ -15,4 +15,13 @@
   <data name="ApplyFactTypeRequired" xml:space="preserve">
     <value>Expected fact of type {0}, but received {1}.</value>
   </data>
+  <data name="ApplyAggregateRequired" xml:space="preserve">
+    <value>The aggregate to transform must be provided.</value>
+  </data>
+  <data name="ApplyFactRequired" xml:space="preserve">
+    <value>The fact to apply must be provided.</value>
+  </data>
+  <data name="ConstructorTransformsRequired" xml:space="preserve">
+    <value>The transforms to apply must be provided.</value>
+  </data>
 </root>

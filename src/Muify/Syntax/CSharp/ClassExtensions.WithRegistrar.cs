@@ -1,7 +1,9 @@
-﻿namespace Muify.Syntax.CSharp
+namespace Muify.Syntax.CSharp
 {
+    using Light.GuardClauses;
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
+    using static Muify.Syntax.CSharp.ClassExtensions_Resources;
 
     /// <content>
     /// Adds service registration support to classes.
@@ -17,6 +19,10 @@
         /// <returns>The declaration with a static <c>Register</c> method.</returns>
         public static Class WithRegistrar(this Class @class, Snippet body, Name name)
         {
+            _ = @class.MustNotBeNull(message: WithRegistrarClassRequired);
+            _ = body.MustNotBeNull(message: WithRegistrarBodyRequired);
+            _ = name.MustNotBeNull(message: WithRegistrarNameRequired);
+
             Symbol configuration = (Name: "IConfiguration", Qualifier: "Microsoft.Extensions.Configuration");
             Symbol container = (Name: "Container", Qualifier: "SimpleInjector");
 
@@ -32,7 +38,11 @@
                     .Accepts((Name: "Container", Type: container))
                     .Named("Register")
                     .Returns(Result.Void)
-                    .WithBody(body)
+                    .WithBody(body.Prepend(
+                        Configuration.Options,
+                        GuardClause.NotNull("configuration", WithRegistrarConfigurationRequired),
+                        GuardClause.NotNull("container", WithRegistrarContainerRequired),
+                        Snippet.Blank))
                     .WithExtensibility(Modifiers.Static))
                 .WithScope(Scopes.Unspecified);
         }

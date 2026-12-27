@@ -1,11 +1,42 @@
 namespace Mu.Communications.Ipc.WebApi.Composition.ContainerExtensionsTests;
 
+using System.Net;
 using Microsoft.Extensions.Options;
 using Mu.Configuration;
 using SimpleInjector;
 
 public sealed class WhenRegisterWebApiHostIsCalled
 {
+    [Test]
+    [Arguments(IPEndPoint.MinPort - 1)]
+    [Arguments(IPEndPoint.MaxPort + 1)]
+    public async Task GivenInvalidPortThenIdentifiesTheArgument(int port)
+    {
+        // Arrange
+        using var container = new Container();
+        var options = new Hosted.WebApiOptions { Port = port };
+
+        // Act
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => _ = container.RegisterWebApiHost<Service>(options));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo($"{nameof(options)}.{nameof(options.Port)}");
+    }
+
+    [Test]
+    public async Task GivenNegativeBodySizeThenIdentifiesTheArgument()
+    {
+        // Arrange
+        using var container = new Container();
+        var options = new Hosted.WebApiOptions { MaxRequestBodySize = -1 };
+
+        // Act
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => _ = container.RegisterWebApiHost<Service>(options));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(options));
+    }
+
     [Test]
     public async Task GivenHostedSettingsThenSettingsAreStoredForTheService()
     {

@@ -6,6 +6,20 @@ using System.ComponentModel.DataAnnotations;
 public sealed class WhenValidateIsCalled
 {
     [Test]
+    public async Task GivenNullContextThenRejectsItEvenForAnUndefinedArea()
+    {
+        // Arrange
+        ValidationContext validationContext = default!;
+
+        // Act
+        ArgumentNullException error = Assert.Throws<ArgumentNullException>(() => Area.Undefined.Validate(validationContext));
+
+        // Assert
+        _ = await Assert.That(error.ParamName).IsEqualTo(nameof(validationContext));
+        _ = await Assert.That(error.Message).Contains("The validation context must be provided.");
+    }
+
+    [Test]
     public async Task GivenUndefinedThenValidationIsSkipped()
     {
         // Arrange

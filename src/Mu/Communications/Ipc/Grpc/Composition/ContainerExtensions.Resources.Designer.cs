@@ -104,5 +104,14 @@ namespace Mu.Communications.Ipc.Grpc.Composition {
                 return ResourceManager.GetString("RegisterGrpcHostOptionsRequired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The gRPC port must be between 0 and 65535.
+        /// </summary>
+        internal static string RegisterGrpcHostPortInvalid {
+            get {
+                return ResourceManager.GetString("RegisterGrpcHostPortInvalid", resourceCulture);
+            }
+        }
     }
 }
