@@ -2,10 +2,21 @@ namespace Mu.Composition;
 
 using SimpleInjector;
 
+/// <summary>
+/// Supplies default implementations for services that have no explicit registration.
+/// </summary>
 internal static class RegistrationFallbacks
 {
     private static readonly object _registrations = new();
 
+    /// <summary>
+    /// Installs a single fallback per container and service type, creating the registration on first use.
+    /// </summary>
+    /// <typeparam name="TService">The service to resolve.</typeparam>
+    /// <typeparam name="TImplementation">The default implementation of the service.</typeparam>
+    /// <param name="container">The container that owns the registration.</param>
+    /// <param name="lifestyle">The lifetime of instances returned by the fallback.</param>
+    /// <returns>The supplied container.</returns>
     public static Container Register<TService, TImplementation>(Container container, Lifestyle lifestyle)
         where TService : class
         where TImplementation : class, TService

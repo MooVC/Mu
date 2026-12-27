@@ -4,8 +4,16 @@ namespace Muify.Semantics
     using Mu.Modelling;
     using Muify.Modelling;
 
+    /// <content>
+    /// Builds model components for value records.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Maps the properties of a value type to component attributes.
+        /// </summary>
+        /// <param name="value">The value declaration to model.</param>
+        /// <returns>The value component and its available binding metadata.</returns>
         public static Component CatalogValue(this ITypeSymbol value)
         {
             IPropertySymbol[] properties = value.GetProperties();

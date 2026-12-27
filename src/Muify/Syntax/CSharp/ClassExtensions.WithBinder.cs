@@ -4,8 +4,18 @@
     using MooVC.Syntax;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Adds protobuf binding support to classes.
+    /// </content>
     internal static partial class ClassExtensions
     {
+        /// <summary>
+        /// Implements <c>IBinder</c> on a class declaration.
+        /// </summary>
+        /// <param name="class">The class to extend.</param>
+        /// <param name="body">The statements that configure the protobuf model.</param>
+        /// <param name="name">The name of the class.</param>
+        /// <returns>The declaration with a static <c>Bind</c> method.</returns>
         public static Class WithBinder(this Class @class, Snippet body, Name name)
         {
             Symbol model = (Name: "RuntimeTypeModel", Qualifier: "ProtoBuf.Meta");

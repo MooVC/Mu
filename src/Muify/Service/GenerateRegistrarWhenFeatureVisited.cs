@@ -8,9 +8,13 @@ namespace Muify.Service
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
 
+    /// <summary>
+    /// Generates a feature registrar that configures serialization, dependencies and execution mode.
+    /// </summary>
     internal sealed class GenerateRegistrarWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!CanGenerateRegistrar(feature._Value))

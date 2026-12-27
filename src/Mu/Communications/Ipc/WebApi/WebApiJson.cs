@@ -5,8 +5,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Mu.Modelling.Behavior;
 
+/// <summary>
+/// Configures JSON serialization for Mu Web API clients and servers.
+/// </summary>
 internal static class WebApiJson
 {
+    /// <summary>
+    /// Gets the shared JSON settings for Web API messages.
+    /// </summary>
+    /// <value>Web defaults that preserve causal metadata and omit the runtime model.</value>
     public static JsonSerializerOptions Options { get; } = CreateOptions();
 
     private static JsonSerializerOptions CreateOptions()

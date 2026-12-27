@@ -8,15 +8,20 @@ namespace Muify.Domain
     using Muify.Syntax.CSharp;
     using Attribute = Mu.Modelling.Attribute;
 
+    /// <summary>
+    /// Generates a protobuf binder for an area or unit component that lacks its own binder.
+    /// </summary>
     internal sealed class GenerateBinderWhenComponentVisited
         : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
           IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);

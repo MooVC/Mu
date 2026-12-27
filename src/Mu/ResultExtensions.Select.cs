@@ -1,7 +1,7 @@
 ﻿namespace Mu;
 
 /// <summary>
-/// Provides projection helpers for asynchronous <see cref="Result{T}"/> values.
+/// Projects successful asynchronous results and runs continuations while preserving validation failures.
 /// </summary>
 public static partial class ResultExtensions
 {
@@ -11,6 +11,9 @@ public static partial class ResultExtensions
         /// <summary>
         /// Projects a successful result to a <see langword="new"/> value.
         /// </summary>
+        /// <typeparam name="TResult">The type produced by the projection.</typeparam>
+        /// <param name="success">The projection to apply to the successful value.</param>
+        /// <returns>The projected success or the original validation failures.</returns>
         public async Task<Result<TResult>> Select<TResult>(Func<T, TResult> success)
             where TResult : notnull
         {
@@ -22,6 +25,9 @@ public static partial class ResultExtensions
         /// <summary>
         /// Projects a successful result to a <see langword="new"/> value using an asynchronous selector.
         /// </summary>
+        /// <typeparam name="TResult">The type produced by the projection.</typeparam>
+        /// <param name="success">The projection to apply to the successful value.</param>
+        /// <returns>The projected success or the original validation failures.</returns>
         public async Task<Result<TResult>> Select<TResult>(Func<T, Task<TResult>> success)
             where TResult : notnull
         {

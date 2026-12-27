@@ -1,5 +1,8 @@
 namespace Muify.Service
 {
+    /// <summary>
+    /// Generates the attribute that associates a creation request with its initial fact.
+    /// </summary>
     internal sealed class CreationalAttributeStrategy
         : MutationalAttributeStrategy
     {
@@ -13,6 +16,9 @@ namespace Muify.Service
         /// </summary>
         internal const string Name = "Creational";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CreationalAttributeStrategy"/> class.
+        /// </summary>
         public CreationalAttributeStrategy()
             : base(Hint, Name)
         {

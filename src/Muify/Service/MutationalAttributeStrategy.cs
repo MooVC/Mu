@@ -6,17 +6,26 @@ namespace Muify.Service
     using Muify.Syntax.CSharp;
     using Attribute = System.Attribute;
 
+    /// <summary>
+    /// Builds generic feature attributes whose type argument identifies the proposed fact.
+    /// </summary>
     internal abstract class MutationalAttributeStrategy
         : AttributeStrategy
     {
         private readonly string _name;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MutationalAttributeStrategy"/> class.
+        /// </summary>
+        /// <param name="hint">The hint name for the attribute source.</param>
+        /// <param name="name">The attribute name without the <c>Attribute</c> suffix.</param>
         private protected MutationalAttributeStrategy(string hint, string name)
             : base(hint)
         {
             _name = name;
         }
 
+        /// <inheritdoc />
         protected override Snippet GetContent()
         {
             Symbol targets = typeof(AttributeTargets);

@@ -1,8 +1,6 @@
 ﻿namespace Mu;
 
-/// <summary>
-/// Provides asynchronous continuation helpers for <see cref="Result{T}"/>.
-/// </summary>
+/// <content>Runs a continuation after a successful asynchronous operation.</content>
 public static partial class ResultExtensions
 {
     extension<T>(Task<Result<T>> result)
@@ -11,6 +9,8 @@ public static partial class ResultExtensions
         /// <summary>
         /// Executes an asynchronous action when the result is successful.
         /// </summary>
+        /// <param name="success">The asynchronous action to run with the successful value.</param>
+        /// <returns>The original result after the action completes, or the failure without running the action.</returns>
         public async Task<Result<T>> Then(Func<T, Task> success)
         {
             Result<T> value = await result.ConfigureAwait(false);

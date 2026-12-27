@@ -6,6 +6,9 @@
     using Graphify;
     using Mu.Modelling;
 
+    /// <content>
+    /// Combines the output of multiple visitors for a single model node.
+    /// </content>
     public partial class ModelGenerator
     {
         private sealed class CollectionVisitor<T>

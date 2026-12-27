@@ -18,11 +18,13 @@ public sealed class GuidAllocator
         return ValueTask.FromResult(identifier);
     }
 
+    /// <inheritdoc/>
     public ValueTask Confirm(Guid identity, CancellationToken cancellationToken)
     {
         return ValueTask.CompletedTask;
     }
 
+    /// <inheritdoc/>
     public ValueTask Surrender(Guid identity, CancellationToken cancellationToken)
     {
         return ValueTask.CompletedTask;

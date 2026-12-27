@@ -7,6 +7,7 @@
     <PackageVersion Include="Fluentify" Version="3.1.2" />
     <PackageVersion Include="Grpc.AspNetCore" Version="2.83.0" />
     <PackageVersion Include="Grpc.Net.Client" Version="2.85.0" />
+    <PackageVersion Include="Marten" Version="10.6.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
     <!-- Pin the Roslyn API baseline for Visual Studio 2026 18.0; the .NET 11 test host overrides these versions. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="[5.0.0]" />
@@ -35,6 +36,7 @@
     <PackageVersion Include="StyleCop.Analyzers" Version="1.3.180" />
     <PackageVersion Include="System.Collections.Immutable" Version="[10.0.16,11.0.0)" />
     <PackageVersion Include="System.Text.Json" Version="11.0.1" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="TUnit" Version="1.88.0" />
     <PackageVersion Include="Valuify" Version="1.11.2" />
   </ItemGroup>

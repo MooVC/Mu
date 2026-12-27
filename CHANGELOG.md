@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+Mu 0.3.0 adds PostgreSQL event storage through Marten. You can choose a stream for each aggregate, so applications can adopt durable storage one aggregate at a time.
+
+### Added
+
+- [Mu.Infrastructure.Persistence.Marten](https://www.nuget.org/packages/Mu.Infrastructure.Persistence.Marten/0.3.0) provides atomic batch writes, optimistic concurrency and historical reads. Stable fact aliases let you replay stored events after renaming a CLR type.
+- Use `RegisterStream<TAggregate, TIdentity>` to supply a stream for an aggregate and `Event.FromFact` to reconstruct a typed event in a custom provider.
+- PostgreSQL integration tests exercise generated features, replay after reopening the store, competing writers and transaction rollback. CI runs them with Testcontainers on branch pushes. The default local test suite requires no Docker runtime.
+- Expanded XML documentation for the persistence, modelling, hosting and source generation APIs.
+
+### Upgrading from 0.2.0
+
+- **Breaking change.** Replace `WriteStoreType.InMemory` in C# with `InMemoryStream<TIdentity>.InMemory` using your aggregate's identity type. Rebuild consumers. The configuration value `"InMemory"` remains valid and is still the default.
+- An external `WriteStore:Type` now requires explicit registration for each affected aggregate. For PostgreSQL, configure Marten with string stream keys, call `RegisterMarten<TAggregate, TIdentity>` and assign a stable category and fact aliases. See the [Marten setup example](https://github.com/MooVC/Mu/blob/0.3.0/README.md#postgresql-persistence-with-marten).
+- Duplicate stream creation and conflicting revisions raise `StreamConcurrencyException`. Existing handlers for `InvalidOperationException` still catch these conflicts.
+- Muify now pins the Roslyn API packages to 5.0.0 for compatibility with Visual Studio 2026 18.0.
+
 ## [0.2.0] - 2026-12-23
 
 ### Fixed

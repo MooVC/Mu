@@ -18,7 +18,6 @@ public static partial class RuntimeTypeModelExtensions
         /// <summary>
         /// Adds Mu's shared protobuf-net contract configuration to the runtime model.
         /// </summary>
-        /// <param name="model">The runtime model to configure.</param>
         /// <returns>The configured runtime model.</returns>
         public RuntimeTypeModel AddMu()
         {

@@ -8,6 +8,9 @@ using ProtoBuf.Grpc.Client;
 using SimpleInjector;
 using static Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions_Resources;
 
+/// <summary>
+/// Registers gRPC clients and hosted services with the container.
+/// </summary>
 public static partial class ContainerExtensions
 {
     extension(Container container)

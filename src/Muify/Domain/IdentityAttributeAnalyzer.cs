@@ -9,13 +9,26 @@ namespace Muify.Domain
     using Muify.Semantics;
     using static Muify.Domain.IdentityAttributeAnalyzer_Resources;
 
+    /// <summary>
+    /// Checks that a class marks at most one property as its identity.
+    /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class IdentityAttributeAnalyzer
         : DiagnosticAnalyzer
     {
+        /// <summary>
+        /// The diagnostic ID for multiple identity properties on one type.
+        /// </summary>
         internal const string DuplicateIdentityAttributeId = "MUIFY02";
+
+        /// <summary>
+        /// The diagnostic ID for an identity property on an unsupported type.
+        /// </summary>
         internal const string TypeNotSupportedId = "MUIFY01";
 
+        /// <summary>
+        /// Reports competing identity properties on a type.
+        /// </summary>
         internal static readonly DiagnosticDescriptor DuplicateIdentityAttributeRule = new DiagnosticDescriptor(
             DuplicateIdentityAttributeId,
             GetResourceString(nameof(DuplicateIdentityAttributeTitle)),
@@ -25,6 +38,9 @@ namespace Muify.Domain
             isEnabledByDefault: true,
             description: GetResourceString(nameof(DuplicateIdentityAttributeDescription)));
 
+        /// <summary>
+        /// Reports identity properties declared on records or structs.
+        /// </summary>
         internal static readonly DiagnosticDescriptor TypeNotSupportedRule = new DiagnosticDescriptor(
             TypeNotSupportedId,
             GetResourceString(nameof(TypeNotSupportedTitle)),
@@ -34,9 +50,11 @@ namespace Muify.Domain
             isEnabledByDefault: true,
             description: GetResourceString(nameof(TypeNotSupportedDescription)));
 
+        /// <inheritdoc />
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
             => ImmutableArray.Create(TypeNotSupportedRule, DuplicateIdentityAttributeRule);
 
+        /// <inheritdoc />
         public override void Initialize(AnalysisContext context)
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);

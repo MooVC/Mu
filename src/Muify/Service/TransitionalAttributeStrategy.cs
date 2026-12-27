@@ -1,5 +1,8 @@
 namespace Muify.Service
 {
+    /// <summary>
+    /// Generates the attribute that associates a transition request with its proposed fact.
+    /// </summary>
     internal sealed class TransitionalAttributeStrategy
         : MutationalAttributeStrategy
     {
@@ -13,6 +16,9 @@ namespace Muify.Service
         /// </summary>
         internal const string Name = "Transitional";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TransitionalAttributeStrategy"/> class.
+        /// </summary>
         public TransitionalAttributeStrategy()
             : base(Hint, Name)
         {

@@ -57,7 +57,7 @@ Generated application extensions compose persistence and map hosted gRPC or Web 
 
 Projects referencing Muify that do not represent a Unit, Feature, or Host are treated as shared model libraries. Muify generates binders for their public and internal partial classes, records, and structs, including unreferenced and empty types, and exports a public `Binder` implementing `Mu.Serialization.IBinder` in the project's root namespace. Host and standalone feature application extensions discover referenced assembly binders and invoke them through `BindOnce` before feature registration. Binding is tracked per runtime model, and individual contracts are also checked before binding. Existing custom type binders are preserved; a public conventional `Binder : IBinder` replaces the generated assembly binder. Open generic, static, ref-like, file-local, and inaccessible types are excluded; nested types require partial enclosing declarations.
 
-Generated unit registrars call `global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<TAggregate, TIdentity>(container, configuration)` after binding the aggregate and before invoking custom registrars. The globally qualified static call avoids ambiguity with types and extension methods in the target project. This reads the `WriteStore` configuration section into `WriteStoreOptions` and supplies a transient `WriteStore<TAggregate, TIdentity>`, singleton `InMemoryStream<TIdentity>`, and scoped `ReflectionTransform<TAggregate>` when those services have no application registration.
+Generated unit registrars call `global::Mu.Persistence.Composition.ContainerExtensions.RegisterWriteStore<TAggregate, TIdentity>(container, configuration)` after binding the aggregate and before invoking custom registrars. The globally qualified static call avoids ambiguity with types and extension methods in the target project. This reads the `WriteStore` configuration section into `WriteStoreOptions` and supplies a transient `WriteStore<TAggregate, TIdentity>`, singleton `InMemoryStream<TIdentity>`, and scoped `ReflectionTransform<TAggregate>` when those services have no application registration and the default in-memory store is selected.
 
 Generated source hint names include the namespace, for example `MooVC.Testing.Mechanics.Car.Wheel.Binder.g.cs`. This keeps files distinct when types in different namespaces share a name, including each feature's generated `Transform`.
 
@@ -67,7 +67,7 @@ To add configuration properties before generation, declare a partial `{Feature.N
 
 Feature options include `Mode`, `Hosted`, and `Remote` settings. `Mode` defaults to `Hosted`, and both transport selections default to `IpcType.Grpc`. `Hosted.Grpc` configures the listening `Port` (50051), `EnableDetailedErrors` (false), and message-size limits. `Remote.Grpc` configures the service `Address` (`http://localhost:50051`), per-call `Timeout` (30 seconds), and message-size limits. Both records default to receiving at most 4 MiB and sending without a size limit; the limits are measured in bytes, and `null` disables a limit. The message limits and detailed-error defaults follow the [ASP.NET Core gRPC defaults](https://learn.microsoft.com/en-us/aspnet/core/grpc/configuration?view=aspnetcore-10.0); the 30-second timeout is Mu's configured default.
 
-Configuration selections are string-backed records annotated with `Monify<string>`. `ModeType`, `IpcType`, `AuditorType`, `MediatorType`, `WriteStoreType`, and `AuditOperationScope` expose static readonly values such as `ModeType.Hosted`, `IpcType.WebApi`, and `WriteStoreType.InMemory`. They support value equality, string conversions, and JSON string values. Continue using selection names such as `"Hosted"` and `"Grpc"` in configuration; numeric enum values are no longer used. Custom strings can represent application-specific selections, while the default mode and IPC registrations reject unsupported selections.
+Configuration selections are string-backed records annotated with `Monify<string>`. `ModeType`, `IpcType`, `AuditorType`, `MediatorType`, `WriteStoreType`, and `AuditOperationScope` support value equality, string conversions and JSON string values. In code, use named selections such as `ModeType.Hosted` and `IpcType.WebApi`. The in-memory provider exposes its `WriteStoreType` as `InMemoryStream<TIdentity>.InMemory`. In configuration, use names such as `"Hosted"`, `"Grpc"` and `"InMemory"` instead of numeric enum values. Custom strings can represent application-specific selections, while the default mode and IPC registrations reject unsupported selections.
 
 Muify generates `ContainerExtensions.RegisterMode`, `RegisterIpcHost`, and `RegisterIpcClient` in each feature namespace. Each extension accepts `IConfiguration` and binds the section named after the feature's options record with its trailing `Options` suffix removed: `OpenOptions` reads `Open`, and a discovered `CustomOptions` derivation reads `Custom`. Names without that suffix are retained. `RegisterMode` also accepts `Mu.Configuration.Options`; the transport extensions accept `Hosted` and `Remote` respectively. Missing sections use the feature's defaults when its options can be constructed without arguments, or core `Mu.Configuration.Options` defaults otherwise. Existing registration methods are preserved, and unsupported mode or IPC values throw `NotSupportedException`.
 
@@ -100,6 +100,61 @@ The hosted branch also registers a scoped `IRoot<TAggregate, TMutation>` for mut
 When a generated creational service uses a `Guid` identity and no custom allocator exists in the domain or feature assembly, its hosted mode registration conditionally registers a scoped `GuidAllocator`. The registration applies only to that feature's `CreationalService<TAggregate, Guid, TUseCase>`. Earlier matching conditional allocator registrations take precedence, including those installed by custom feature registrars.
 
 The default auditor, mediator, scope manager, and scribe registrations are conditional fallbacks. Register custom implementations with `RegisterConditional` before calling the corresponding registration extension so matching custom registrations take precedence. For mediator registration through the `IServiceCollection.AddMu()` options callback, add the custom conditional registration before calling `RegisterMediator()`. Simple Injector does not allow mixing conditional and unconditional registrations for these interfaces, even when `AllowOverridingRegistrations` is enabled.
+
+## PostgreSQL persistence with Marten
+
+Install `Mu.Infrastructure.Persistence.Marten` alongside the matching version of `Mu`. The provider supports .NET 10 and 11. Supply a PostgreSQL connection string through `ConnectionStrings__Accounts` or your application's configuration provider. For the generated account feature, register persistence before building the application.
+
+```csharp
+using JasperFx.Events;
+using Marten;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using MooVC.Testing.Modelling.Account;
+using MooVC.Testing.Modelling.Account.Open;
+using Mu.Composition;
+using Mu.Infrastructure.Persistence.Marten.Composition;
+
+WebApplicationBuilder builder = WebApplication.CreateBuilder();
+string connection = builder.Configuration.GetConnectionString("Accounts")
+    ?? throw new InvalidOperationException("Set ConnectionStrings__Accounts.");
+
+await using IDocumentStore documents = DocumentStore.For(options =>
+{
+    options.Connection(connection);
+    options.Events.StreamIdentity = StreamIdentity.AsString;
+});
+
+builder.Configuration["WriteStore:Type"] = "Marten";
+builder.AddMu().RegisterMarten<Account, Guid>(
+    documents,
+    "accounts",
+    new Dictionary<string, Type> { ["opened-v1"] = typeof(Opened) });
+
+await using WebApplication application = builder.BuildOpen();
+await application.RunAsync();
+```
+
+The application owns the Marten document store. Share it across operations and dispose it after the host stops. Use a separate Marten store or schema if an existing event store uses GUID keys. Register each aggregate once, with its own stable category and all the facts it may replay. For example, add `["renamed-v1"] = typeof(Renamed)` when the account gains a rename feature.
+
+- **Provider selection.** The default is in-memory storage. Setting `WriteStore:Type` to an external name disables the in-memory fallback for generated stores. The setting alone cannot install a provider. Supply `RegisterMarten` or another explicit registration for every affected aggregate. For a mixed application, leave the default in place and explicitly register only the aggregates that need PostgreSQL.
+- **Stream identity.** A string key combines the category and the identity's JSON representation. Keep the category and identity encoding stable. For custom identity types, pass a deterministic `conversion` to `RegisterMarten`. Equal IDs must serialize identically. Payload options are independent of stream keys. The default identity is reserved for queries across a category.
+- **Fact compatibility.** Each Marten event stores a `Mu.Infrastructure.Persistence.Marten.Fact` with a stable alias, a shared batch timestamp and a JSON payload. Muify generates the JSON constructor that preserves `Identity` and `Proposed`. Handwritten facts must preserve both values too. Keep aliases stable across CLR renames and register readers for old payloads before deploying a schema change. An unknown alias fails replay. You can pass `JsonSerializerOptions` to `RegisterMarten` for custom converters.
+- **Concurrency.** A save appends all pending facts in one transaction. Duplicate creation and stale writes raise `StreamConcurrencyException`. Reload and re-evaluate the command on conflict. A save with no pending facts returns the existing revision.
+
+The [generated feature test](src/Mu.Infrastructure.Persistence.Marten.Tests/Composition/ContainerExtensionsTests/WhenRegisterMartenIsCalled.Hosting.cs) demonstrates the full path through the mediator and a second Marten store.
+
+### Running the persistence tests
+
+The default `dotnet test --solution Mu.slnx` run needs no Docker or database. It includes the Marten provider's unit tests. The PostgreSQL tests use TUnit's `[Explicit]` attribute and the `Integration` category. The CI workflow runs them in a separate step on branch pushes. Pull request, scheduled and release runs use the default suite.
+
+To run the PostgreSQL tests locally with a Docker-compatible runtime, select the category explicitly. Testcontainers starts PostgreSQL 17 and disposes it when the run finishes.
+
+```sh
+dotnet test --project src/Mu.Infrastructure.Persistence.Marten.Tests/Mu.Infrastructure.Persistence.Marten.Tests.csproj --treenode-filter "/*/*/*/*[Category=Integration]" --zero-tests-policy strict
+```
+
+To run the same command without Docker, set `MU_TEST_POSTGRES` to a **disposable** PostgreSQL database connection string. The tests create isolated schemas and exercise database constraints. Discard that database after testing.
 
 ## Aggregate revisions
 

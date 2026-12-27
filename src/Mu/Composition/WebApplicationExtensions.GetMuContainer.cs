@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using SimpleInjector;
 using static Mu.Composition.WebApplicationExtensions_Resources;
 
+/// <summary>
+/// Provides access to the Mu container associated with a built web application.
+/// </summary>
 public static partial class WebApplicationExtensions
 {
     extension(WebApplication app)

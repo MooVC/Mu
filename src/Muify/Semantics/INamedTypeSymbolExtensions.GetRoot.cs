@@ -5,8 +5,17 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Discovers the root service associated with a request.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Finds a concrete implementation of the root contract for a request.
+        /// </summary>
+        /// <param name="request">The feature request whose namespace is searched.</param>
+        /// <param name="aggregate">The aggregate to match, or null to accept any aggregate.</param>
+        /// <returns>The first matching root in ordinal name order, or an unnamed qualification.</returns>
         public static Qualification GetRoot(this INamedTypeSymbol request, ITypeSymbol aggregate)
         {
             INamedTypeSymbol implementation = request.ContainingNamespace.GetAllTypes()

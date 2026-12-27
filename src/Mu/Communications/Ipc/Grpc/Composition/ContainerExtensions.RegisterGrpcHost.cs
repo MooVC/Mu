@@ -12,6 +12,7 @@ using SimpleInjector;
 using static Mu.Communications.Ipc.Grpc.Composition.ContainerExtensions_Resources;
 using OptionsFactory = Microsoft.Extensions.Options.Options;
 
+/// <content>Configures hosted gRPC services and their listening ports.</content>
 public static partial class ContainerExtensions
 {
     extension(Container container)

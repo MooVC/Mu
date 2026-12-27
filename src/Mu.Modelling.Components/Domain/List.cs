@@ -11,10 +11,14 @@ using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
+/// <summary>
+/// Generates a named list and its members for an area or unit.
+/// </summary>
 internal sealed class List
     : IModelVisitor<Model.Graph.Areas.Area.Lists.List, File>,
       IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Lists.List, File>
 {
+    /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Lists.List instance, CancellationToken cancellationToken)
     {
         return Create(
@@ -26,6 +30,7 @@ internal sealed class List
             instance._Root.Options);
     }
 
+    /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Lists.List instance, CancellationToken cancellationToken)
     {
         return Create(

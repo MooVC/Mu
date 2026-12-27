@@ -8,9 +8,13 @@ using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
+/// <summary>
+/// Generates an identity allocator for units that cannot use the built-in GUID allocator.
+/// </summary>
 internal sealed class Allocator
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
 {
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         if (instance._Value.Identity.IsType && instance._Value.Identity.Type == typeof(Guid))

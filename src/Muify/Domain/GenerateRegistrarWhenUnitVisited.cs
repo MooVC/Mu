@@ -9,9 +9,13 @@ namespace Muify.Domain
     using Muify.Syntax.CSharp;
     using static Muify.Configuration;
 
+    /// <summary>
+    /// Generates a registrar for the unit’s protobuf bindings, write store and custom registrars.
+    /// </summary>
     internal sealed class GenerateRegistrarWhenUnitVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit)
         {
             if (!unit._Value.Metadata.IsPartial || unit._Value.Metadata.HasRegistrar || unit._Value.Metadata.IsOutOfScope)

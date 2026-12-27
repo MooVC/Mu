@@ -11,9 +11,17 @@
     using BinderStructExtensions = Muify.Syntax.CSharp.StructExtensions;
     using TimeSpan = System.TimeSpan;
 
+    /// <summary>
+    /// Generates protobuf binders for types referenced by feature requests or results.
+    /// </summary>
     internal sealed class GenerateBinderWhenFeatureReferenceVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature.Metadata.References.Poco, File>
     {
+        /// <summary>
+        /// Checks whether a referenced type needs and can accept a generated binder.
+        /// </summary>
+        /// <param name="poco">The declaration and existing bindings of the referenced type.</param>
+        /// <returns>Whether the type is accessible, partial and missing both a local and a domain binder.</returns>
         public static bool CanGenerateBinder(Poco poco)
         {
             return poco.IsAccessible
@@ -25,6 +33,11 @@
                 && !poco.IsUndefined;
         }
 
+        /// <summary>
+        /// Builds a binder declaration inside any containing partial types.
+        /// </summary>
+        /// <param name="poco">The referenced type to bind.</param>
+        /// <returns>The generated source, or no files if the type is ineligible.</returns>
         public static IEnumerable<File> Generate(Poco poco)
         {
             if (!CanGenerateBinder(poco))
@@ -49,6 +62,7 @@
             yield return new File(content, $"{poco.Qualification.Qualifier}.{poco.Qualification.Moniker}.Binder");
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature.Metadata.References.Poco poco)
         {
             return Generate(poco._Value);

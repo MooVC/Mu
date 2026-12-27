@@ -3,8 +3,16 @@ namespace Muify.Semantics
     using System.Collections.Generic;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Traverses the output types referenced by a feature.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Follows result properties, array elements and generic arguments while avoiding cycles.
+        /// </summary>
+        /// <param name="request">The feature request to inspect.</param>
+        /// <returns>Eligible output types defined in the request assembly or providing their own binder.</returns>
         public static IEnumerable<ITypeSymbol> GetResultTypes(this ITypeSymbol request)
         {
             INamedTypeSymbol result = request.GetResultType();

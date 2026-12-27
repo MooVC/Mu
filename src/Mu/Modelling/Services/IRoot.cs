@@ -13,5 +13,12 @@ public interface IRoot<TAggregate, in TMutation>
     where TAggregate : Aggregate
     where TMutation : Mutational
 {
+    /// <summary>
+    /// Validates the mutation and applies the resulting fact when all invariants hold.
+    /// </summary>
+    /// <param name="aggregate">The initial aggregate state.</param>
+    /// <param name="mutation">The proposed change to the aggregate.</param>
+    /// <param name="cancellationToken">The token used to cancel execution.</param>
+    /// <returns>The updated aggregate or the validation failures that prevented the change.</returns>
     Task<Result<TAggregate>> Apply(TAggregate aggregate, TMutation mutation, CancellationToken cancellationToken);
 }

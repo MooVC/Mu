@@ -15,17 +15,23 @@ public abstract record Fact<TAggregate>
 {
     private static readonly Representation _model = typeof(TAggregate);
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Fact{TAggregate}"/> record with a new causal identifier.
+    /// </summary>
     protected Fact()
     {
     }
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Fact{TAggregate}"/> record with the original causal metadata.
+    /// </summary>
+    /// <param name="identity">The original causal identifier.</param>
+    /// <param name="proposed">The original proposal timestamp.</param>
     protected Fact(Guid identity, DateTimeOffset proposed)
         : base(identity, proposed)
     {
     }
 
-    /// <summary>
-    /// Gets the model metadata associated with the fact.
-    /// </summary>
+    /// <inheritdoc/>
     public override Representation Model => _model;
 }

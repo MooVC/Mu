@@ -7,7 +7,8 @@
     <PackageReference Include="Ardalis.GuardClauses" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">
       <IncludeAssets>runtime; compile; native; contentfiles</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="$(RoslynVersion)" PrivateAssets="all" />
+    <!-- Only the .NET 11 test host overrides Muify's exact Roslyn 5.0.0 dependency. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="$(RoslynVersion)" PrivateAssets="all" NoWarn="NU1608" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" VersionOverride="$(RoslynVersion)" />
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" VersionOverride="$(RoslynVersion)" PrivateAssets="all" />
     <PackageReference Include="MooVC" PrivateAssets="all" ExcludeAssets="analyzers;build;buildTransitive">

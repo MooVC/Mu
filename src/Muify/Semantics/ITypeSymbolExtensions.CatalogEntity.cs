@@ -5,8 +5,16 @@ namespace Muify.Semantics
     using Mu.Modelling;
     using Muify.Modelling;
 
+    /// <content>
+    /// Builds model components for entity types.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Separates the identity property from the remaining entity attributes.
+        /// </summary>
+        /// <param name="entity">The entity declaration to model.</param>
+        /// <returns>The entity component with the available identity, binding and comparison metadata.</returns>
         public static Component CatalogEntity(this ITypeSymbol entity)
         {
             IPropertySymbol[] properties = entity.GetProperties();

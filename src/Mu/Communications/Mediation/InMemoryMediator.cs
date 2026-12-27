@@ -11,12 +11,12 @@ using Mu.Modelling.Behavior;
 /// <summary>
 /// Resolves and executes handlers for use cases through dependency injection.
 /// </summary>
+/// <param name="logger">The logger that records handler execution and failures.</param>
+/// <param name="provider">The service provider used to resolve handlers.</param>
 public sealed partial class InMemoryMediator(ILogger<InMemoryMediator> logger, IServiceProvider provider)
     : IMediator
 {
-    /// <summary>
-    /// Executes a use case by resolving and invoking the matching handler.
-    /// </summary>
+    /// <inheritdoc/>
     public async Task<Result<TResult>> Execute<TUseCase, TResult>(TUseCase useCase, CancellationToken cancellationToken)
         where TUseCase : UseCase
         where TResult : notnull

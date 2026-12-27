@@ -6,6 +6,9 @@ namespace Muify.Domain
     using Muify.Syntax.CSharp;
     using Attribute = System.Attribute;
 
+    /// <summary>
+    /// Generates the attribute that marks the identity property of an entity.
+    /// </summary>
     internal sealed class IdentityAttributeStrategy
         : AttributeStrategy
     {
@@ -19,11 +22,15 @@ namespace Muify.Domain
         /// </summary>
         internal const string Name = "Identity";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="IdentityAttributeStrategy"/> class.
+        /// </summary>
         public IdentityAttributeStrategy()
             : base(Hint)
         {
         }
 
+        /// <inheritdoc />
         protected override Snippet GetContent()
         {
             Symbol targets = typeof(AttributeTargets);

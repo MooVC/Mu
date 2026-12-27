@@ -4,9 +4,13 @@ namespace Muify.Hosting
     using MooVC.Syntax;
     using Mu.Modelling;
 
+    /// <summary>
+    /// Generates <c>Main</c> for an executable with a build method and no existing entry point.
+    /// </summary>
     internal sealed class GenerateProgramWhenApplicationVisited
         : IModelVisitor<Model.Graph.Metadata, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
             if (!CanGenerateProgram(metadata._Value))

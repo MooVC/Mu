@@ -4,8 +4,16 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <summary>
+    /// Discovers declarations and registrars within a namespace hierarchy.
+    /// </summary>
     internal static partial class INamespaceSymbolExtensions
     {
+        /// <summary>
+        /// Recursively enumerates types declared in a namespace.
+        /// </summary>
+        /// <param name="namespace">The namespace at which to start traversal.</param>
+        /// <returns>Top-level and nested types in this namespace and all child namespaces.</returns>
         public static IEnumerable<INamedTypeSymbol> GetAllTypes(this INamespaceSymbol @namespace)
         {
             return @namespace

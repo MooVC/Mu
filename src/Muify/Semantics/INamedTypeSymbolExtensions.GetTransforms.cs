@@ -6,8 +6,18 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Discovers transformations for an aggregate and fact pair.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Finds concrete implementations of the transform contract.
+        /// </summary>
+        /// <param name="request">The feature request whose namespace is searched.</param>
+        /// <param name="aggregate">The aggregate to match, or null to accept any aggregate.</param>
+        /// <param name="fact">The fact type to match, or null to accept any fact type.</param>
+        /// <returns>The matching types in ordinal name order.</returns>
         public static ImmutableArray<Qualification> GetTransforms(this INamedTypeSymbol request, ITypeSymbol aggregate, ITypeSymbol fact)
         {
             return request

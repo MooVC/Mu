@@ -10,9 +10,13 @@
     using Muify.Modelling;
     using static Muify.Service.GenerateGrpcClientWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates a client that invokes the feature over gRPC and forwards the tracing context.
+    /// </summary>
     internal sealed class GenerateGrpcClientWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasGrpcClient || feature._Value.Metadata.IsOutOfScope)

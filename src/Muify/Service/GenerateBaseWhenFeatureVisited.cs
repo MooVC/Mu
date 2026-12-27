@@ -5,9 +5,13 @@ namespace Muify.Service
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
 
+    /// <summary>
+    /// Adds the creation, transition or query base type to an eligible partial request record.
+    /// </summary>
     internal sealed class GenerateBaseWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!feature._Value.Metadata.IsPartial || feature._Value.Metadata.HasBase || feature._Value.Metadata.IsOutOfScope)

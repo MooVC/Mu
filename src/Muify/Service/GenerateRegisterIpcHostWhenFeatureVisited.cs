@@ -8,9 +8,13 @@ namespace Muify.Service
     using static Muify.Configuration;
     using static Muify.Service.GenerateRegisterIpcHostWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates registrations for the configured transport and its scoped feature endpoint.
+    /// </summary>
     internal sealed class GenerateRegisterIpcHostWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!GenerateRegisterModeWhenFeatureVisited.CanGenerate(feature) || feature._Value.Metadata.HasIpcHostRegistration)

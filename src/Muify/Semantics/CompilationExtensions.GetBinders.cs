@@ -6,6 +6,9 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Discovers accessible assembly binders in the project and its global references.
+    /// </content>
     internal static partial class CompilationExtensions
     {
         private static ImmutableArray<Qualification> GetBinders(this Compilation compilation)

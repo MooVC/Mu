@@ -10,10 +10,21 @@ using Mu.Persistence.Configuration;
 using SimpleInjector;
 using static Mu.Persistence.Composition.ContainerExtensions_Resources;
 
+/// <summary>
+/// Registers aggregate write stores and their event streams with Simple Injector.
+/// </summary>
 public static partial class ContainerExtensions
 {
     extension(Container container)
     {
+        /// <summary>
+        /// Configures persistence for an aggregate using the <c>WriteStore</c> configuration section.
+        /// </summary>
+        /// <typeparam name="TAggregate">The aggregate whose history the store manages.</typeparam>
+        /// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
+        /// <param name="configuration">The configuration from which to read the provider selection.</param>
+        /// <returns>The container with the registrations applied.</returns>
+        /// <remarks>External providers must register their own stream or write store. The in-memory fallback is available only for the in-memory selection.</remarks>
         public Container RegisterWriteStore<TAggregate, TIdentity>(IConfiguration configuration)
             where TAggregate : Aggregate, new()
             where TIdentity : struct
@@ -28,6 +39,14 @@ public static partial class ContainerExtensions
             return container.RegisterWriteStore<TAggregate, TIdentity>(options: options);
         }
 
+        /// <summary>
+        /// Registers default persistence services for an aggregate without replacing explicit registrations.
+        /// </summary>
+        /// <typeparam name="TAggregate">The aggregate whose history the store manages.</typeparam>
+        /// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
+        /// <param name="options">The provider selection, or <see langword="null"/> to use the in-memory default.</param>
+        /// <returns>The container with the registrations applied.</returns>
+        /// <remarks>External providers must register their own stream or write store. The in-memory fallback is available only for the in-memory selection.</remarks>
         public Container RegisterWriteStore<TAggregate, TIdentity>(WriteStoreOptions? options = default)
             where TAggregate : Aggregate, new()
             where TIdentity : struct
@@ -36,20 +55,15 @@ public static partial class ContainerExtensions
 
             options ??= WriteStoreOptions.Default;
 
-            return options.Type switch
-            {
-                _ => container.RegisterInMemoryWriteStore<TAggregate, TIdentity>(),
-            };
-        }
-
-        private Container RegisterInMemoryWriteStore<TAggregate, TIdentity>()
-            where TAggregate : Aggregate, new()
-            where TIdentity : struct
-        {
-            _ = RegistrationFallbacks.Register<IStream<TIdentity>, InMemoryStream<TIdentity>>(container, Lifestyle.Singleton);
             _ = RegistrationFallbacks.Register<ITransform<TAggregate>, ReflectionTransform<TAggregate>>(container, Lifestyle.Scoped);
 
-            return RegistrationFallbacks.Register<IWriteStore<TAggregate, TIdentity>, WriteStore<TAggregate, TIdentity>>(container, Lifestyle.Transient);
+            if (options.Type == InMemoryStream<TIdentity>.InMemory)
+            {
+                _ = RegistrationFallbacks.Register<IStream<TIdentity>, InMemoryStream<TIdentity>>(container, Lifestyle.Singleton);
+                _ = RegistrationFallbacks.Register<IWriteStore<TAggregate, TIdentity>, WriteStore<TAggregate, TIdentity>>(container, Lifestyle.Transient);
+            }
+
+            return container;
         }
     }
 }

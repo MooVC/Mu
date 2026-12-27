@@ -8,13 +8,28 @@
     using Mu.Modelling;
     using Muify.Syntax.CSharp;
 
+    /// <content>
+    /// Collects types that may need protobuf bindings.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Describes the properties and enclosing declarations of a referenced type.
+        /// </summary>
+        /// <param name="type">The referenced type.</param>
+        /// <param name="assembly">The assembly in which generated declarations can extend partial types.</param>
+        /// <returns>The declaration, accessibility and binding information for the type.</returns>
         public static Poco CatalogReference(this ITypeSymbol type, IAssemblySymbol assembly)
         {
             return CatalogReference(type, assembly, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
         }
 
+        /// <summary>
+        /// Collects serialization metadata for types used by the request and its result.
+        /// </summary>
+        /// <param name="symbol">The feature request to inspect.</param>
+        /// <param name="aggregate">The aggregate whose bindings can be reused, if known.</param>
+        /// <returns>The distinct referenced types excluding the request itself.</returns>
         public static ImmutableArray<Poco> GetReferences(this ITypeSymbol symbol, ITypeSymbol aggregate = null)
         {
             var domainBindings = new HashSet<ITypeSymbol>(GetDomainBindings(aggregate, symbol), SymbolEqualityComparer.Default);

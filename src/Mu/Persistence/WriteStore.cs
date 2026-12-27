@@ -11,14 +11,16 @@ using static Mu.Persistence.WriteStore_Resources;
 /// <summary>
 /// Persists aggregate changes by writing proposed facts to an event stream.
 /// </summary>
+/// <typeparam name="TAggregate">The aggregate whose history the store manages.</typeparam>
+/// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
+/// <param name="stream">The source of committed events and the destination for proposed facts.</param>
+/// <param name="transform">The transform that applies historical facts to a fresh aggregate.</param>
 public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream, ITransform<TAggregate> transform)
     : IWriteStore<TAggregate, TIdentity>
     where TAggregate : Aggregate, new()
     where TIdentity : struct
 {
-    /// <summary>
-    /// Rehydrates an aggregate from persisted events up to the requested revision.
-    /// </summary>
+    /// <inheritdoc />
     public async Task<TAggregate?> Get(TIdentity identity, ulong revision, CancellationToken cancellationToken)
     {
         // A default identity is a wildcard for stream queries, never a single aggregate.

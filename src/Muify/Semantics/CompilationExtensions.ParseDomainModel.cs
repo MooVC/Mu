@@ -9,8 +9,20 @@ namespace Muify.Semantics
     using Mu.Modelling;
     using static Muify.Semantics.INamedTypeSymbolExtensions;
 
+    /// <content>
+    /// Discovers the aggregate, its members and related domain services.
+    /// </content>
     internal static partial class CompilationExtensions
     {
+        /// <summary>
+        /// Builds a domain model from a unit definition and an optional feature.
+        /// </summary>
+        /// <param name="compilation">The compilation being analyzed.</param>
+        /// <param name="feature">The feature to include, or the undefined feature for a unit project.</param>
+        /// <param name="names">The area and unit names used to locate the domain model.</param>
+        /// <param name="cancellationToken">The token used to cancel model discovery.</param>
+        /// <param name="domainNamespace">The domain namespace, or null to infer it from the assembly name.</param>
+        /// <returns>The domain model, or the undefined model when the unit cannot be identified.</returns>
         public static Model ParseDomainModel(this Compilation compilation, Feature feature, (Name Area, Name Unit) names, CancellationToken cancellationToken, string domainNamespace = null)
         {
             if (domainNamespace is null)

@@ -3,8 +3,17 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Checks whether an operand supports ordering.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Searches the implemented interfaces for a generic comparison contract.
+        /// </summary>
+        /// <param name="symbol">The type to inspect.</param>
+        /// <param name="comparedType">The expected comparison operand type.</param>
+        /// <returns>Whether the type implements <c>IComparable</c> for that operand.</returns>
         public static bool ImplementsComparableTo(this ITypeSymbol symbol, ITypeSymbol comparedType)
         {
             return symbol is INamedTypeSymbol named

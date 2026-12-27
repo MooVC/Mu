@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <ProjectReference Include="..\MooVC.Testing.Modelling.Account.Open\MooVC.Testing.Modelling.Account.Open.csproj" />
+  </ItemGroup>
+</Project>

@@ -9,9 +9,13 @@ namespace Muify.Service
     using Parameter = Mu.Modelling.Parameter;
     using Result = MooVC.Syntax.CSharp.Result;
 
+    /// <summary>
+    /// Generates a transformation that copies matching fact members to the aggregate.
+    /// </summary>
     internal sealed class GenerateTransformWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!CanGenerateTransform(feature._Value))

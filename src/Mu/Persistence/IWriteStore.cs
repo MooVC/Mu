@@ -14,6 +14,10 @@ public interface IWriteStore<TAggregate, TIdentity>
     /// <summary>
     /// Rehydrates an aggregate instance at the requested revision.
     /// </summary>
+    /// <param name="identity">The identifier of the aggregate stream.</param>
+    /// <param name="revision">The highest revision to include when replaying the stream.</param>
+    /// <param name="cancellationToken">A token that can cancel the operation.</param>
+    /// <returns>The aggregate at the last matching revision, or <see langword="null"/> for a default identity or an empty history.</returns>
     Task<TAggregate?> Get(TIdentity identity, ulong revision, CancellationToken cancellationToken);
 
     /// <summary>
@@ -22,5 +26,10 @@ public interface IWriteStore<TAggregate, TIdentity>
     /// <remarks>
     /// If there are no pending facts, returns the aggregate's existing revision without writing to the stream.
     /// </remarks>
+    /// <param name="aggregate">The aggregate containing the proposed facts.</param>
+    /// <param name="identity">The identifier of the aggregate stream.</param>
+    /// <param name="cancellationToken">A token that can cancel the operation.</param>
+    /// <returns>The revision after committing the batch, or the existing revision if there are no changes.</returns>
+    /// <exception cref="StreamConcurrencyException">Another writer created the stream or changed its revision.</exception>
     Task<Revision> Save(TAggregate aggregate, TIdentity identity, CancellationToken cancellationToken);
 }

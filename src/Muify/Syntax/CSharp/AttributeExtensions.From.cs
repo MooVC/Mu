@@ -4,8 +4,17 @@
     using Mu.Modelling;
     using Muify.Semantics;
 
+    /// <summary>
+    /// Converts Roslyn property declarations into model attributes.
+    /// </summary>
     internal static partial class AttributeExtensions
     {
+        /// <summary>
+        /// Copies a property name and type into an attribute.
+        /// </summary>
+        /// <param name="attribute">The attribute to populate.</param>
+        /// <param name="property">The source property.</param>
+        /// <returns>The populated attribute.</returns>
         public static Attribute From(this Attribute attribute, IPropertySymbol property)
         {
             return attribute

@@ -12,7 +12,6 @@ public static partial class RuntimeTypeModelExtensions
         /// Determines whether a contract for the specified type has been added to the runtime model.
         /// </summary>
         /// <typeparam name="T">The type whose contract to inspect.</typeparam>
-        /// <param name="model">The runtime model to inspect.</param>
         /// <returns>Whether the runtime model contains a contract for the specified type.</returns>
         public bool HasBinding<T>()
         {

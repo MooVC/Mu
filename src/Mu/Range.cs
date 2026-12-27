@@ -31,12 +31,14 @@ public readonly record struct Range<T>
     /// <summary>
     /// Gets the inclusive lower bound for the range.
     /// </summary>
+    /// <value>The first value included in the range.</value>
     [ProtoMember(1, Name = nameof(From))]
     public T From { get; }
 
     /// <summary>
     /// Gets the inclusive upper bound for the range.
     /// </summary>
+    /// <value>The last value included in the range.</value>
     [ProtoMember(2, Name = nameof(To))]
     public T To { get; }
 

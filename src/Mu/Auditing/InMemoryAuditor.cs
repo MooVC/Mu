@@ -21,6 +21,7 @@ public sealed partial class InMemoryAuditor
     /// <summary>
     /// Gets an immutable snapshot of the captured audit entries.
     /// </summary>
+    /// <value>The entries as they were when the snapshot was taken. Later changes are visible in a new snapshot.</value>
     public ImmutableArray<Entry> Entries
     {
         get

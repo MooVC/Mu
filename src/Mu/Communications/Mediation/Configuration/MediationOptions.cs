@@ -13,5 +13,6 @@ public sealed record MediationOptions
     /// <summary>
     /// Gets the mediator implementation to register.
     /// </summary>
+    /// <value>The selected mediator type, which defaults to <see cref="MediatorType.InMemory"/>.</value>
     public MediatorType Type { get; init; } = MediatorType.InMemory;
 }

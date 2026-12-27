@@ -15,9 +15,7 @@ public abstract class Specification<TIntent>
     : ISpecification<TIntent>
     where TIntent : NonMutational
 {
-    /// <summary>
-    /// Enforces the specification for the provided intent.
-    /// </summary>
+    /// <inheritdoc/>
     public IAsyncEnumerable<ValidationResult> Enforce(TIntent intent, CancellationToken cancellationToken)
     {
         _ = Guard.Against.Null(intent, message: EnforceIntentRequired);
@@ -25,5 +23,11 @@ public abstract class Specification<TIntent>
         return PerformEnforce(intent, cancellationToken);
     }
 
+    /// <summary>
+    /// Checks the use case after the intent has been validated.
+    /// </summary>
+    /// <param name="intent">The use case to validate.</param>
+    /// <param name="cancellationToken">The token used to cancel validation.</param>
+    /// <returns>A sequence of validation failures, empty when the use case satisfies the specification.</returns>
     protected abstract IAsyncEnumerable<ValidationResult> PerformEnforce(TIntent intent, CancellationToken cancellationToken);
 }

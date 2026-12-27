@@ -4,8 +4,16 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <content>
+    /// Collects options metadata for feature configuration.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Captures the declaration, inheritance and construction details of an options type.
+        /// </summary>
+        /// <param name="options">The discovered options type, or null if none was found.</param>
+        /// <returns>The options metadata, or the undefined value when the type is absent.</returns>
         public static Poco CatalogOptions(this INamedTypeSymbol options)
         {
             return options is null

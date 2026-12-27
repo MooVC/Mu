@@ -64,6 +64,13 @@ jobs:
     - name: Test Solution
       run: dotnet test --solution ${{ env.solution }} --configuration ${{ env.configuration }} --no-build --ignore-exit-code 8
 
+    - name: Test PostgreSQL persistence with Testcontainers
+      if: github.event_name == 'push'
+      run: >-
+        dotnet test --project src/Mu.Infrastructure.Persistence.Marten.Tests/Mu.Infrastructure.Persistence.Marten.Tests.csproj
+        --configuration ${{ env.configuration }} --no-build
+        --treenode-filter '/*/*/*/*[Category=Integration]' --zero-tests-policy strict
+
     - name: Pack candidate packages
       run: dotnet pack ${{ env.solution }} --configuration ${{ env.configuration }} --no-build --output ./artifacts -p:PackageVersion=${{ env.packageVersion }} -p:BuildProjectReferences=false
 

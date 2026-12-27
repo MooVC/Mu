@@ -9,13 +9,26 @@ namespace Muify.Domain
     using Muify.Semantics;
     using static Muify.Domain.UnitAttributeAnalyzer_Resources;
 
+    /// <summary>
+    /// Checks that each unit is a record named after the final segment of its namespace.
+    /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class UnitAttributeAnalyzer
         : DiagnosticAnalyzer
     {
+        /// <summary>
+        /// The diagnostic ID for a unit whose name differs from its namespace suffix.
+        /// </summary>
         internal const string TypeNameMismatchId = "MUIFY04";
+
+        /// <summary>
+        /// The diagnostic ID for a unit attribute on an unsupported type.
+        /// </summary>
         internal const string TypeNotSupportedId = "MUIFY03";
 
+        /// <summary>
+        /// Reports a unit name that differs from the final segment of its namespace.
+        /// </summary>
         internal static readonly DiagnosticDescriptor TypeNameMismatchRule = new DiagnosticDescriptor(
             TypeNameMismatchId,
             GetResourceString(nameof(TypeNameMismatchTitle)),
@@ -25,6 +38,9 @@ namespace Muify.Domain
             isEnabledByDefault: true,
             description: GetResourceString(nameof(TypeNameMismatchDescription)));
 
+        /// <summary>
+        /// Reports a unit attribute on a type other than a record.
+        /// </summary>
         internal static readonly DiagnosticDescriptor TypeNotSupportedRule = new DiagnosticDescriptor(
             TypeNotSupportedId,
             GetResourceString(nameof(TypeNotSupportedTitle)),
@@ -34,9 +50,11 @@ namespace Muify.Domain
             isEnabledByDefault: true,
             description: GetResourceString(nameof(TypeNotSupportedDescription)));
 
+        /// <inheritdoc />
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
             => ImmutableArray.Create(TypeNotSupportedRule, TypeNameMismatchRule);
 
+        /// <inheritdoc />
         public override void Initialize(AnalysisContext context)
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);

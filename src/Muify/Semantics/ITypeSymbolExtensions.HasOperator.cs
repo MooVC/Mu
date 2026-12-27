@@ -3,8 +3,18 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Detects existing comparison and equality operators.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Looks for a user-defined binary operator that returns a Boolean value.
+        /// </summary>
+        /// <param name="symbol">The declaring type and left operand.</param>
+        /// <param name="metadataName">The operator name in metadata.</param>
+        /// <param name="operandType">The right operand type.</param>
+        /// <returns>Whether a matching operator is declared.</returns>
         public static bool HasOperator(this ITypeSymbol symbol, string metadataName, ITypeSymbol operandType)
         {
             return symbol

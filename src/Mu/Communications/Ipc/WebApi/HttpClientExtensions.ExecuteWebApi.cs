@@ -8,6 +8,9 @@ using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
 using static Mu.Communications.Ipc.WebApi.HttpClientExtensions_Resources;
 
+/// <summary>
+/// Sends use cases to remote Web API endpoints.
+/// </summary>
 public static partial class HttpClientExtensions
 {
     extension(HttpClient client)

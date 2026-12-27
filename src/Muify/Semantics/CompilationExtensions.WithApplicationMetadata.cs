@@ -12,6 +12,9 @@ namespace Muify.Semantics
     using Mu.Modelling;
     using static Muify.Semantics.INamedTypeSymbolExtensions;
 
+    /// <content>
+    /// Discovers hosted features and existing startup extensions.
+    /// </content>
     internal static partial class CompilationExtensions
     {
         private static ImmutableArray<Qualification> GetHostedFeatures(this Compilation compilation)

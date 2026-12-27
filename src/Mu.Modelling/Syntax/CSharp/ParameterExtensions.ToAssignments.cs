@@ -8,8 +8,15 @@
     using static Mu.Modelling.Syntax.CSharp.ParameterExtensions_Resources;
     using Parameter = Mu.Modelling.Parameter;
 
+    /// <content>Generates assignments for a request constructor.</content>
     public static partial class ParameterExtensions
     {
+        /// <summary>
+        /// Assigns camel-cased parameters to their Pascal-cased properties in name order.
+        /// </summary>
+        /// <param name="parameters">The model parameters to assign.</param>
+        /// <param name="options">The formatting options for the snippet.</param>
+        /// <returns>The assignment statements, or an empty snippet when there are no parameters.</returns>
         public static Snippet ToAssignments(this ImmutableArray<Parameter> parameters, Snippet.Options options)
         {
             _ = Guard.Against.Null(options, message: ToAssignmentsOptionsRequired);

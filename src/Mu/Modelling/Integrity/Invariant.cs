@@ -18,9 +18,7 @@ public abstract class Invariant<TAggregate, TIntent>
     where TAggregate : Aggregate
     where TIntent : Mutational
 {
-    /// <summary>
-    /// Enforces the invariant for the provided aggregate and mutation.
-    /// </summary>
+    /// <inheritdoc/>
     public IAsyncEnumerable<ValidationResult> Enforce(TAggregate aggregate, TIntent mutation, CancellationToken cancellationToken)
     {
         _ = Guard.Against.Null(aggregate, message: EnforceAggregateRequired);
@@ -29,5 +27,12 @@ public abstract class Invariant<TAggregate, TIntent>
         return PerformEnforce(aggregate, mutation, cancellationToken);
     }
 
+    /// <summary>
+    /// Checks the proposed change against the aggregate after the arguments have been validated.
+    /// </summary>
+    /// <param name="aggregate">The aggregate state to validate.</param>
+    /// <param name="mutation">The proposed change to the aggregate.</param>
+    /// <param name="cancellationToken">The token used to cancel validation.</param>
+    /// <returns>A sequence of validation failures, empty when the mutation satisfies the invariant.</returns>
     protected abstract IAsyncEnumerable<ValidationResult> PerformEnforce(TAggregate aggregate, TIntent mutation, CancellationToken cancellationToken);
 }

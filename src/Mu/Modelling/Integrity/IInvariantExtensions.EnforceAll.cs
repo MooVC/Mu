@@ -17,6 +17,10 @@ public static partial class IInvariantExtensions
         /// <summary>
         /// Enforces all provided invariants and returns the collected failures.
         /// </summary>
+        /// <param name="aggregate">The aggregate state to validate.</param>
+        /// <param name="intent">The proposed change to the aggregate.</param>
+        /// <param name="cancellationToken">The token used to cancel validation.</param>
+        /// <returns>All validation failures in invariant enumeration order.</returns>
         public async Task<ImmutableArray<ValidationResult>> EnforceAll(
             TAggregate aggregate,
             TIntent intent,

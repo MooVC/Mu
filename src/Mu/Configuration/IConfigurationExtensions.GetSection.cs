@@ -4,6 +4,9 @@ using Ardalis.GuardClauses;
 using Microsoft.Extensions.Configuration;
 using static Mu.Configuration.IConfigurationExtensions_Resources;
 
+/// <summary>
+/// Locates configuration sections using the names of Mu options types.
+/// </summary>
 public static partial class IConfigurationExtensions
 {
     extension(IConfiguration configuration)

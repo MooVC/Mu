@@ -11,9 +11,13 @@ using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 using ResultModel = Mu.Modelling.Result;
 
+/// <summary>
+/// Generates the result type for a feature that declares an output.
+/// </summary>
 internal sealed class Result
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
 {
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(
         Model.Graph.Areas.Area.Units.Unit.Features.Feature instance,
         [EnumeratorCancellation] CancellationToken cancellationToken)

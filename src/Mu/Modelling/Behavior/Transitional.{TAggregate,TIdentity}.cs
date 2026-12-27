@@ -16,11 +16,21 @@ public abstract record Transitional<TAggregate, TIdentity>
 {
     private static readonly Representation _model = typeof(TAggregate);
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Transitional{TAggregate, TIdentity}"/> record.
+    /// </summary>
+    /// <param name="target">The aggregate identity and revision to change.</param>
     protected Transitional(Reference<TIdentity> target)
     {
         Target = target;
     }
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Transitional{TAggregate, TIdentity}"/> record with the original causal metadata.
+    /// </summary>
+    /// <param name="identity">The original causal identifier.</param>
+    /// <param name="proposed">The original proposal timestamp.</param>
+    /// <param name="target">The aggregate identity and revision to change.</param>
     protected Transitional(Guid identity, DateTimeOffset proposed, Reference<TIdentity> target)
         : base(identity, proposed)
     {
@@ -30,10 +40,9 @@ public abstract record Transitional<TAggregate, TIdentity>
     /// <summary>
     /// Gets the aggregate reference targeted by the transition.
     /// </summary>
+    /// <value>The aggregate identity and revision to change.</value>
     public Reference<TIdentity> Target { get; init; }
 
-    /// <summary>
-    /// Gets the model metadata associated with the transitional use case.
-    /// </summary>
+    /// <inheritdoc/>
     public override Representation Model => _model;
 }

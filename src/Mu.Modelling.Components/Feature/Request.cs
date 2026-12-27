@@ -7,9 +7,13 @@ using MooVC.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 
+/// <summary>
+/// Generates the request type for a feature from its modelled inputs.
+/// </summary>
 internal sealed class Request
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
 {
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         Mutational mutation = instance._Value.Mutational;

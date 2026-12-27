@@ -41,12 +41,15 @@ public sealed partial record Result<T>
     /// <summary>
     /// Gets a value indicating whether the result is successful.
     /// </summary>
+    /// <value><see langword="true"/> when the result carries a value. Otherwise, the result carries validation failures.</value>
     [MemberNotNullWhen(true, nameof(Value))]
     public bool IsSuccessful { get; }
 
     /// <summary>
     /// Gets the validation failures associated with an unsuccessful result.
     /// </summary>
+    /// <value>The validation errors returned by the operation.</value>
+    /// <exception cref="InvalidOperationException">The operation succeeded.</exception>
     public ImmutableArray<ValidationResult> Failures => IsSuccessful
         ? throw new InvalidOperationException(FailuresIsSuccessfulFalseRequired)
         : field;
@@ -54,6 +57,8 @@ public sealed partial record Result<T>
     /// <summary>
     /// Gets the successful value.
     /// </summary>
+    /// <value>The value produced by the operation.</value>
+    /// <exception cref="InvalidOperationException">The operation failed validation.</exception>
     public T? Value => IsSuccessful
         ? field
         : throw new InvalidOperationException(ValueIsSuccessfulTrueRequired);
@@ -88,6 +93,9 @@ public sealed partial record Result<T>
     /// <summary>
     /// Executes callbacks depending on whether the result is successful.
     /// </summary>
+    /// <param name="failure">The optional callback that receives the validation failures.</param>
+    /// <param name="success">The optional callback that receives the successful value.</param>
+    /// <returns>The original result after the selected callback completes.</returns>
     public Result<T> When(Action<ImmutableArray<ValidationResult>>? failure = default, Action<T>? success = default)
     {
         failure ??= _ => { };
@@ -108,6 +116,9 @@ public sealed partial record Result<T>
     /// <summary>
     /// Executes asynchronous callbacks depending on whether the result is successful.
     /// </summary>
+    /// <param name="failure">The optional callback that receives the validation failures.</param>
+    /// <param name="success">The optional callback that receives the successful value.</param>
+    /// <returns>The original result after the selected callback completes.</returns>
     public async Task<Result<T>> When(Func<ImmutableArray<ValidationResult>, Task>? failure = default, Func<T, Task>? success = default)
     {
         failure ??= _ => Task.CompletedTask;
@@ -125,6 +136,9 @@ public sealed partial record Result<T>
     /// <summary>
     /// Projects a successful value to a <see langword="new"/> result type.
     /// </summary>
+    /// <typeparam name="TResult">The type produced by the projection.</typeparam>
+    /// <param name="success">The projection to apply to the successful value.</param>
+    /// <returns>The projected success or the original validation failures.</returns>
     public Result<TResult> Select<TResult>(Func<T, TResult> success)
         where TResult : notnull
     {
@@ -141,6 +155,9 @@ public sealed partial record Result<T>
     /// <summary>
     /// Projects a successful value to a <see langword="new"/> result type asynchronously.
     /// </summary>
+    /// <typeparam name="TResult">The type produced by the projection.</typeparam>
+    /// <param name="success">The projection to apply to the successful value.</param>
+    /// <returns>The projected success or the original validation failures.</returns>
     public async Task<Result<TResult>> Select<TResult>(Func<T, Task<TResult>> success)
         where TResult : notnull
     {
@@ -158,6 +175,10 @@ public sealed partial record Result<T>
     /// <summary>
     /// Projects the result to a value by handling both success and failure paths.
     /// </summary>
+    /// <typeparam name="TResult">The common return type of both projections.</typeparam>
+    /// <param name="failure">The projection to apply to the validation failures.</param>
+    /// <param name="success">The projection to apply to the successful value.</param>
+    /// <returns>The value produced by the applicable projection.</returns>
     public TResult Select<TResult>(Func<ImmutableArray<ValidationResult>, TResult> failure, Func<T, TResult> success)
     {
         _ = Guard.Against.Null(success, message: SelectSuccessRequired);
@@ -171,6 +192,10 @@ public sealed partial record Result<T>
     /// <summary>
     /// Projects the result to a value asynchronously by handling both success and failure paths.
     /// </summary>
+    /// <typeparam name="TResult">The common return type of both projections.</typeparam>
+    /// <param name="failure">The projection to apply to the validation failures.</param>
+    /// <param name="success">The projection to apply to the successful value.</param>
+    /// <returns>The value produced by the applicable projection.</returns>
     public Task<TResult> Select<TResult>(Func<ImmutableArray<ValidationResult>, Task<TResult>> failure, Func<T, Task<TResult>> success)
     {
         _ = Guard.Against.Null(success, message: SelectSuccessRequired);

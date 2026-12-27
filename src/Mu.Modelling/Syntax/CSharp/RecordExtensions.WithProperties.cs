@@ -8,8 +8,15 @@
     using static Mu.Modelling.Syntax.CSharp.RecordExtensions_Resources;
     using Parameter = Mu.Modelling.Parameter;
 
+    /// <content>Builds record properties from model parameters.</content>
     public static partial class RecordExtensions
     {
+        /// <summary>
+        /// Adds init-only properties in name order.
+        /// </summary>
+        /// <param name="record">The record declaration to update.</param>
+        /// <param name="parameters">The parameters that define the properties.</param>
+        /// <returns>The record with the additional properties.</returns>
         public static Record WithProperties(this Record record, IEnumerable<Parameter> parameters)
         {
             _ = Guard.Against.Null(record, message: WithPropertiesRecordRequired);

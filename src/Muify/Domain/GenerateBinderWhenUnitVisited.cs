@@ -7,9 +7,13 @@ namespace Muify.Domain
     using Muify.Syntax.CSharp;
     using Attribute = Mu.Modelling.Attribute;
 
+    /// <summary>
+    /// Generates the protobuf mapping for aggregate propositions, revision and unit attributes.
+    /// </summary>
     internal sealed class GenerateBinderWhenUnitVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit)
         {
             if (!unit._Value.Metadata.IsPartial || unit._Value.Metadata.HasBinder || unit._Value.Metadata.IsOutOfScope)

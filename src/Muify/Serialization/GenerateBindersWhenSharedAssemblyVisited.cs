@@ -4,9 +4,13 @@ namespace Muify.Serialization
     using Mu.Modelling;
     using Muify.Service;
 
+    /// <summary>
+    /// Generates binders for eligible partial types in a shared assembly.
+    /// </summary>
     internal sealed class GenerateBindersWhenSharedAssemblyVisited
         : IModelVisitor<Model.Graph.Metadata, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
             if (!metadata._Value.IsSharedProject)

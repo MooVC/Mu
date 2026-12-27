@@ -9,8 +9,18 @@ namespace Muify.Semantics
     using Mu.Modelling;
     using static Muify.Semantics.ITypeSymbolExtensions_Resources;
 
+    /// <content>
+    /// Discovers components used by a unit.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Classifies referenced domain types as entities or values.
+        /// </summary>
+        /// <param name="symbol">The unit definition whose properties reference the members.</param>
+        /// <param name="components">The discovered entity components followed by value components.</param>
+        /// <param name="lists">An empty array, reserved for list definitions.</param>
+        /// <param name="cancellationToken">The token used to cancel member discovery.</param>
         public static void IdentifyMembers(this ITypeSymbol symbol, out Component[] components, out List[] lists, CancellationToken cancellationToken)
         {
             var entities = new List<Component>();

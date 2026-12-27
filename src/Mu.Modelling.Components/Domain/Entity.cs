@@ -10,10 +10,14 @@ using Attribute = Mu.Modelling.Attribute;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
+/// <summary>
+/// Emits an entity declaration for a component defined on an area or unit.
+/// </summary>
 internal sealed class Entity
     : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
       IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
 {
+    /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component instance, CancellationToken cancellationToken)
     {
         return Create(
@@ -26,6 +30,7 @@ internal sealed class Entity
             instance._Root.Options);
     }
 
+    /// <inheritdoc />
     public IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component instance, CancellationToken cancellationToken)
     {
         return Create(

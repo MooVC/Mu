@@ -16,7 +16,6 @@ public static partial class RuntimeTypeModelExtensions
         /// Applies a binder once to this runtime model, recording it only after binding succeeds.
         /// </summary>
         /// <typeparam name="TBinder">The binder to apply.</typeparam>
-        /// <param name="model">The runtime model to configure.</param>
         /// <returns>The configured runtime model.</returns>
         public RuntimeTypeModel BindOnce<TBinder>()
             where TBinder : IBinder

@@ -6,8 +6,17 @@ namespace Muify.Semantics
     using Muify.Syntax.CSharp;
     using Attribute = Mu.Modelling.Attribute;
 
+    /// <summary>
+    /// Finds the property that identifies an entity.
+    /// </summary>
     internal static partial class IPropertySymbolArrayExtensions
     {
+        /// <summary>
+        /// Selects the first property marked with the identity attribute.
+        /// </summary>
+        /// <param name="properties">The properties to inspect in order.</param>
+        /// <param name="identity">The matching property, or null if no property is marked.</param>
+        /// <returns>The identity attribute model, or the undefined attribute if there is no match.</returns>
         public static Attribute GetIdentity(this IPropertySymbol[] properties, out IPropertySymbol identity)
         {
             identity = properties.FirstOrDefault(property => property

@@ -21,4 +21,20 @@ public sealed partial class WhenInitializeIsCalled
         // Assert
         _ = await Assert.That(generatorDependency.Version!.Major <= modelDependency.Version!.Major).IsTrue();
     }
+
+    [Test]
+    [Arguments("Microsoft.CodeAnalysis")]
+    [Arguments("Microsoft.CodeAnalysis.CSharp")]
+    public async Task GivenTheNewerTestHostThenTheGeneratorReferencesTheVisualStudioCompilerBaseline(string dependencyName)
+    {
+        // Arrange
+        var baseline = new Version(5, 0, 0, 0);
+
+        // Act
+        AssemblyName dependency = typeof(ModelGenerator).Assembly.GetReferencedAssemblies()
+            .Single(reference => reference.Name == dependencyName);
+
+        // Assert
+        _ = await Assert.That(dependency.Version).IsEqualTo(baseline);
+    }
 }

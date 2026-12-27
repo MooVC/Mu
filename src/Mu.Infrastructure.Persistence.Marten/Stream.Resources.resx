@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppendRevisionRequired" xml:space="preserve">
+    <value>A revision greater than zero is required to append facts to a stream.</value>
+  </data>
+  <data name="ConstructorCategoryRequired" xml:space="preserve">
+    <value>The stream category must be provided.</value>
+  </data>
+  <data name="ConstructorFactTypesRequired" xml:space="preserve">
+    <value>The fact types for the stream must be provided.</value>
+  </data>
+  <data name="ConstructorStoreRequired" xml:space="preserve">
+    <value>The Marten document store must be provided.</value>
+  </data>
+  <data name="ConstructorStringKeysRequired" xml:space="preserve">
+    <value>Configure Marten with StreamIdentity.AsString to isolate aggregate streams.</value>
+  </data>
+  <data name="ConstructorFactTypesInvalid" xml:space="preserve">
+    <value>Specify a unique stable name for each concrete fact type belonging to this aggregate.</value>
+  </data>
+  <data name="FindOptionsRequired" xml:space="preserve">
+    <value>The options for finding events in the stream must be provided.</value>
+  </data>
+  <data name="FindUnknownFact" xml:space="preserve">
+    <value>The stored fact '{0}' has no registered type for this aggregate.</value>
+  </data>
+  <data name="FindInvalidEvent" xml:space="preserve">
+    <value>The stream contains an invalid Mu event at revision {0}.</value>
+  </data>
+  <data name="WriteFactRequired" xml:space="preserve">
+    <value>A fact in the batch cannot be null.</value>
+  </data>
+  <data name="WriteFactsRequired" xml:space="preserve">
+    <value>The facts to write to the stream must be provided.</value>
+  </data>
+  <data name="WriteFactTypeUnregistered" xml:space="preserve">
+    <value>Register a stable name for fact type '{0}' before persisting it.</value>
+  </data>
+  <data name="WriteFactNotSerializable" xml:space="preserve">
+    <value>Fact '{0}' must preserve its identity and proposal timestamp through JSON serialization.</value>
+  </data>
+  <data name="WriteIdentityInvalid" xml:space="preserve">
+    <value>A stream identity must be non-default and round-trip through JSON serialization.</value>
+  </data>
+  <data name="WriteConcurrencyConflict" xml:space="preserve">
+    <value>The stream for '{0}' no longer matches expected revision {1}.</value>
+  </data>
+  <data name="InitiateFactsRequired" xml:space="preserve">
+    <value>At least one fact is required to start a Marten stream.</value>
+  </data>
+</root>

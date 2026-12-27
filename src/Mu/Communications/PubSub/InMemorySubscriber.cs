@@ -10,10 +10,11 @@ using Mu.Communications.Mediation;
 using Mu.Communications.Messaging;
 
 /// <summary>
-/// Represents an in-memory subscriber that reads events from a channel and raises the Received event for each event received.
+/// Reads events from an in-memory channel and notifies subscribers.
 /// </summary>
 /// <param name="channel">The channel from which to read events.</param>
-/// <remarks>This is not considered a production-ready implementation and should be used for testing only.</remarks>
+/// <param name="logger">The logger that records delivery attempts and failures.</param>
+/// <remarks>Use this subscriber for testing only.</remarks>
 public sealed partial class InMemorySubscriber(ChannelReader<Event> channel, ILogger<InMemorySubscriber> logger)
     : BackgroundService,
       ISubscriber
@@ -21,6 +22,7 @@ public sealed partial class InMemorySubscriber(ChannelReader<Event> channel, ILo
     /// <inheritdoc/>
     public event ISubscriber.EventReceivedHandler? Received;
 
+    /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await foreach (Event @event in channel.ReadAllAsync(stoppingToken))

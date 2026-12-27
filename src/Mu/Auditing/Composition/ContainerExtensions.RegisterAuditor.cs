@@ -7,6 +7,9 @@ using Mu.Configuration;
 using SimpleInjector;
 using static Mu.Auditing.Composition.ContainerExtensions_Resources;
 
+/// <summary>
+/// Registers auditing services and the ambient scope manager with Simple Injector.
+/// </summary>
 public static partial class ContainerExtensions
 {
     extension(Container container)

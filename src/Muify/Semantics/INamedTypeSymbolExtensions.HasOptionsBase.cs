@@ -2,8 +2,16 @@ namespace Muify.Semantics
 {
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Recognizes configuration options by inheritance.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Walks the base types of a candidate options class.
+        /// </summary>
+        /// <param name="options">The candidate options type.</param>
+        /// <returns>Whether the class derives from <c>Mu.Configuration.Options</c>.</returns>
         public static bool HasOptionsBase(this INamedTypeSymbol options)
         {
             INamedTypeSymbol current = options.BaseType;

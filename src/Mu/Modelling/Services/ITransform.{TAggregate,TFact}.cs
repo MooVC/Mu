@@ -4,13 +4,19 @@ using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 
 /// <summary>
-/// Mutates the <see cref="TAggregate"/>, resulting in a <see langword="new"/> instance of the aggregate with the changes applied.
+/// Derives the next state of <typeparamref name="TAggregate"/> from a <typeparamref name="TFact"/>.
 /// </summary>
-/// <typeparam name="TAggregate">The type of the <see cref="Aggregate"/> to which the mutation is applied.</typeparam>
-/// <typeparam name="TFact">The <see cref="Fact"/> type associated with the change that has occurred.</typeparam>
+/// <typeparam name="TAggregate">The aggregate type to update.</typeparam>
+/// <typeparam name="TFact">The type of fact that changes the state.</typeparam>
 public interface ITransform<TAggregate, in TFact>
     where TAggregate : Aggregate
     where TFact : Fact
 {
+    /// <summary>
+    /// Applies a fact to the supplied aggregate.
+    /// </summary>
+    /// <param name="aggregate">The initial aggregate state.</param>
+    /// <param name="fact">The domain fact to apply.</param>
+    /// <returns>The aggregate state after the fact has been applied.</returns>
     TAggregate Apply(TAggregate aggregate, TFact fact);
 }

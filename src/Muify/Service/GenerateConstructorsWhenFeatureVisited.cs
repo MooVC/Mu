@@ -11,9 +11,13 @@ namespace Muify.Service
     using Mu.Modelling;
     using Parameter = MooVC.Syntax.CSharp.Parameter;
 
+    /// <summary>
+    /// Generates parameterless and JSON constructors for requests without explicit constructors.
+    /// </summary>
     internal sealed class GenerateConstructorsWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!feature._Value.Metadata.IsPartial || feature._Value.Metadata.HasConstructors || feature._Value.Metadata.IsOutOfScope)

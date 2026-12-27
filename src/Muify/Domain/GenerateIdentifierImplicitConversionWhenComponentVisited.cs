@@ -9,15 +9,20 @@
     using static Muify.Domain.GenerateIdentifierImplicitConversionWhenComponentVisited_Resources;
     using Conversion = MooVC.Syntax.CSharp.Conversion;
 
+    /// <summary>
+    /// Generates an implicit conversion from an entity to its identifier.
+    /// </summary>
     internal sealed class GenerateIdentifierImplicitConversionWhenComponentVisited
         : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
           IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);

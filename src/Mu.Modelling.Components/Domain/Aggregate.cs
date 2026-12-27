@@ -8,9 +8,13 @@ using Mu.Modelling.Components.Syntax.CSharp;
 using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 
+/// <summary>
+/// Generates the aggregate declaration for a model unit.
+/// </summary>
 internal sealed class Aggregate
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
 {
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var content = Builder

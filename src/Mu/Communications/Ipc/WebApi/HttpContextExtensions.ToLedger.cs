@@ -6,6 +6,9 @@ using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
 using static Mu.Communications.Ipc.WebApi.HttpContextExtensions_Resources;
 
+/// <summary>
+/// Reads trace information from incoming HTTP requests.
+/// </summary>
 public static partial class HttpContextExtensions
 {
     extension(HttpContext context)

@@ -22,6 +22,11 @@ public sealed record Event<TFact, TIdentity>
     /// <summary>
     /// Initializes a <see langword="new"/> instance of the <see cref="Event{TFact, TIdentity}"/> record.
     /// </summary>
+    /// <param name="committedAt">The commit timestamp shared by the batch.</param>
+    /// <param name="context">The causation and correlation identifiers for this message.</param>
+    /// <param name="fact">The committed domain fact.</param>
+    /// <param name="origin">The aggregate identity and stream revision of this fact.</param>
+    /// <param name="preparedAt">The original preparation timestamp.</param>
     [JsonConstructor]
     internal Event(DateTimeOffset committedAt, Ledger context, TFact fact, Reference<TIdentity> origin, DateTimeOffset preparedAt)
         : base()
@@ -35,33 +40,29 @@ public sealed record Event<TFact, TIdentity>
         PreparedAt = preparedAt;
     }
 
-    /// <summary>
-    /// Gets the time the fact was committed to persistence.
-    /// </summary>
+    /// <inheritdoc/>
     [ProtoMember(3, Name = nameof(CommittedAt))]
     public override DateTimeOffset CommittedAt { get; }
 
     /// <summary>
     /// Gets the strongly-typed fact carried by the event.
     /// </summary>
+    /// <value>The committed instance of <typeparamref name="TFact"/>.</value>
     [ProtoMember(4, Name = nameof(Fact))]
     public override TFact Fact { get; }
 
-    /// <summary>
-    /// Gets the tracing ledger for the message.
-    /// </summary>
+    /// <inheritdoc/>
     [ProtoMember(1, Name = nameof(Ledger))]
     public override Ledger Ledger { get; }
 
     /// <summary>
     /// Gets the aggregate reference from which the fact originated.
     /// </summary>
+    /// <value>The aggregate identity and the revision at which the fact was committed.</value>
     [ProtoMember(5, Name = nameof(Origin))]
     public Reference<TIdentity> Origin { get; }
 
-    /// <summary>
-    /// Gets the time the message was prepared.
-    /// </summary>
+    /// <inheritdoc/>
     [ProtoMember(2, Name = nameof(PreparedAt))]
     public override DateTimeOffset PreparedAt { get; }
 

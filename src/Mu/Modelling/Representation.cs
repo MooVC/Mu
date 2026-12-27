@@ -40,24 +40,29 @@ public sealed record Representation
     /// <summary>
     /// Gets the assembly name containing the aggregate type.
     /// </summary>
+    /// <value>The simple name of the assembly that defines the aggregate.</value>
     [ProtoMember(1, Name = nameof(Assembly))]
     public string Assembly { get; }
 
     /// <summary>
     /// Gets the aggregate type name.
     /// </summary>
+    /// <value>The runtime type name without the namespace.</value>
     [ProtoMember(2, Name = nameof(Name))]
     public string Name { get; }
 
     /// <summary>
     /// Gets the namespace containing the aggregate type.
     /// </summary>
+    /// <value>The namespace used to resolve the aggregate type.</value>
     [ProtoMember(3, Name = nameof(Namespace))]
     public string Namespace { get; }
 
     /// <summary>
-    /// Converts an aggregate type to its <see cref="Representation"/> representation.
+    /// Describes an aggregate type using its assembly, namespace and type name.
     /// </summary>
+    /// <param name="type">The aggregate type to describe.</param>
+    /// <returns>The model metadata for the aggregate.</returns>
     public static implicit operator Representation(Type type)
     {
         _ = Guard.Against.Null(type, message: ImplicitTypeRequired);
@@ -66,8 +71,10 @@ public sealed record Representation
     }
 
     /// <summary>
-    /// Converts a <see cref="Representation"/> representation back to the runtime <see cref="Type"/>.
+    /// Resolves the runtime aggregate type from its model metadata.
     /// </summary>
+    /// <param name="model">The aggregate model to resolve.</param>
+    /// <returns>The matching runtime type.</returns>
     public static implicit operator Type(Representation model)
     {
         _ = Guard.Against.Null(model, message: ImplicitModelRequired);

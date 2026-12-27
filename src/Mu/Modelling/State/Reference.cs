@@ -14,6 +14,8 @@ public readonly record struct Reference<TIdentity>
     /// <summary>
     /// Initializes a <see langword="new"/> instance of the <see cref="Reference{TIdentity}"/> record.
     /// </summary>
+    /// <param name="identity">The identity of the referenced aggregate.</param>
+    /// <param name="revision">The target revision number, or zero to leave it unspecified.</param>
     [JsonConstructor]
     public Reference(TIdentity identity, ulong revision)
     {
@@ -24,18 +26,21 @@ public readonly record struct Reference<TIdentity>
     /// <summary>
     /// Gets a value indicating whether the reference points to an unspecified revision.
     /// </summary>
+    /// <value><see langword="true"/> if the revision number is zero.</value>
     [ProtoIgnore]
     public bool IsUnspecified => Revision == ulong.MinValue;
 
     /// <summary>
     /// Gets the aggregate identity.
     /// </summary>
+    /// <value>The identity of the referenced aggregate.</value>
     [ProtoMember(1, Name = nameof(Identity))]
     public TIdentity Identity { get; private init; }
 
     /// <summary>
     /// Gets the aggregate revision.
     /// </summary>
+    /// <value>The target revision number, or zero for an unspecified revision.</value>
     [ProtoMember(2, Name = nameof(Revision))]
     public ulong Revision { get; private init; }
 

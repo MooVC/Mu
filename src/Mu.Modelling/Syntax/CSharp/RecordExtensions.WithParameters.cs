@@ -10,8 +10,15 @@
     using Parameter = Mu.Modelling.Parameter;
     using Result = Mu.Modelling.Result;
 
+    /// <content>Builds positional record parameters from model definitions.</content>
     public static partial class RecordExtensions
     {
+        /// <summary>
+        /// Adds positional parameters for the domain attributes in name order.
+        /// </summary>
+        /// <param name="record">The record declaration to update.</param>
+        /// <param name="attributes">The domain attributes to represent.</param>
+        /// <returns>The record with the additional parameters.</returns>
         public static Record WithParameters(this Record record, IEnumerable<Attribute> attributes)
         {
             _ = Guard.Against.Null(record, message: WithParametersRecordRequired);
@@ -22,6 +29,12 @@
                 attributes.OrderBy(attribute => attribute.Name));
         }
 
+        /// <summary>
+        /// Adds positional parameters for the request parameters in name order.
+        /// </summary>
+        /// <param name="record">The record declaration to update.</param>
+        /// <param name="parameters">The request parameters to represent.</param>
+        /// <returns>The record with the additional parameters.</returns>
         public static Record WithParameters(this Record record, IEnumerable<Parameter> parameters)
         {
             _ = Guard.Against.Null(record, message: WithParametersRecordRequired);
@@ -32,6 +45,12 @@
                 parameters.OrderBy(parameter => parameter.Name));
         }
 
+        /// <summary>
+        /// Adds positional parameters for the feature results in name order.
+        /// </summary>
+        /// <param name="record">The record declaration to update.</param>
+        /// <param name="results">The feature results to represent.</param>
+        /// <returns>The record with the additional parameters.</returns>
         public static Record WithParameters(this Record record, IEnumerable<Result> results)
         {
             _ = Guard.Against.Null(record, message: WithParametersRecordRequired);

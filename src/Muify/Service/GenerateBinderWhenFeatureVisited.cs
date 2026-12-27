@@ -7,9 +7,13 @@ namespace Muify.Service
     using Muify.Syntax.CSharp;
     using Parameter = Mu.Modelling.Parameter;
 
+    /// <summary>
+    /// Generates protobuf mappings for request metadata, payload properties and the target of a transition.
+    /// </summary>
     internal sealed class GenerateBinderWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!feature._Value.Metadata.IsPartial || feature._Value.Metadata.HasBinder || feature._Value.Metadata.IsOutOfScope)

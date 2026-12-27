@@ -6,15 +6,20 @@
     using Mu.Modelling;
     using Result = MooVC.Syntax.CSharp.Result;
 
+    /// <summary>
+    /// Generates an <c>Equals(object)</c> override that delegates to typed equality for matching entities.
+    /// </summary>
     internal sealed class GenerateEqualsOverrideWhenComponentVisited
         : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
           IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);

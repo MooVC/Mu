@@ -28,6 +28,7 @@ public static partial class ContainerExtensions
             if (!registrars.Contains(typeof(TRegistrar)))
             {
                 TRegistrar.Register(configuration, container);
+
                 _ = registrars.Add(typeof(TRegistrar));
             }
 

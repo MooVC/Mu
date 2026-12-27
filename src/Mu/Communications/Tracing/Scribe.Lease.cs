@@ -3,10 +3,7 @@
 using Ardalis.GuardClauses;
 using static Mu.Communications.Tracing.Scribe_Resources;
 
-/// <summary>
-/// Maintains ambient causation and correlation across nested use case scopes.
-/// </summary>
-/// <remarks>Instances share the current asynchronous execution context. Dispose scopes in reverse order of creation.</remarks>
+/// <content>Restores the previous trace scope when a lease is disposed.</content>
 public partial class Scribe
 {
     private sealed class Lease

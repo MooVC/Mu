@@ -6,15 +6,20 @@ namespace Muify.Domain
     using Mu.Modelling;
     using Result = MooVC.Syntax.CSharp.Result;
 
+    /// <summary>
+    /// Generates <c>CompareTo</c> by comparing identifiers and ordering null before an entity.
+    /// </summary>
     internal sealed class GenerateSelfComparabilityCompareToWhenComponentVisited
         : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
           IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);

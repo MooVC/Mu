@@ -6,9 +6,13 @@ namespace Muify.Service
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
 
+    /// <summary>
+    /// Generates the feature options record or supplies its configuration base class.
+    /// </summary>
     internal sealed class GenerateConfigurationWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             Poco options = feature._Value.Metadata.Options;

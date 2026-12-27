@@ -8,10 +8,18 @@ using ProtoBuf;
 public abstract record Creational
     : Mutational
 {
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Creational"/> record with a new causal identifier.
+    /// </summary>
     private protected Creational()
     {
     }
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Creational"/> record with the original causal metadata.
+    /// </summary>
+    /// <param name="identity">The original causal identifier.</param>
+    /// <param name="proposed">The original proposal timestamp.</param>
     private protected Creational(Guid identity, DateTimeOffset proposed)
         : base(identity, proposed)
     {

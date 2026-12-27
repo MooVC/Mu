@@ -14,17 +14,23 @@ public abstract record Creational<TAggregate>
 {
     private static readonly Representation _model = typeof(TAggregate);
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Creational{TAggregate}"/> record with a new causal identifier.
+    /// </summary>
     protected Creational()
     {
     }
 
+    /// <summary>
+    /// Initializes a <see langword="new"/> instance of the <see cref="Creational{TAggregate}"/> record with the original causal metadata.
+    /// </summary>
+    /// <param name="identity">The original causal identifier.</param>
+    /// <param name="proposed">The original proposal timestamp.</param>
     protected Creational(Guid identity, DateTimeOffset proposed)
         : base(identity, proposed)
     {
     }
 
-    /// <summary>
-    /// Gets the model metadata associated with the creational use case.
-    /// </summary>
+    /// <inheritdoc/>
     public override Representation Model => _model;
 }

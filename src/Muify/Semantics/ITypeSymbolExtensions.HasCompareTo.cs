@@ -3,10 +3,19 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Detects existing comparison methods.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
         private const string CompareToMethodName = "CompareTo";
 
+        /// <summary>
+        /// Searches the type and its bases for a compatible instance method named <c>CompareTo</c>.
+        /// </summary>
+        /// <param name="symbol">The type to inspect.</param>
+        /// <param name="parameterType">The expected comparison parameter type.</param>
+        /// <returns>Whether a non-private method accepts the operand and returns an integer.</returns>
         public static bool HasCompareTo(this ITypeSymbol symbol, ITypeSymbol parameterType)
         {
             ITypeSymbol current = symbol;

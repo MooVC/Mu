@@ -12,6 +12,9 @@ using SimpleInjector;
 using SimpleInjector.Lifestyles;
 using static Mu.Communications.Ipc.WebApi.Composition.WebApiEndpointRouteBuilderExtensions_Resources;
 
+/// <summary>
+/// Maps hosted Mu services to HTTP endpoints.
+/// </summary>
 public static partial class WebApiEndpointRouteBuilderExtensions
 {
     /// <summary>

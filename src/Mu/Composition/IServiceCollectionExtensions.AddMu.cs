@@ -29,7 +29,6 @@ public static class IServiceCollectionExtensions
         /// <summary>
         /// Adds the Mu composition root and shared application services to the specified service collection.
         /// </summary>
-        /// <param name="services">The service collection.</param>
         /// <returns>The configured service collection.</returns>
         public IServiceCollection AddMu()
         {
@@ -39,7 +38,6 @@ public static class IServiceCollectionExtensions
         /// <summary>
         /// Adds the Mu composition root and shared application services to the specified service collection.
         /// </summary>
-        /// <param name="services">The service collection.</param>
         /// <param name="container">The configured dependency injection container.</param>
         /// <param name="options">Optional configuration for the Simple Injector integration.</param>
         /// <returns>The configured service collection.</returns>

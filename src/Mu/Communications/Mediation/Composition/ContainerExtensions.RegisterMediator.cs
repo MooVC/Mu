@@ -7,6 +7,9 @@ using Mu.Configuration;
 using SimpleInjector;
 using static Mu.Communications.Mediation.Composition.ContainerExtensions_Resources;
 
+/// <summary>
+/// Registers use case mediation with the container.
+/// </summary>
 public static partial class ContainerExtensions
 {
     extension(Container container)

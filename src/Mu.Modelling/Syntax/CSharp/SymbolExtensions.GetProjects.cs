@@ -9,13 +9,29 @@
     using MooVC.Syntax.CSharp;
     using static Mu.Modelling.Syntax.CSharp.SymbolExtensions_Resources;
 
+    /// <content>Determines which projects contain the types used by the model.</content>
     public static partial class SymbolExtensions
     {
+        /// <summary>
+        /// Finds the distinct project names referenced by symbols within the model.
+        /// </summary>
+        /// <param name="symbols">The symbols whose namespaces identify referenced projects.</param>
+        /// <param name="company">The optional company name at the start of each namespace.</param>
+        /// <param name="names">The model name followed by optional area and unit names.</param>
+        /// <returns>The matching project qualifiers, excluding the current unit when supplied.</returns>
         public static ImmutableArray<Qualifier> GetProjects(this IEnumerable<Symbol> symbols, Name company, params Name[] names)
         {
             return symbols.GetScopedProjects(company, Qualifier.Unqualified, names);
         }
 
+        /// <summary>
+        /// Finds the distinct project names referenced by symbols within the model.
+        /// </summary>
+        /// <param name="symbols">The symbols whose namespaces identify referenced projects.</param>
+        /// <param name="company">The optional company name at the start of each namespace.</param>
+        /// <param name="scope">The namespace segments between the model and area names.</param>
+        /// <param name="names">The model name followed by optional area and unit names.</param>
+        /// <returns>The matching project qualifiers, excluding the current unit when supplied.</returns>
         internal static ImmutableArray<Qualifier> GetScopedProjects(this IEnumerable<Symbol> symbols, Name company, Qualifier scope, params Name[] names)
         {
             _ = Guard.Against.Null(symbols, message: GetProjectsSymbolsRequired);

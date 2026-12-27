@@ -14,8 +14,14 @@ namespace Muify
     using UnitComponent = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Components.Component;
     using UnitIdentity = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Identity;
 
+    /// <content>
+    /// Registers the visitors used to generate source for each kind of model node.
+    /// </content>
     public partial class ModelGenerator
     {
+        /// <summary>
+        /// Resolves the visitors that the model navigator requests for each node.
+        /// </summary>
         internal sealed class ServiceProvider
             : IServiceProvider
         {
@@ -105,6 +111,7 @@ namespace Muify
                 { typeof(IEnumerable<IModelVisitor<UnitIdentity, File>>), new[] { new CollectionVisitor<UnitIdentity>(_unitIdentityVisitors) } },
             };
 
+            /// <inheritdoc />
             public object GetService(Type serviceType)
             {
                 if (_services.TryGetValue(serviceType, out object service))

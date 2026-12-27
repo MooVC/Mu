@@ -6,9 +6,13 @@
     using Mu.Modelling;
     using Muify.Modelling;
 
+    /// <summary>
+    /// Generates the gRPC contract for the feature request and its result.
+    /// </summary>
     internal sealed class GenerateGrpcServiceContractWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasGrpcServiceContract || feature._Value.Metadata.IsOutOfScope)

@@ -8,12 +8,17 @@ using System.Text.Json;
 using MooVC.Modelling;
 using static Mu.Modelling.Options;
 
+/// <summary>
+/// Copies selected repository files into a generated solution when GitHub access is configured.
+/// </summary>
+/// <param name="factory">The client factory used to retrieve repository files.</param>
 internal sealed class Mirror(IHttpClientFactory factory)
     : IModelVisitor<Model.Graph.Options, File>
 {
     private const string Directory = "dir";
     private const string File = "file";
 
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Options instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         if (!instance._Value.Github.IsConfigured)

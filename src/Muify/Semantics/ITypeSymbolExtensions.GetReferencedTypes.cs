@@ -5,8 +5,16 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Finds property types under the declaring namespace prefix.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Examines the types of properties that have a setter or init accessor.
+        /// </summary>
+        /// <param name="symbol">The type to inspect.</param>
+        /// <returns>Distinct property types whose namespace starts with the declaring namespace.</returns>
         public static IEnumerable<ITypeSymbol> GetReferencedTypes(this ITypeSymbol symbol)
         {
             string root = symbol.ContainingNamespace.ToDisplayString(format: SymbolDisplayFormat.FullyQualifiedFormat);

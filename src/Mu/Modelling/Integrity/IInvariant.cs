@@ -16,5 +16,9 @@ public interface IInvariant<in TAggregate, in TIntent>
     /// <summary>
     /// Enforces invariant rules for a mutation against an aggregate.
     /// </summary>
+    /// <param name="aggregate">The aggregate state to validate.</param>
+    /// <param name="mutation">The proposed change to the aggregate.</param>
+    /// <param name="cancellationToken">The token used to cancel validation.</param>
+    /// <returns>A sequence of validation failures, empty when the mutation satisfies the invariant.</returns>
     IAsyncEnumerable<ValidationResult> Enforce(TAggregate aggregate, TIntent mutation, CancellationToken cancellationToken);
 }

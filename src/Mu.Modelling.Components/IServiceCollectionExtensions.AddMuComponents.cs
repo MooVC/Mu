@@ -1,21 +1,28 @@
 namespace Mu.Modelling.Components;
 
+using Ardalis.GuardClauses;
 using Graphify;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MooVC.Modelling;
+using static Mu.Modelling.Components.IServiceCollectionExtensions_Resources;
 using AreaGraph = Mu.Modelling.Model.Graph.Areas.Area;
 using FeatureGraph = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit.Features.Feature;
 using UnitGraph = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit;
 
+/// <summary>
+/// Registers the services used to generate a solution from a Mu model.
+/// </summary>
 public static partial class IServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the model navigator and visitors that generate a solution, its projects and their C# sources.
     /// </summary>
+    /// <param name="services">The service collection to which the model visitors are added.</param>
+    /// <returns>The same collection with the model navigator and visitors registered.</returns>
     public static IServiceCollection AddMuComponents(this IServiceCollection services)
     {
-        ArgumentNullException.ThrowIfNull(services);
+        _ = Guard.Against.Null(services, message: AddMuComponentsServicesRequired);
 
         AddVisitor<Model.Graph.Areas, Solution>();
         AddVisitor<AreaGraph, Domain.Project>();

@@ -11,9 +11,13 @@ namespace Muify.Service
     using static Muify.Configuration;
     using static Muify.Service.GenerateRegisterModeWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates container extensions that select hosted or remote execution for a feature.
+    /// </summary>
     internal sealed class GenerateRegisterModeWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasModeRegistration || !CanGenerate(feature))
@@ -66,11 +70,21 @@ namespace Muify.Service
             yield return CreateExtension(feature, "RegisterMode", body);
         }
 
+        /// <summary>
+        /// Checks whether the feature node supports generated mode registration.
+        /// </summary>
+        /// <param name="feature">The feature node with its unit and namespace context.</param>
+        /// <returns>Whether the feature is in scope and its options can be used for registration.</returns>
         internal static bool CanGenerate(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             return CanGenerate(feature._Value);
         }
 
+        /// <summary>
+        /// Checks whether a feature has accessible options suitable for registration.
+        /// </summary>
+        /// <param name="feature">The feature definition and its options metadata.</param>
+        /// <returns>Whether the generator can emit registration methods for the feature.</returns>
         internal static bool CanGenerate(Feature feature)
         {
             Poco options = feature.Metadata.Options;
@@ -80,6 +94,13 @@ namespace Muify.Service
                 && CanUseOptions(options);
         }
 
+        /// <summary>
+        /// Wraps a registration method in a container extension block.
+        /// </summary>
+        /// <param name="feature">The feature node with its unit and namespace context.</param>
+        /// <param name="method">The method name used in the source hint.</param>
+        /// <param name="body">The registration method declaration and body.</param>
+        /// <returns>The container extension source for this feature.</returns>
         internal static File CreateExtension(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature, string method, Snippet body)
         {
             Snippet content = body
@@ -93,6 +114,11 @@ namespace Muify.Service
             return new File(content, $"{feature.Namespace}.ContainerExtensions.{method}");
         }
 
+        /// <summary>
+        /// Resolves the feature options type.
+        /// </summary>
+        /// <param name="feature">The feature node with its unit and namespace context.</param>
+        /// <returns>The declared options symbol or the conventional generated options symbol.</returns>
         internal static Symbol GetOptionsSymbol(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             Poco options = feature._Value.Metadata.Options;
@@ -102,11 +128,22 @@ namespace Muify.Service
                 : (Symbol)options.Qualification;
         }
 
+        /// <summary>
+        /// Renders an Ardalis null guard with a C# string literal for the message.
+        /// </summary>
+        /// <param name="parameter">The identifier to check.</param>
+        /// <param name="message">The error message to emit.</param>
+        /// <returns>The guard statement for the generated method.</returns>
         internal static string GetGuard(string parameter, string message)
         {
             return $"_ = global::Ardalis.GuardClauses.GuardClauseExtensions.Null(global::Ardalis.GuardClauses.Guard.Against, {parameter}, nameof({parameter}), message: {SymbolDisplay.FormatLiteral(message, quote: true)});";
         }
 
+        /// <summary>
+        /// Renders the expression that supplies default options.
+        /// </summary>
+        /// <param name="feature">The feature node with its unit and namespace context.</param>
+        /// <returns>A construction expression for the feature options when possible, otherwise for the base options type.</returns>
         internal static string GetDefaultOptions(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             Symbol options = feature._Value.Metadata.Options.HasParameterlessConstructor

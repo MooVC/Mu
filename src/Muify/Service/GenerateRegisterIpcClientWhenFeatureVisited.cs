@@ -8,9 +8,13 @@ namespace Muify.Service
     using static Muify.Configuration;
     using static Muify.Service.GenerateRegisterIpcClientWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates the registration method that selects a gRPC or Web API client for a remote feature.
+    /// </summary>
     internal sealed class GenerateRegisterIpcClientWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (!GenerateRegisterModeWhenFeatureVisited.CanGenerate(feature) || feature._Value.Metadata.HasIpcClientRegistration)

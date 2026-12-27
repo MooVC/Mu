@@ -16,6 +16,10 @@ public static partial class AggregateExtensions
         /// <summary>
         /// Registers a fact proposition and applies matching transforms to derive the next aggregate state.
         /// </summary>
+        /// <typeparam name="TFact">The type of fact to propose.</typeparam>
+        /// <param name="fact">The fact to add to the pending changes.</param>
+        /// <param name="transforms">The transforms to apply to the aggregate in sequence.</param>
+        /// <returns>The resulting aggregate with the fact recorded as a pending change.</returns>
         public TAggregate Propose<TFact>(
             TFact fact,
             params IEnumerable<ITransform<TAggregate, TFact>> transforms)

@@ -9,11 +9,23 @@ using Mu.Modelling.Components.Syntax.Project;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
+/// <summary>
+/// Creates SDK-style project files for generated domain and feature projects.
+/// </summary>
 internal static class ProjectTemplate
 {
     private static readonly string _monifyVersion = GetVersion("MonifyVersion");
     private static readonly string _muVersion = GetVersion("MuVersion");
 
+    /// <summary>
+    /// Builds a project file with the packages and project references required by its model.
+    /// </summary>
+    /// <param name="description">The project description to include in the file.</param>
+    /// <param name="name">The project name and source directory name.</param>
+    /// <param name="references">The names of referenced projects. Duplicates and self-references are omitted.</param>
+    /// <param name="executable">Whether to generate an executable project.</param>
+    /// <param name="hasLists">Whether to include the Monify dependency for modelled lists.</param>
+    /// <returns>The project file and its path under the source directory.</returns>
     public static File Create(Description description, string name, IEnumerable<string> references, bool executable = false, bool hasLists = false)
     {
         Project project = Builder

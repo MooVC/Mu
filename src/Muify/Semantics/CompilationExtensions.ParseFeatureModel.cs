@@ -9,8 +9,17 @@ namespace Muify.Semantics
     using Mu.Modelling;
     using Muify.Service;
 
+    /// <content>
+    /// Discovers request metadata, service implementations and feature dependencies.
+    /// </content>
     internal static partial class CompilationExtensions
     {
+        /// <summary>
+        /// Reads the feature request defined in the current assembly.
+        /// </summary>
+        /// <param name="compilation">The compilation being analyzed.</param>
+        /// <param name="names">The area, feature and unit names inferred for this project.</param>
+        /// <returns>The feature definition, or the undefined feature when no matching request exists.</returns>
         public static Feature ParseFeatureModel(this Compilation compilation, (Name Area, Name Feature, Name Unit) names)
         {
             INamedTypeSymbol request = compilation.GetTypeByMetadataName($"{compilation.AssemblyName}.{names.Feature}");

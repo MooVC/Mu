@@ -3,8 +3,16 @@
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Renders type references, including arrays and nullable annotations.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Converts a type and its element or generic argument types to C# syntax.
+        /// </summary>
+        /// <param name="type">The type to convert.</param>
+        /// <returns>The syntax symbol with its array shape and nullability.</returns>
         public static Symbol ToSyntax(this ITypeSymbol type)
         {
             Symbol symbol;

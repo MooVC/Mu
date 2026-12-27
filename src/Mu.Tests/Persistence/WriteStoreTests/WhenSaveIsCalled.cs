@@ -85,6 +85,22 @@ public sealed class WhenSaveIsCalled
     }
 
     [Test]
+    public async Task GivenDuplicateCreationThenPreservesTheFirstCommitAndReportsAConflict()
+    {
+        // Arrange
+        TestData.TestAggregate created = TestData.CreateAggregate().Propose(new TestData.TestFact(), _transform);
+        Revision committed = await _store.Save(created, TestData.Identity, CancellationToken.None);
+
+        // Act
+        _ = await Assert.ThrowsAsync<StreamConcurrencyException>(() => _store.Save(created, TestData.Identity, CancellationToken.None));
+        TestData.TestAggregate? current = await _store.Get(TestData.Identity, ulong.MaxValue, CancellationToken.None);
+
+        // Assert
+        _ = await Assert.That(current!.Revision).IsEqualTo(committed);
+        _ = await Assert.That(current.Value).IsEqualTo(created.Value);
+    }
+
+    [Test]
     public async Task GivenFutureTargetThenTransitionFailsWithoutAppending()
     {
         // Arrange
@@ -156,7 +172,7 @@ public sealed class WhenSaveIsCalled
         Result<Revision> committed = await _transition.Execute(first, CancellationToken.None);
 
         // Act
-        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => _transition.Execute(stale, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<StreamConcurrencyException>(() => _transition.Execute(stale, CancellationToken.None));
         TestData.TestAggregate? current = await _store.Get(created.Value, ulong.MaxValue, CancellationToken.None);
         ImmutableArray<Event> events = await _stream.Find(new(Identity: created.Value), CancellationToken.None);
 

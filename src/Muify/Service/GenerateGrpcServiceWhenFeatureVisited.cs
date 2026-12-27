@@ -8,9 +8,13 @@
     using Muify.Modelling;
     using static Muify.Service.GenerateGrpcServiceWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates the gRPC endpoint that dispatches a request to the feature service.
+    /// </summary>
     internal sealed class GenerateGrpcServiceWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasGrpcService || feature._Value.Metadata.IsOutOfScope)

@@ -51,12 +51,16 @@
     <Project Path="src/Mu/Mu.csproj" />
     <Project Path="src/Muify/Muify.csproj" />
   </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="src/Mu.Infrastructure.Persistence.Marten/Mu.Infrastructure.Persistence.Marten.csproj" />
+  </Folder>
   <Folder Name="/Templates/">
     <File Path=".github/ISSUE_TEMPLATE/bug_report.md" />
     <File Path=".github/ISSUE_TEMPLATE/feature_request.md" />
     <File Path=".github/pull_request_template.md" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="src/Mu.Infrastructure.Persistence.Marten.Tests/Mu.Infrastructure.Persistence.Marten.Tests.csproj" />
     <Project Path="src/Mu.Modelling.Components.Tests/Mu.Modelling.Components.Tests.csproj" />
     <Project Path="src/Mu.Modelling.Testing/Mu.Modelling.Testing.csproj" Id="d9cb584e-349c-4832-80cd-0cca7beae52b" />
     <Project Path="src/Mu.Modelling.Tests/Mu.Modelling.Tests.csproj" />

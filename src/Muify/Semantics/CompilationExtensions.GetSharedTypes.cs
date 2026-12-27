@@ -6,6 +6,9 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <content>
+    /// Selects shared declarations that can supply serialization bindings.
+    /// </content>
     internal static partial class CompilationExtensions
     {
         private static ImmutableArray<Poco> GetSharedTypes(this Compilation compilation, string applicationNamespace)

@@ -5,9 +5,13 @@
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
 
+    /// <summary>
+    /// Adds the aggregate base class to partial unit records that have no declared base.
+    /// </summary>
     internal sealed class GenerateBaseWhenUnitVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit unit)
         {
             if (!unit._Value.Metadata.IsPartial || unit._Value.Metadata.HasBase || unit._Value.Metadata.IsOutOfScope)

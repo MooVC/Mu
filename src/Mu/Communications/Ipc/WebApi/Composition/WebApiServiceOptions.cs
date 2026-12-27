@@ -13,5 +13,6 @@ public sealed record WebApiServiceOptions<TService>
     /// <summary>
     /// Gets the maximum request body size in bytes, or <see langword="null"/> for no limit.
     /// </summary>
+    /// <value>The request body limit in bytes, or <see langword="null"/> for unlimited requests.</value>
     public long? MaxRequestBodySize { get; init; }
 }

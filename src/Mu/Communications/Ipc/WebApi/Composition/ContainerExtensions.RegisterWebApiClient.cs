@@ -8,6 +8,9 @@ using Mu.Configuration;
 using SimpleInjector;
 using static Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions_Resources;
 
+/// <summary>
+/// Registers Web API clients and hosted services with the container.
+/// </summary>
 public static partial class ContainerExtensions
 {
     private static readonly object _httpServices = new();

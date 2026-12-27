@@ -6,9 +6,11 @@ using Microsoft.Extensions.Hosting;
 using Mu.Communications.Messaging;
 
 /// <summary>
-/// Represents an in-memory subscriber that aggregates multiple subscribers and handles received events.
+/// Starts the subscribers and applies matching policies in a separate scope for each event.
 /// </summary>
-/// <param name="subscribers">The collection of subscribers.</param>
+/// <param name="directory">The directory used to resolve policies for each event.</param>
+/// <param name="factory">The factory that creates a service scope for each event.</param>
+/// <param name="subscribers">The subscribers that deliver published events.</param>
 public sealed class InMemoryPolicyApplicator(IPolicyDirectory directory, IServiceScopeFactory factory, IEnumerable<ISubscriber> subscribers)
     : IHostedService
 {

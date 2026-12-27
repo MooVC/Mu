@@ -3,8 +3,16 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Preserves nested type names in qualified references.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Combines the containing type names and the namespace with the type name.
+        /// </summary>
+        /// <param name="type">The type to convert.</param>
+        /// <returns>The qualification, with no namespace prefix for a global type.</returns>
         public static Qualification ToQualification(this ITypeSymbol type)
         {
             string name = type.ContainingType is null

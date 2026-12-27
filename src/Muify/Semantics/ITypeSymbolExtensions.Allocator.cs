@@ -5,8 +5,17 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <content>
+    /// Locates the allocator for a unit identity.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Searches the domain assembly and then the consuming assembly for a matching allocator.
+        /// </summary>
+        /// <param name="definition">The candidate unit type.</param>
+        /// <param name="assembly">The assembly that consumes the unit.</param>
+        /// <returns>Service metadata for the allocator, or the undefined service when none is found.</returns>
         public static Service Allocator(this ITypeSymbol definition, IAssemblySymbol assembly)
         {
             ITypeSymbol identity = definition.GetUnitIdentityType();

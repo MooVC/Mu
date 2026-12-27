@@ -6,18 +6,22 @@ using SimpleInjector;
 using SimpleInjector.Lifestyles;
 using static Mu.Composition.IApplicationBuilderExtensions_Resources;
 
+/// <summary>
+/// Integrates the Mu container with the ASP.NET Core request pipeline.
+/// </summary>
 public static partial class IApplicationBuilderExtensions
 {
     extension(IApplicationBuilder host)
     {
         /// <summary>
-        /// Configures the application host to use Mu with the specified dependency injection container.
+        /// Connects the host to Simple Injector and opens a scope for each request.
         /// </summary>
-        /// <param name="host">The application host.</param>
-        /// <param name="container">The dependency injection container.</param>
-        /// <returns>The configured application host.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when host or container are null references.</exception>
-        /// <exception cref="InvalidOperationException">Thrown when the dependency injection container is not properly configured.</exception>
+        /// <param name="container">The container used to resolve Mu services.</param>
+        /// <param name="options">Optional configuration for the Simple Injector middleware.</param>
+        /// <param name="verify">Whether to verify the container immediately. Set to <see langword="false"/> to defer verification to host startup.</param>
+        /// <returns>The configured application builder.</returns>
+        /// <exception cref="ArgumentNullException">The application builder or container is null.</exception>
+        /// <exception cref="InvalidOperationException">The container configuration is invalid.</exception>
         public IApplicationBuilder UseMu(Container container, Action<SimpleInjectorUseOptions>? options = default, bool verify = true)
         {
             _ = Guard.Against.Null(host, message: UseMuHostRequired);

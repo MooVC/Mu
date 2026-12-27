@@ -9,12 +9,16 @@ namespace Muify
     using Mu.Modelling;
     using Muify.Semantics;
 
+    /// <summary>
+    /// Generates C# source from the Mu model inferred from a project and its references.
+    /// </summary>
     [Generator(LanguageNames.CSharp)]
     public sealed partial class ModelGenerator
         : IIncrementalGenerator
     {
         private static readonly IServiceProvider _provider = new ServiceProvider();
 
+        /// <inheritdoc />
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
             IncrementalValueProvider<string> namespaces = context.AnalyzerConfigOptionsProvider.Select((provider, _) =>

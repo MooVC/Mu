@@ -8,6 +8,9 @@ using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
 using static Mu.Communications.PubSub.ReflectionPolicyDirectory_Resources;
 
+/// <summary>
+/// Uses the runtime fact and identity types to resolve the policies for a published event.
+/// </summary>
 public sealed class ReflectionPolicyDirectory
     : IPolicyDirectory
 {
@@ -15,6 +18,7 @@ public sealed class ReflectionPolicyDirectory
     private static readonly Type _policy = typeof(IPolicy<,>);
     private static readonly Type _wrapper = typeof(Policy<,>);
 
+    /// <inheritdoc/>
     public IPolicy? Find(Event @event, IServiceProvider provider)
     {
         Type type = @event.GetType();

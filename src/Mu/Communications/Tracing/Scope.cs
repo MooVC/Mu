@@ -18,6 +18,7 @@ public sealed class Scope
     /// <summary>
     /// Initializes a <see langword="new"/> tracing scope for a use case.
     /// </summary>
+    /// <param name="useCase">The use case whose identity supplies the causation identifier.</param>
     public Scope(UseCase useCase)
         : this(GetLedger(useCase))
     {
@@ -26,6 +27,7 @@ public sealed class Scope
     /// <summary>
     /// Initializes a <see langword="new"/> tracing scope with an explicit ledger.
     /// </summary>
+    /// <param name="ledger">The ledger to make active until the scope is disposed.</param>
     public Scope(Ledger ledger)
     {
         _previous = _current.Value;
@@ -36,6 +38,7 @@ public sealed class Scope
     /// <summary>
     /// Gets the ledger active for this scope.
     /// </summary>
+    /// <value>The trace identifiers attached to log entries in this scope.</value>
     public Ledger Ledger { get; }
 
     /// <summary>

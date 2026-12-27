@@ -6,6 +6,9 @@ namespace Muify
     using Muify.Domain;
     using Muify.Service;
 
+    /// <summary>
+    /// Adds the embedded marker attributes Muify uses to recognize units, identities and feature requests.
+    /// </summary>
     [Generator(LanguageNames.CSharp)]
     public sealed class PostInitializationGenerator
         : IIncrementalGenerator

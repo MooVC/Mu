@@ -7,6 +7,7 @@ using SimpleInjector;
 using static Mu.Communications.Ipc.WebApi.Composition.ContainerExtensions_Resources;
 using OptionsFactory = Microsoft.Extensions.Options.Options;
 
+/// <content>Configures hosted Web API request limits and listening ports.</content>
 public static partial class ContainerExtensions
 {
     extension(Container container)

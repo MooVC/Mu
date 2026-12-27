@@ -6,6 +6,9 @@ namespace Muify.Domain
     using Muify.Syntax.CSharp;
     using Attribute = System.Attribute;
 
+    /// <summary>
+    /// Generates the attribute that associates a unit record with its identity type.
+    /// </summary>
     internal sealed class UnitAttributeStrategy
         : AttributeStrategy
     {
@@ -19,11 +22,15 @@ namespace Muify.Domain
         /// </summary>
         internal const string Name = "Unit";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UnitAttributeStrategy"/> class.
+        /// </summary>
         public UnitAttributeStrategy()
             : base(Hint)
         {
         }
 
+        /// <inheritdoc />
         protected override Snippet GetContent()
         {
             Symbol targets = typeof(AttributeTargets);

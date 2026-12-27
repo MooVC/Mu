@@ -3,8 +3,19 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Detects existing web application startup extensions.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Looks for a usable application extension in a class and its extension blocks.
+        /// </summary>
+        /// <param name="extensions">The declaration to inspect.</param>
+        /// <param name="name">The extension method name.</param>
+        /// <param name="receiver">The metadata name of the receiver type.</param>
+        /// <param name="compilation">The compilation used to resolve types and check accessibility.</param>
+        /// <returns>Whether the application can call the named extension.</returns>
         public static bool HasApplicationExtension(this INamedTypeSymbol extensions, string name, string receiver, Compilation compilation)
         {
             ITypeSymbol receiverType = compilation.GetTypeByMetadataName(receiver);

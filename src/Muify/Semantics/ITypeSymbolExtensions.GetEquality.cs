@@ -4,8 +4,17 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <content>
+    /// Determines which equality members need to be generated.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Checks the equality contract, typed equality method and operators for a component.
+        /// </summary>
+        /// <param name="symbol">The component type.</param>
+        /// <param name="type">The other operand type.</param>
+        /// <returns>The equality members already supplied for this pair of types.</returns>
         public static Component.Semantics.Equality GetEquality(this ITypeSymbol symbol, ITypeSymbol type)
         {
             bool hasEquals = false;

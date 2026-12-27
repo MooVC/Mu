@@ -19,6 +19,7 @@ public interface IAuditor
     /// <summary>
     /// Completes the auditing process for the specified outcome.
     /// </summary>
+    /// <typeparam name="TResult">The type of value returned by the audited operation.</typeparam>
     /// <param name="identity">The identifier of the captured message.</param>
     /// <param name="outcome">The outcome to complete.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

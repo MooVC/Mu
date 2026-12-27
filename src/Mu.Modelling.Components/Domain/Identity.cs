@@ -8,9 +8,13 @@ using Mu.Modelling.Syntax.CSharp;
 using Builder = MooVC.Syntax.Builder;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 
+/// <summary>
+/// Emits the identifier struct when the unit defines its identity as a component.
+/// </summary>
 internal sealed class Identity
     : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Identity, File>
 {
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Identity instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         if (!instance._Value.IsComponent)

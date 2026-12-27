@@ -5,8 +5,18 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using MooVC.Syntax.CSharp;
 
+    /// <content>
+    /// Locates concrete services for a request.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Finds a class that implements the specified service contract for a request.
+        /// </summary>
+        /// <param name="request">The feature request whose namespace is searched.</param>
+        /// <param name="metadataName">The interface metadata name, including generic arity.</param>
+        /// <param name="qualifier">The namespace that declares the interface.</param>
+        /// <returns>The first match in ordinal name order, or an unnamed qualification.</returns>
         public static Qualification GetImplementation(this INamedTypeSymbol request, string metadataName, string qualifier)
         {
             INamedTypeSymbol implementation = request.ContainingNamespace.GetAllTypes()

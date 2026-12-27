@@ -9,9 +9,13 @@ namespace Muify.Service
     using Muify.Modelling;
     using static Muify.Service.GenerateWebApiServiceWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates the Web API endpoint that dispatches a request to the feature service.
+    /// </summary>
     internal sealed class GenerateWebApiServiceWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasWebApiService || feature._Value.Metadata.IsOutOfScope)
@@ -86,6 +90,11 @@ namespace Muify.Service
             yield return new File(content, $"{feature.Namespace}.{feature._Value.Name}Service.WebApi.Service");
         }
 
+        /// <summary>
+        /// Builds the path shared by the Web API endpoint and its client.
+        /// </summary>
+        /// <param name="feature">The feature node with its unit and namespace context.</param>
+        /// <returns>A slash-prefixed route containing the model, scope, area, unit and feature names.</returns>
         internal static string GetRoute(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             ImmutableArray<Name> nodes = ImmutableArray.Create(feature._Root.Name)

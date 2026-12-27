@@ -2,11 +2,19 @@ namespace Muify.Semantics
 {
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Recognizes Mu request base classes.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
         private const int CreationalOrQueryBaseArity = 1;
         private const int TransitionalBaseArity = 2;
 
+        /// <summary>
+        /// Finds the first creation, transition or query base in the inheritance chain.
+        /// </summary>
+        /// <param name="request">The feature request to inspect.</param>
+        /// <returns>The feature base type, or null when no recognized base exists.</returns>
         public static INamedTypeSymbol GetFeatureBase(this ITypeSymbol request)
         {
             INamedTypeSymbol current = request.BaseType;

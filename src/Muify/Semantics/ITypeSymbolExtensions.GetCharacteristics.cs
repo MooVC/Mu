@@ -3,8 +3,16 @@
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <summary>
+    /// Inspects Roslyn type symbols to build the model and determine which members Muify can generate.
+    /// </summary>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Captures the kind and modifiers of a declaration.
+        /// </summary>
+        /// <param name="symbol">The type to inspect.</param>
+        /// <returns>Flags describing the type as a class, interface, record, struct, readonly type or ref-like type.</returns>
         public static Characteristics GetCharacteristics(this ITypeSymbol symbol)
         {
             return Characteristics.Undefined

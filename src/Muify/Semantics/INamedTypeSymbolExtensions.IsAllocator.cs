@@ -3,10 +3,19 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <content>
+    /// Matches allocator contracts to unit identities.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
         private const string AllocatorMetadataName = "IAllocator`1";
 
+        /// <summary>
+        /// Checks the generic allocator interface and its identity argument.
+        /// </summary>
+        /// <param name="type">The candidate interface.</param>
+        /// <param name="identityType">The expected identity type, or null for the default unit identity.</param>
+        /// <returns>Whether the contract allocates the specified identity.</returns>
         public static bool IsAllocator(this INamedTypeSymbol type, ITypeSymbol identityType)
         {
             if (!IsAllocatorInterfaceType(type))

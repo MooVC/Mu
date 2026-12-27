@@ -6,11 +6,21 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
+/// <summary>
+/// Configures Kestrel listeners and performs deferred container verification before the host starts.
+/// </summary>
+/// <param name="configuration">The listener settings collected during feature registration.</param>
+/// <param name="services">The service provider for the application.</param>
 internal sealed class CompositionStartup(IpcHostConfiguration configuration, IServiceProvider services)
     : IHostedLifecycleService
 {
     private const int DefaultPort = 50051;
 
+    /// <summary>
+    /// Registers the startup service once and obtains the shared listener settings.
+    /// </summary>
+    /// <param name="services">The application's service collection.</param>
+    /// <returns>The listener settings that subsequent feature registrations can extend.</returns>
     public static IpcHostConfiguration Configure(IServiceCollection services)
     {
         IpcHostConfiguration? configuration = services
@@ -29,16 +39,19 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
         return configuration;
     }
 
+    /// <inheritdoc />
     public Task StartAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
     public Task StartedAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
     public Task StartingAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -68,16 +81,19 @@ internal sealed class CompositionStartup(IpcHostConfiguration configuration, ISe
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
     public Task StopAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
     public Task StoppedAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
     public Task StoppingAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;

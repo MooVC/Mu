@@ -61,6 +61,24 @@ namespace Mu.Persistence.Composition {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The container used to register the stream must be provided..
+        /// </summary>
+        internal static string RegisterStreamContainerRequired {
+            get {
+                return ResourceManager.GetString("RegisterStreamContainerRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The stream used by the write store must be provided..
+        /// </summary>
+        internal static string RegisterStreamStreamRequired {
+            get {
+                return ResourceManager.GetString("RegisterStreamStreamRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The source for configuration values must be provided..
         /// </summary>
         internal static string RegisterWriteStoreConfigurationRequired {

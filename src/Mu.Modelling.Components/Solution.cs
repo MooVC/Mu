@@ -8,9 +8,13 @@ using MooVC.Syntax;
 using Extensions = MooVC.Syntax.CSharp.Extensions;
 using ModellingFeature = Mu.Modelling.Feature;
 
+/// <summary>
+/// Collects projects from the model into a solution file.
+/// </summary>
 internal sealed class Solution
     : IModelVisitor<Model.Graph.Areas, File>
 {
+    /// <inheritdoc />
     public async IAsyncEnumerable<File> Observe(Model.Graph.Areas instance, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

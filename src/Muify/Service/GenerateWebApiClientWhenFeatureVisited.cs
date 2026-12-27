@@ -9,9 +9,13 @@ namespace Muify.Service
     using Muify.Modelling;
     using static Muify.Service.GenerateWebApiClientWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates an HTTP client for the feature’s Web API route.
+    /// </summary>
     internal sealed class GenerateWebApiClientWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasWebApiClient || feature._Value.Metadata.IsOutOfScope)

@@ -9,11 +9,22 @@ namespace Muify.Serialization
     using Muify.Service;
     using Muify.Syntax.CSharp;
 
+    /// <summary>
+    /// Generates an assembly binder that registers serialization mappings for shared types.
+    /// </summary>
     internal sealed class GenerateBinderWhenSharedAssemblyVisited
         : IModelVisitor<Model.Graph.Metadata, File>
     {
+        /// <summary>
+        /// The conventional name for an assembly binder.
+        /// </summary>
         internal const string BinderName = "Binder";
 
+        /// <summary>
+        /// Builds calls that register each referenced binder once with the default protobuf model.
+        /// </summary>
+        /// <param name="binders">The binder types exported by referenced assemblies.</param>
+        /// <returns>The registration statements in deterministic order, or an empty snippet when there are no binders.</returns>
         public static Snippet GetApplicationRegistrations(IEnumerable<Qualification> binders)
         {
             string[] registrations = binders
@@ -27,6 +38,7 @@ namespace Muify.Serialization
                 : Snippet.From(Configuration.Options, registrations);
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
             if (!metadata._Value.IsSharedProject || metadata._Value.HasBinder)

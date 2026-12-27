@@ -5,15 +5,20 @@
     using MooVC.Syntax.CSharp;
     using Mu.Modelling;
 
+    /// <summary>
+    /// Generates <c>&lt;=</c> to compare an entity with an identifier using <c>CompareTo</c>.
+    /// </summary>
     internal sealed class GenerateIdentifierComparabilityLessThanOrEqualOperatorWhenComponentVisited
         : IModelVisitor<Model.Graph.Areas.Area.Components.Component, File>,
           IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Components.Component, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);
         }
 
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Components.Component component)
         {
             return Generate(component._Value, component.Namespace);

@@ -8,18 +8,24 @@ using System.Threading.Tasks;
 using Ardalis.GuardClauses;
 using MooVC;
 using Mu.Communications.Messaging;
-using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
+using Mu.Persistence.Configuration;
 using static Mu.Persistence.InMemoryStream_Resources;
 
 /// <summary>
 /// Stores aggregate events in memory for development and testing scenarios.
 /// </summary>
+/// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
 public sealed class InMemoryStream<TIdentity>
     : IStream<TIdentity>
     where TIdentity : struct
 {
+    /// <summary>
+    /// The configuration value that selects in-memory event storage.
+    /// </summary>
+    public static readonly WriteStoreType InMemory = new(nameof(InMemory));
+
     private readonly List<StoredEvent> _events = [];
     private readonly Dictionary<TIdentity, ulong> _revisions = [];
     private readonly SemaphoreSlim _semaphore;
@@ -41,9 +47,7 @@ public sealed class InMemoryStream<TIdentity>
         _semaphore = Guard.Against.Null(semaphore, message: SemaphoreRequired);
     }
 
-    /// <summary>
-    /// Appends facts for an existing in-memory stream.
-    /// </summary>
+    /// <inheritdoc />
     public async Task<DateTimeOffset> Append(IEnumerable<Fact> facts, TIdentity identity, Revision revision, CancellationToken cancellationToken)
     {
         _ = Guard.Against.Null(facts, message: AppendFactsRequired.Format(identity, revision.Number));
@@ -69,7 +73,7 @@ public sealed class InMemoryStream<TIdentity>
 
             if (current != revision.Number)
             {
-                throw new InvalidOperationException(
+                throw new StreamConcurrencyException(
                     AppendRevisionMatchRequired.Format(identity, current, revision.Number));
             }
 
@@ -81,9 +85,7 @@ public sealed class InMemoryStream<TIdentity>
         }
     }
 
-    /// <summary>
-    /// Finds events in the in-memory stream by using the provided options.
-    /// </summary>
+    /// <inheritdoc />
     public async Task<ImmutableArray<Event>> Find(IStream<TIdentity>.FindOptions options, CancellationToken cancellationToken)
     {
         _ = Guard.Against.Null(options, message: FindOptionsRequired);
@@ -129,13 +131,7 @@ public sealed class InMemoryStream<TIdentity>
         }
     }
 
-    /// <summary>
-    /// Initiates a <see langword="new"/> in-memory stream with initial facts.
-    /// </summary>
-    /// <param name="facts">The facts to initialize the stream with.</param>
-    /// <param name="identity">The identity of the stream to initiate.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <inheritdoc />
     public async Task<DateTimeOffset> Initiate(IEnumerable<Fact> facts, TIdentity identity, CancellationToken cancellationToken)
     {
         _ = Guard.Against.Null(facts, message: InitiateFactsRequired.Format(identity));
@@ -151,7 +147,7 @@ public sealed class InMemoryStream<TIdentity>
         {
             if (_revisions.ContainsKey(identity))
             {
-                throw new InvalidOperationException(InitiateIdentityUninitiatedRequired.Format(identity));
+                throw new StreamConcurrencyException(InitiateIdentityUninitiatedRequired.Format(identity));
             }
 
             return Write(buffered, identity, 0);
@@ -160,19 +156,6 @@ public sealed class InMemoryStream<TIdentity>
         {
             _ = _semaphore.Release();
         }
-    }
-
-    private static Event CreateEvent(DateTimeOffset committedAt, Fact fact, Reference<TIdentity> origin)
-    {
-        return CreateTypedEvent(committedAt, (dynamic)fact, origin);
-    }
-
-    private static Event<TFact, TIdentity> CreateTypedEvent<TFact>(DateTimeOffset committedAt, TFact fact, Reference<TIdentity> origin)
-        where TFact : Fact
-    {
-        var ledger = new Ledger(fact.Identity);
-
-        return new Event<TFact, TIdentity>(committedAt, ledger, fact, origin, committedAt);
     }
 
     private static bool IsWithin<T>(T value, Range<T> range)
@@ -195,7 +178,7 @@ public sealed class InMemoryStream<TIdentity>
             revision = checked(revision + 1);
 
             var origin = new Reference<TIdentity>(identity, revision);
-            Event @event = CreateEvent(committedAt, fact, origin);
+            var @event = Event.FromFact(committedAt, fact, origin);
 
             events.Add(new StoredEvent(@event, identity, revision));
         }

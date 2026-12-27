@@ -4,8 +4,17 @@ namespace Muify.Syntax.CSharp
     using MooVC.Syntax.CSharp;
     using static Muify.Configuration;
 
+    /// <summary>
+    /// Renders calls to generated serialization binders.
+    /// </summary>
     internal static partial class SymbolExtensions
     {
+        /// <summary>
+        /// Builds a call to bind a type to the default protobuf model.
+        /// </summary>
+        /// <param name="symbol">The type that implements the binder.</param>
+        /// <param name="whenUndefined">Whether to skip the call if the model already has a binding for the type.</param>
+        /// <returns>The C# statement, including the binding check when requested.</returns>
         public static string ToBinding(this Symbol symbol, bool whenUndefined = false)
         {
             Symbol model = (Name: "RuntimeTypeModel.Default", Qualifier: "ProtoBuf.Meta");

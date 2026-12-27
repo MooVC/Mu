@@ -6,6 +6,9 @@ namespace Muify.Service
     using Muify.Syntax.CSharp;
     using Attribute = System.Attribute;
 
+    /// <summary>
+    /// Generates the attribute that marks a feature request as a query.
+    /// </summary>
     internal sealed class NonMutationalStrategy
         : AttributeStrategy
     {
@@ -19,11 +22,15 @@ namespace Muify.Service
         /// </summary>
         internal const string Name = "NonMutational";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NonMutationalStrategy"/> class.
+        /// </summary>
         public NonMutationalStrategy()
             : base(Hint)
         {
         }
 
+        /// <inheritdoc />
         protected override Snippet GetContent()
         {
             Symbol targets = typeof(AttributeTargets);

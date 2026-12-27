@@ -3,8 +3,19 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Detects overrides of methods inherited from object.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
+        /// <summary>
+        /// Matches the name, return type and ordered parameter types of an override.
+        /// </summary>
+        /// <param name="symbol">The type to inspect.</param>
+        /// <param name="name">The method name.</param>
+        /// <param name="returnType">The expected special return type.</param>
+        /// <param name="parameters">The parameter types in declaration order.</param>
+        /// <returns>Whether the type declares an instance override with that signature.</returns>
         public static bool HasObjectOverride(this ITypeSymbol symbol, string name, SpecialType returnType, params SpecialType[] parameters)
         {
             return symbol.GetMembers(name)

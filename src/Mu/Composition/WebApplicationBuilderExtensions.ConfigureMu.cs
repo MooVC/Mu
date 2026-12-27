@@ -11,6 +11,11 @@ public static partial class WebApplicationBuilderExtensions
 {
     extension(WebApplicationBuilder builder)
     {
+        /// <summary>
+        /// Registers the startup service that configures listeners for hosted features.
+        /// </summary>
+        /// <param name="kestrel">Optional Kestrel settings. When omitted, Mu supplies a default listener if no features specify ports.</param>
+        /// <returns>The configured builder.</returns>
         public WebApplicationBuilder ConfigureMu(Action<KestrelServerOptions>? kestrel = default)
         {
             _ = Guard.Against.Null(builder, message: ConfigureMuBuilderRequired);

@@ -9,9 +9,13 @@
     using Muify.Modelling;
     using static Muify.Service.GenerateServiceWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates the local service that forwards feature requests to the mediator.
+    /// </summary>
     internal sealed class GenerateServiceWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasService || feature._Value.Metadata.IsOutOfScope)

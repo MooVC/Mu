@@ -9,6 +9,11 @@ using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using static Mu.Modelling.Services.ReflectionTransform_Resources;
 
+/// <summary>
+/// Resolves transforms for the runtime fact type and applies them in registration order.
+/// </summary>
+/// <typeparam name="TAggregate">The aggregate type to update.</typeparam>
+/// <param name="provider">The service provider used to resolve matching transforms.</param>
 public sealed class ReflectionTransform<TAggregate>(IServiceProvider provider)
     : ITransform<TAggregate>
     where TAggregate : Aggregate
@@ -18,6 +23,7 @@ public sealed class ReflectionTransform<TAggregate>(IServiceProvider provider)
     private static readonly Type _transform = typeof(ITransform<,>);
     private static readonly Type _wrapper = typeof(Transform<,>);
 
+    /// <inheritdoc/>
     public TAggregate Apply(TAggregate aggregate, Fact fact)
     {
         _ = Guard.Against.Null(aggregate, message: ApplyAggregateRequired.Format(typeof(TAggregate)));

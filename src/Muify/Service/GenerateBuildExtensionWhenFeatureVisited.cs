@@ -10,9 +10,13 @@ namespace Muify.Service
     using static Muify.Configuration;
     using static Muify.Service.GenerateBuildExtensionWhenFeatureVisited_Resources;
 
+    /// <summary>
+    /// Generates startup extensions to configure a feature as a web application.
+    /// </summary>
     internal sealed class GenerateBuildExtensionWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             bool canGenerate = CanGenerateApplicationExtension(feature._Value);
@@ -108,6 +112,12 @@ namespace Muify.Service
             yield return new File(content, $"{feature.Namespace}.WebApplicationExtensions.{method}");
         }
 
+        /// <summary>
+        /// Creates the builder extension that constructs the application and delegates its configuration.
+        /// </summary>
+        /// <param name="namespace">The namespace for the builder and application extensions.</param>
+        /// <param name="method">The build method shared by both extensions.</param>
+        /// <returns>The source file containing the builder extension.</returns>
         internal static File CreateBuilderExtension(string @namespace, string method)
         {
             Snippet composition = Snippet.From(

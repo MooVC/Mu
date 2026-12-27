@@ -1,8 +1,10 @@
 namespace Mu.Configuration.OptionsTests;
 
+using System.Reflection;
 using System.Text.Json;
 using Mu.Auditing.Configuration;
 using Mu.Communications.Mediation.Configuration;
+using Mu.Persistence;
 using Mu.Persistence.Configuration;
 
 public sealed partial class WhenSerializeIsCalled
@@ -17,16 +19,17 @@ public sealed partial class WhenSerializeIsCalled
     [Arguments(typeof(AuditOperationScope), nameof(AuditOperationScope.All))]
     [Arguments(typeof(AuditOperationScope), nameof(AuditOperationScope.External))]
     [Arguments(typeof(MediatorType), nameof(MediatorType.InMemory))]
-    [Arguments(typeof(WriteStoreType), nameof(WriteStoreType.InMemory))]
-    public async Task GivenADefinedSelectionWhenDeserializedThenItsJsonStringAndValueArePreserved(Type selectionType, string value)
+    [Arguments(typeof(InMemoryStream<Guid>), nameof(InMemoryStream<Guid>.InMemory))]
+    public async Task GivenADefinedSelectionWhenDeserializedThenItsJsonStringAndValueArePreserved(Type declaringType, string value)
     {
         // Arrange
-        object selection = selectionType.GetField(value)!.GetValue(default)!;
+        FieldInfo field = declaringType.GetField(value)!;
+        object selection = field.GetValue(default)!;
         string expected = JsonSerializer.Serialize(value);
 
         // Act
-        string serialized = JsonSerializer.Serialize(selection, selectionType);
-        object? result = JsonSerializer.Deserialize(serialized, selectionType);
+        string serialized = JsonSerializer.Serialize(selection, field.FieldType);
+        object? result = JsonSerializer.Deserialize(serialized, field.FieldType);
 
         // Assert
         _ = await Assert.That(serialized).IsEqualTo(expected);

@@ -4,6 +4,7 @@
     <AssemblyMetadata Include="MonifyVersion" Value="@(PackageVersion->WithMetadataValue('Identity', 'Monify')->'%(Version)')" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Ardalis.GuardClauses" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="Monify">
@@ -13,5 +14,18 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Mu.Modelling\Mu.Modelling.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="IServiceCollectionExtensions.Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>IServiceCollectionExtensions.Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="IServiceCollectionExtensions.Resources.resx">
+      <LogicalName>$(RootNamespace).IServiceCollectionExtensions.Resources.resources</LogicalName>
+      <WithCulture>false</WithCulture>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>IServiceCollectionExtensions.Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>

@@ -16,6 +16,7 @@ public sealed partial record MediatorType
     /// </summary>
     public static readonly MediatorType InMemory = new(nameof(InMemory));
 
+    /// <inheritdoc/>
     public override string ToString()
     {
         return _value;

@@ -9,9 +9,13 @@ namespace Muify.Hosting
     using Muify.Service;
     using static Muify.Hosting.GenerateBuildExtensionWhenHostVisited_Resources;
 
+    /// <summary>
+    /// Generates host startup extensions that compose referenced features and register shared serialization binders.
+    /// </summary>
     internal sealed class GenerateBuildExtensionWhenHostVisited
         : IModelVisitor<Model.Graph.Metadata, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Metadata metadata)
         {
             if (!metadata._Value.IsHost)

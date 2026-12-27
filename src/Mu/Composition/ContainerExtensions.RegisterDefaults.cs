@@ -7,6 +7,9 @@ using Mu.Communications.Mediation;
 using SimpleInjector;
 using static Mu.Composition.ContainerExtensions_Resources;
 
+/// <summary>
+/// Registers shared Mu services and application registrars with Simple Injector.
+/// </summary>
 public static partial class ContainerExtensions
 {
     extension(Container container)

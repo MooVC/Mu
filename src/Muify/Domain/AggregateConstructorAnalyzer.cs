@@ -8,12 +8,21 @@ namespace Muify.Domain
     using Muify.Semantics;
     using static Muify.Domain.AggregateConstructorAnalyzer_Resources;
 
+    /// <summary>
+    /// Checks that positional aggregate and feature records satisfy the <c>new()</c> constraint.
+    /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class AggregateConstructorAnalyzer
         : DiagnosticAnalyzer
     {
+        /// <summary>
+        /// The diagnostic ID for a record that cannot be constructed without arguments.
+        /// </summary>
         internal const string ConstructorConstraintNotSatisfiedId = "MUIFY05";
 
+        /// <summary>
+        /// Reports records that lack a usable public parameterless constructor.
+        /// </summary>
         internal static readonly DiagnosticDescriptor ConstructorConstraintNotSatisfiedRule = new DiagnosticDescriptor(
             ConstructorConstraintNotSatisfiedId,
             GetResourceString(nameof(ConstructorConstraintTitle)),
@@ -23,9 +32,11 @@ namespace Muify.Domain
             isEnabledByDefault: true,
             description: GetResourceString(nameof(ConstructorConstraintDescription)));
 
+        /// <inheritdoc />
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
             => ImmutableArray.Create(ConstructorConstraintNotSatisfiedRule);
 
+        /// <inheritdoc />
         public override void Initialize(AnalysisContext context)
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);

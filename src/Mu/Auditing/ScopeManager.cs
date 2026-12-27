@@ -2,11 +2,15 @@
 
 using System;
 
+/// <summary>
+/// Maintains a stack of audit scopes for each asynchronous flow.
+/// </summary>
 public sealed partial class ScopeManager
     : IScopeManager
 {
     private static readonly AsyncLocal<State?> _current = new();
 
+    /// <inheritdoc />
     public Scope Scope
     {
         get
@@ -22,6 +26,7 @@ public sealed partial class ScopeManager
         }
     }
 
+    /// <inheritdoc />
     public IDisposable Begin(Scope scope)
     {
         State? previous = _current.Value;

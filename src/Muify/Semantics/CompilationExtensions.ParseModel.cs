@@ -11,13 +11,29 @@ namespace Muify.Semantics
     using Muify.Service;
     using static Muify.Semantics.INamedTypeSymbolExtensions;
 
+    /// <summary>
+    /// Builds the model that drives source generation from a Roslyn compilation.
+    /// </summary>
     internal static partial class CompilationExtensions
     {
+        /// <summary>
+        /// Infers the project model using the assembly name as the application namespace.
+        /// </summary>
+        /// <param name="compilation">The compilation being analyzed.</param>
+        /// <param name="cancellationToken">The token used to cancel model discovery.</param>
+        /// <returns>The model for the inferred project role.</returns>
         internal static Model ParseModel(this Compilation compilation, CancellationToken cancellationToken)
         {
             return compilation.ParseModel(string.Empty, cancellationToken);
         }
 
+        /// <summary>
+        /// Classifies the project and collects the metadata needed to generate its source.
+        /// </summary>
+        /// <param name="compilation">The compilation being analyzed.</param>
+        /// <param name="rootNamespace">The project root namespace, or an empty string to use the assembly name.</param>
+        /// <param name="cancellationToken">The token used to cancel model discovery.</param>
+        /// <returns>The model for a host, unit, feature or shared assembly.</returns>
         internal static Model ParseModel(this Compilation compilation, string rootNamespace, CancellationToken cancellationToken)
         {
             string assemblyName = compilation.AssemblyName ?? string.Empty;

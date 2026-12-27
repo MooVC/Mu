@@ -7,9 +7,13 @@
     using Muify.Syntax.CSharp;
     using static Muify.Configuration;
 
+    /// <summary>
+    /// Generates a registrar that supplies the unit’s identity allocator to consumers in its namespace.
+    /// </summary>
     internal sealed class GenerateRegistrarWhenUnitIdentityVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Identity, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Identity identity)
         {
             Service allocator = identity.Unit._Value.Metadata.Allocator;

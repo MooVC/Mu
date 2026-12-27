@@ -4,15 +4,37 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Muify.Service;
 
+    /// <summary>
+    /// Inspects named types to identify project roles, domain contracts and existing implementations.
+    /// </summary>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Describes the role of a project record in the Mu model.
+        /// </summary>
         internal enum ProjectKind
         {
+            /// <summary>
+            /// The record has no recognized project role.
+            /// </summary>
             Undefined,
+
+            /// <summary>
+            /// The record declares a feature request.
+            /// </summary>
             Feature,
+
+            /// <summary>
+            /// The record declares an aggregate unit.
+            /// </summary>
             Unit,
         }
 
+        /// <summary>
+        /// Classifies a top-level record from its base classes and Muify attributes.
+        /// </summary>
+        /// <param name="definition">The candidate project record.</param>
+        /// <returns>The recognized project role, with the unit role taking precedence.</returns>
         public static ProjectKind GetProjectKind(this INamedTypeSymbol definition)
         {
             if (!IsProjectRecord(definition))

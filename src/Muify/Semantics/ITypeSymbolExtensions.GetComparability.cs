@@ -3,6 +3,9 @@ namespace Muify.Semantics
     using Microsoft.CodeAnalysis;
     using Mu.Modelling;
 
+    /// <content>
+    /// Determines which ordering members need to be generated.
+    /// </content>
     internal static partial class ITypeSymbolExtensions
     {
         private const string GreaterThanOperatorMetadataName = "op_GreaterThan";
@@ -10,6 +13,13 @@ namespace Muify.Semantics
         private const string LessThanOperatorMetadataName = "op_LessThan";
         private const string LessThanOrEqualOperatorMetadataName = "op_LessThanOrEqual";
 
+        /// <summary>
+        /// Checks the comparison contract, method and ordering operators for a component.
+        /// </summary>
+        /// <param name="symbol">The component type.</param>
+        /// <param name="type">The other operand type.</param>
+        /// <param name="identity">The identity type used to establish ordering support, when different from the operand.</param>
+        /// <returns>The available comparison members, or an out-of-scope result when ordering is unsupported.</returns>
         public static Component.Semantics.Comparability GetComparability(this ITypeSymbol symbol, ITypeSymbol type, ITypeSymbol identity = null)
         {
             ITypeSymbol comparable = identity ?? type;

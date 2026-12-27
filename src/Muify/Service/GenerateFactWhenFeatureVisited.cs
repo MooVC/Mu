@@ -9,9 +9,13 @@ namespace Muify.Service
     using Conversion = MooVC.Syntax.CSharp.Conversion;
     using Parameter = MooVC.Syntax.CSharp.Parameter;
 
+    /// <summary>
+    /// Generates a fact record from the payload of a mutating feature request.
+    /// </summary>
     internal sealed class GenerateFactWhenFeatureVisited
         : IModelVisitor<Model.Graph.Areas.Area.Units.Unit.Features.Feature, File>
     {
+        /// <inheritdoc />
         public IEnumerable<File> Observe(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature)
         {
             if (feature._Value.Metadata.HasFact || feature._Value.Mutational.Fact.IsUnnamed)

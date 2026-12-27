@@ -5,8 +5,19 @@
     using MooVC.Syntax.CSharp;
     using Characteristics = Mu.Modelling.Characteristics;
 
+    /// <summary>
+    /// Builds serialization binders for structs while preserving their modifiers.
+    /// </summary>
     internal static partial class StructExtensions
     {
+        /// <summary>
+        /// Implements <c>IBinder</c> on a struct declaration.
+        /// </summary>
+        /// <param name="struct">The struct to extend.</param>
+        /// <param name="body">The statements that configure the protobuf model.</param>
+        /// <param name="characteristics">The modifiers of the original struct.</param>
+        /// <param name="name">The name of the struct.</param>
+        /// <returns>The declaration with a static <c>Bind</c> method.</returns>
         public static Struct WithBinder(this Struct @struct, Snippet body, Characteristics characteristics, Name name)
         {
             Symbol model = (Name: "RuntimeTypeModel", Qualifier: "ProtoBuf.Meta");
@@ -31,6 +42,11 @@
                 .WithScope(Scopes.Unspecified);
         }
 
+        /// <summary>
+        /// Translates struct modifiers into syntax flags.
+        /// </summary>
+        /// <param name="characteristics">The characteristics of the source type.</param>
+        /// <returns>The applicable record, ref and readonly flags.</returns>
         internal static Struct.Kinds GetBehavior(Characteristics characteristics)
         {
             Struct.Kinds behavior = Struct.Kinds.Default;

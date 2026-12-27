@@ -3,8 +3,17 @@ namespace Muify.Semantics
     using System.Linq;
     using Microsoft.CodeAnalysis;
 
+    /// <content>
+    /// Detects existing container registration methods.
+    /// </content>
     internal static partial class INamedTypeSymbolExtensions
     {
+        /// <summary>
+        /// Searches for a public method on a container extension class or its compiler-generated nested types.
+        /// </summary>
+        /// <param name="extensions">The container extension type, if present.</param>
+        /// <param name="name">The registration method name.</param>
+        /// <returns>Whether a public method with the given name exists.</returns>
         public static bool HasContainerExtension(this INamedTypeSymbol extensions, string name)
         {
             return extensions is object

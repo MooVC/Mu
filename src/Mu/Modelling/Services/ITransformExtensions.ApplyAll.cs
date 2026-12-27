@@ -13,6 +13,9 @@ public static partial class ITransformExtensions
         /// <summary>
         /// Applies one transform over a sequence of facts.
         /// </summary>
+        /// <param name="aggregate">The initial aggregate state.</param>
+        /// <param name="facts">The facts to apply in sequence.</param>
+        /// <returns>The resulting aggregate, or the original aggregate if there are no facts.</returns>
         public Aggregate ApplyAll(Aggregate aggregate, params IEnumerable<Fact> facts)
         {
             IEnumerable<ITransform> transforms = [transform];
@@ -26,6 +29,9 @@ public static partial class ITransformExtensions
         /// <summary>
         /// Applies multiple transforms over a sequence of facts.
         /// </summary>
+        /// <param name="aggregate">The initial aggregate state.</param>
+        /// <param name="facts">The facts to process in order, applying every transform to each fact.</param>
+        /// <returns>The final aggregate state, or the original state if there are no facts or transforms.</returns>
         public Aggregate ApplyAll(Aggregate aggregate, params IEnumerable<Fact> facts)
         {
             foreach (Fact fact in facts)
@@ -46,6 +52,9 @@ public static partial class ITransformExtensions
         /// <summary>
         /// Applies one transform over a sequence of facts.
         /// </summary>
+        /// <param name="aggregate">The initial aggregate state.</param>
+        /// <param name="facts">The facts to apply in sequence.</param>
+        /// <returns>The resulting aggregate, or the original aggregate if there are no facts.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<Fact> facts)
         {
             IEnumerable<ITransform<TAggregate>> transforms = [transform];
@@ -60,6 +69,9 @@ public static partial class ITransformExtensions
         /// <summary>
         /// Applies multiple transforms over a sequence of facts.
         /// </summary>
+        /// <param name="aggregate">The initial aggregate state.</param>
+        /// <param name="facts">The facts to process in order, applying every transform to each fact.</param>
+        /// <returns>The final aggregate state, or the original state if there are no facts or transforms.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<Fact> facts)
         {
             foreach (Fact fact in facts)
@@ -81,6 +93,9 @@ public static partial class ITransformExtensions
         /// <summary>
         /// Applies one transform over a sequence of facts.
         /// </summary>
+        /// <param name="aggregate">The initial aggregate state.</param>
+        /// <param name="facts">The facts to apply in sequence.</param>
+        /// <returns>The resulting aggregate, or the original aggregate if there are no facts.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<TFact> facts)
         {
             IEnumerable<ITransform<TAggregate, TFact>> transforms = [transform];
@@ -96,6 +111,9 @@ public static partial class ITransformExtensions
         /// <summary>
         /// Applies multiple transforms over a sequence of facts.
         /// </summary>
+        /// <param name="aggregate">The initial aggregate state.</param>
+        /// <param name="facts">The facts to process in order, applying every transform to each fact.</param>
+        /// <returns>The final aggregate state, or the original state if there are no facts or transforms.</returns>
         public TAggregate ApplyAll(TAggregate aggregate, params IEnumerable<TFact> facts)
         {
             foreach (TFact fact in facts)
