@@ -46,7 +46,7 @@ public sealed class WhenWriteIsCalled
     {
         // Arrange
         Stream<Account, Guid> subject = TestStream.Create(out IDocumentStore documents);
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var token = new CancellationToken(canceled: true);
         IEnumerable<DomainFact> facts = Substitute.For<IEnumerable<DomainFact>>();
 

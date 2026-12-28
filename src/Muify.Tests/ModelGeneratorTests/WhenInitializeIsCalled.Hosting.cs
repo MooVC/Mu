@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Mu;
@@ -531,7 +532,7 @@ public sealed partial class WhenInitializeIsCalled
         GeneratorRunResult result = driver.GetRunResult().Results.Single();
         _ = await Assert.That(result.Diagnostics).IsEmpty();
         using var stream = new MemoryStream();
-        var emitted = generated.Emit(stream);
+        EmitResult emitted = generated.Emit(stream);
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         byte[] image = stream.ToArray();
         stream.Position = 0;
@@ -545,7 +546,7 @@ public sealed partial class WhenInitializeIsCalled
         const string dynamicPort = "0";
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
 
-        var values = featureNames.ToDictionary(
+        Dictionary<string, string?> values = featureNames.ToDictionary(
             name => $"{name}:Hosted:Grpc:Port",
             _ => (string?)dynamicPort);
 
@@ -657,7 +658,7 @@ public sealed partial class WhenInitializeIsCalled
         Type service = feature.Assembly.GetType($"{featureNamespace}.I{featureName}Service+IGrpc", throwOnError: true)!;
         object request = Activator.CreateInstance(requestType)!;
         requestType.GetProperty("Name")!.SetValue(request, HostingPayload);
-        using GrpcChannel channel = GrpcChannel.ForAddress(address);
+        using var channel = GrpcChannel.ForAddress(address);
 
         MethodInfo creation = typeof(GrpcClientFactory).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Single(method => method.Name == nameof(GrpcClientFactory.CreateGrpcService)
@@ -669,6 +670,4 @@ public sealed partial class WhenInitializeIsCalled
 
         return await pending;
     }
-
-    private sealed record HostingProject(Assembly Assembly, Compilation Compilation, GeneratorRunResult Result, MetadataReference Reference);
 }

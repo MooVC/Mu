@@ -1,6 +1,7 @@
-﻿namespace Mu.Communications.Messaging;
+namespace Mu.Communications.Messaging;
 
 using System.Collections.Concurrent;
+using System.Collections.Immutable;
 using Light.GuardClauses;
 using Mu.Communications.Tracing;
 using Mu.Modelling.Behavior;
@@ -68,6 +69,33 @@ public abstract record Event
         });
 
         return factory(committedAt, fact, origin);
+    }
+
+    /// <summary>
+    /// Builds the ordered event batch to publish in the same transaction as the stream write.
+    /// </summary>
+    /// <typeparam name="TIdentity">The type of the aggregate identity.</typeparam>
+    /// <param name="committedAt">The commit timestamp shared by the batch.</param>
+    /// <param name="facts">The proposed facts, in order.</param>
+    /// <param name="identity">The identity of the aggregate that proposed the facts.</param>
+    /// <param name="revision">The stream revision before this batch, or zero for a new stream.</param>
+    /// <returns>One typed event per fact with consecutive origin revisions.</returns>
+    public static ImmutableArray<Event> FromFacts<TIdentity>(DateTimeOffset committedAt, IEnumerable<Fact> facts, TIdentity identity, ulong revision)
+        where TIdentity : struct
+    {
+        _ = facts.MustNotBeNull(message: FromFactsBatchRequired);
+        _ = identity.MustNotBeDefault(message: FromFactsIdentityRequired);
+
+        ImmutableArray<Event>.Builder events = ImmutableArray.CreateBuilder<Event>();
+
+        foreach (Fact fact in facts)
+        {
+            revision = checked(revision + 1);
+
+            events.Add(FromFact(committedAt, fact, new Reference<TIdentity>(identity, revision)));
+        }
+
+        return events.DrainToImmutable();
     }
 
     private static Event<TFact, TIdentity> Create<TFact, TIdentity>(DateTimeOffset committedAt, Fact fact, Reference<TIdentity> origin)

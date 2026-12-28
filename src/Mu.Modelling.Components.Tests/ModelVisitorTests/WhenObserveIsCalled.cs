@@ -1,6 +1,5 @@
 namespace Mu.Modelling.Components.ModelVisitorTests;
 
-using System.Runtime.CompilerServices;
 using Graphify;
 using Microsoft.Extensions.DependencyInjection;
 using MooVC.Modelling;
@@ -8,7 +7,7 @@ using Mu.Modelling.Testing;
 using AreaNode = Mu.Modelling.Model.Graph.Areas.Area;
 using UnitNode = Mu.Modelling.Model.Graph.Areas.Area.Units.Unit;
 
-public sealed class WhenObserveIsCalled
+public sealed partial class WhenObserveIsCalled
 {
     public static IEnumerable<(Type Visitor, Type Node, Func<bool, CancellationToken, Task> Observe)> Visitors()
     {
@@ -87,14 +86,5 @@ public sealed class WhenObserveIsCalled
         IModelNavigator navigator = provider.GetRequiredService<IModelNavigator>();
 
         return await navigator.Navigate<TNode>(model, CancellationToken.None).FirstAsync();
-    }
-
-    private sealed class NodeVisitor<TNode> : IModelVisitor<TNode, TNode>
-        where TNode : class, IGraph<Model>
-    {
-        public async IAsyncEnumerable<TNode> Observe(TNode instance, [EnumeratorCancellation] CancellationToken cancellationToken)
-        {
-            yield return instance;
-        }
     }
 }

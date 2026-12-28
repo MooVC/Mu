@@ -1,5 +1,6 @@
 namespace Mu.Persistence;
 
+using Mu.Communications.PubSub;
 using Mu.Modelling.State;
 
 /// <summary>
@@ -12,8 +13,15 @@ public interface IWriteStore<TAggregate, TIdentity>
     where TIdentity : struct
 {
     /// <summary>
+    /// Gets the delivery coordinator, or null when the store does not support reliable subscriptions.
+    /// </summary>
+    /// <value>The coordinator that tracks delivery for each subscription, or <see langword="null"/> if unsupported.</value>
+    IDeliveryStore? Delivery => this as IDeliveryStore;
+
+    /// <summary>
     /// Gets the transaction coordinator for this store, or null when the store does not support request replay.
     /// </summary>
+    /// <value>The coordinator that commits mutation results with their facts, or <see langword="null"/> if unsupported.</value>
     IIdempotencyStore? Idempotency => this as IIdempotencyStore;
 
     /// <summary>
@@ -30,6 +38,7 @@ public interface IWriteStore<TAggregate, TIdentity>
     /// Persists proposed facts and returns the revision of the last committed fact.
     /// </summary>
     /// <remarks>
+    /// Built-in providers publish each fact as an event when the enclosing transaction commits.
     /// If there are no pending facts, returns the aggregate's existing revision without writing to the stream.
     /// </remarks>
     /// <param name="aggregate">The aggregate containing the proposed facts.</param>

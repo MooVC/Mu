@@ -34,6 +34,32 @@ public sealed partial class Stream<TAggregate, TIdentity>
             throw new InvalidOperationException(ExecuteNestedOperationInvalid);
         }
 
+        if (_delivery.Value is { } delivery)
+        {
+            // A policy may handle the exception and continue. Its failed child request must leave no changes.
+            const string savepoint = "mu_request";
+            await delivery.SaveAsync(savepoint, cancellationToken).ConfigureAwait(false);
+
+            Result<TResult> response;
+
+            try
+            {
+                response = await ExecuteRequest(delivery, request, execute, cancellationToken).ConfigureAwait(false);
+
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            catch
+            {
+                await delivery.RollbackAsync(savepoint, CancellationToken.None).ConfigureAwait(false);
+
+                throw;
+            }
+
+            await delivery.ReleaseAsync(savepoint, CancellationToken.None).ConfigureAwait(false);
+
+            return response;
+        }
+
         // Let Marten apply its configured schema policy before reserving a connection for the callback.
         IMartenDatabase database = _store.Storage.Database;
         await database.EnsureStorageExistsAsync(typeof(IdempotencyReceipt), cancellationToken).ConfigureAwait(false);
@@ -47,30 +73,7 @@ public sealed partial class Stream<TAggregate, TIdentity>
             .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
             .ConfigureAwait(false);
 
-        string key = string.Concat(_store.Options.Events.DatabaseSchemaName, ":", _keys.Prefix, request.Key);
-        DateTimeOffset now = await Lock(connection, transaction, key, cancellationToken).ConfigureAwait(false);
-        await using IDocumentSession session = _store.LightweightSession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false));
-        IdempotencyReceipt? receipt = await session.LoadAsync<IdempotencyReceipt>(key, cancellationToken).ConfigureAwait(false);
-
-        if (receipt is not null && (receipt.ExpiresAt is null || receipt.ExpiresAt > now))
-        {
-            if (!string.Equals(receipt.Fingerprint, request.Fingerprint, StringComparison.Ordinal))
-            {
-                throw new IdempotencyConflictException(request.Identity);
-            }
-
-            return IdempotencyResult.Deserialize<TResult>(receipt.Data);
-        }
-
-        Result<TResult> result = await Invoke(transaction, execute, cancellationToken).ConfigureAwait(false);
-        string data = IdempotencyResult.Serialize(result);
-
-        DateTimeOffset? expiresAt = request.Retention is TimeSpan duration
-            ? await Expiry(connection, transaction, duration, cancellationToken).ConfigureAwait(false)
-            : null;
-
-        session.Store(new IdempotencyReceipt(key, request.Fingerprint, data, expiresAt));
-        await session.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        Result<TResult> result = await ExecuteRequest(transaction, request, execute, cancellationToken).ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -104,6 +107,42 @@ public sealed partial class Stream<TAggregate, TIdentity>
         _ = command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = key });
 
         return (DateTime)(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false))!;
+    }
+
+    private async Task<Result<TResult>> ExecuteRequest<TResult>(
+        NpgsqlTransaction transaction,
+        IdempotencyRequest request,
+        Func<CancellationToken, Task<Result<TResult>>> execute,
+        CancellationToken cancellationToken)
+        where TResult : notnull
+    {
+        NpgsqlConnection connection = transaction.Connection!;
+        string key = string.Concat(_store.Options.Events.DatabaseSchemaName, ":", _keys.Prefix, request.Key);
+        DateTimeOffset now = await Lock(connection, transaction, key, cancellationToken).ConfigureAwait(false);
+        await using IDocumentSession session = _store.LightweightSession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false));
+        IdempotencyReceipt? receipt = await session.LoadAsync<IdempotencyReceipt>(key, cancellationToken).ConfigureAwait(false);
+
+        if (receipt is not null && (receipt.ExpiresAt is null || receipt.ExpiresAt > now))
+        {
+            if (!string.Equals(receipt.Fingerprint, request.Fingerprint, StringComparison.Ordinal))
+            {
+                throw new IdempotencyConflictException(request.Identity);
+            }
+
+            return IdempotencyResult.Deserialize<TResult>(receipt.Data);
+        }
+
+        Result<TResult> result = await Invoke(transaction, execute, cancellationToken).ConfigureAwait(false);
+        string data = IdempotencyResult.Serialize(result);
+
+        DateTimeOffset? expiresAt = request.Retention is TimeSpan duration
+            ? await Expiry(connection, transaction, duration, cancellationToken).ConfigureAwait(false)
+            : null;
+
+        session.Store(new IdempotencyReceipt(key, request.Fingerprint, data, expiresAt));
+        await session.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return result;
     }
 
     private async Task<Result<TResult>> Invoke<TResult>(

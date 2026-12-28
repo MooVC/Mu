@@ -14,7 +14,7 @@ public sealed class WhenFindIsCalled(PostgreSqlDatabase database)
     public async Task GivenRenamedFactThenOnlyReplaysThroughItsRegisteredAlias()
     {
         // Arrange
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         await using IDocumentStore documents = database.OpenStore();
         var writer = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);
         var original = new Account.Credited(20);
@@ -87,7 +87,7 @@ public sealed class WhenFindIsCalled(PostgreSqlDatabase database)
     {
         // Arrange
         const ulong firstRevision = 1;
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         await using IDocumentStore documents = database.OpenStore();
         var subject = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);
         DateTimeOffset proposed = DateTimeOffset.UnixEpoch.AddTicks(1);

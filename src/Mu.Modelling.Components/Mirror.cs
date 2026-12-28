@@ -14,7 +14,7 @@ using static Mu.Modelling.Options;
 /// Copies selected repository files into a generated solution when GitHub access is configured.
 /// </summary>
 /// <param name="factory">The client factory used to retrieve repository files.</param>
-internal sealed class Mirror(IHttpClientFactory factory)
+internal sealed partial class Mirror(IHttpClientFactory factory)
     : IModelVisitor<Model.Graph.Options, File>
 {
     private const string Directory = "dir";
@@ -171,8 +171,4 @@ internal sealed class Mirror(IHttpClientFactory factory)
 
         return [.. results];
     }
-
-    private sealed record ContentResponse(string Path, string Type);
-
-    private sealed record FileResponse(string Content, string Encoding);
 }

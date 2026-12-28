@@ -33,7 +33,7 @@ public sealed class WhenAddMuIsCalled
     public async Task GivenACreationalMessageThenItsInheritedMetadataAndPayloadRoundtrip(bool autoCompile)
     {
         // Arrange
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
         model.AutoCompile = autoCompile;
         _ = model.AddMu();
         MetaType contract = model.Add(typeof(TestData.TestCreational), applyDefaultBehaviour: false);
@@ -118,7 +118,7 @@ public sealed class WhenAddMuIsCalled
     public async Task GivenATransitionalMessageThenItsInheritedMetadataAndTargetRoundtrip(bool autoCompile)
     {
         // Arrange
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
         model.AutoCompile = autoCompile;
         _ = model.AddMu();
         MetaType contract = model.Add(typeof(TestData.TestTransitional), applyDefaultBehaviour: false);
@@ -152,7 +152,7 @@ public sealed class WhenAddMuIsCalled
     public async Task GivenASuccessfulRevisionResultThenItsNumberAndTimestampRoundtrip(bool autoCompile)
     {
         // Arrange
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
         model.AutoCompile = autoCompile;
         _ = model.AddMu();
         DateTimeOffset initiatedAt = CreateTimestamp();
@@ -181,7 +181,7 @@ public sealed class WhenAddMuIsCalled
     private static TMessage Roundtrip<TMessage>(TMessage message, bool autoCompile)
         where TMessage : Message
     {
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
         model.AutoCompile = autoCompile;
         _ = model.AddMu();
         using var buffer = new MemoryStream();

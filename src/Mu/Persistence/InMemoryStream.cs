@@ -1,4 +1,4 @@
-﻿namespace Mu.Persistence;
+namespace Mu.Persistence;
 
 using System;
 using System.Collections.Generic;
@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MooVC;
 using Mu.Communications.Messaging;
+using Mu.Communications.PubSub;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence.Configuration;
@@ -18,7 +19,7 @@ using static Mu.Persistence.InMemoryStream_Resources;
 /// </summary>
 /// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
 public sealed partial class InMemoryStream<TIdentity>
-    : IStream<TIdentity>, IIdempotencyStore
+    : IStream<TIdentity>, IIdempotencyStore, IDeliveryStore
     where TIdentity : struct
 {
     /// <summary>
@@ -26,6 +27,7 @@ public sealed partial class InMemoryStream<TIdentity>
     /// </summary>
     public static readonly WriteStoreType InMemory = new(nameof(InMemory));
 
+    // The committed history is also the publication log. Each subscriber has its own cursor.
     private readonly List<StoredEvent> _events = [];
     private readonly SemaphoreSlim _semaphore;
     private readonly TimeProvider _timeProvider;
@@ -85,7 +87,7 @@ public sealed partial class InMemoryStream<TIdentity>
                     AppendRevisionMatchRequired.Format(identity, current, revision.Number));
             }
 
-            return Write(buffered, identity, current, transaction);
+            return await Write(buffered, identity, current, transaction, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -166,7 +168,7 @@ public sealed partial class InMemoryStream<TIdentity>
                 throw new StreamConcurrencyException(InitiateIdentityUninitiatedRequired.Format(identity));
             }
 
-            return Write(buffered, identity, 0, transaction);
+            return await Write(buffered, identity, 0, transaction, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -180,38 +182,18 @@ public sealed partial class InMemoryStream<TIdentity>
         return value.CompareTo(range.From) >= 0 && value.CompareTo(range.To) <= 0;
     }
 
-    private DateTimeOffset Write(ImmutableArray<Fact> facts, TIdentity identity, ulong revision, Transaction? transaction)
+    private async Task<DateTimeOffset> Write(
+        ImmutableArray<Fact> facts,
+        TIdentity identity,
+        ulong revision,
+        Transaction? transaction,
+        CancellationToken cancellationToken)
     {
         DateTimeOffset committedAt = _timeProvider.GetUtcNow();
-        var events = new List<StoredEvent>(facts.Length);
-
-        for (int index = 0; index < facts.Length; index++)
-        {
-            Fact fact = facts[index];
-
-            _ = fact.MustNotBeNull(message: WriteFactRequired.Format(index, identity, revision));
-
-            revision = checked(revision + 1);
-
-            var origin = new Reference<TIdentity>(identity, revision);
-            var @event = Event.FromFact(committedAt, fact, origin);
-
-            events.Add(new StoredEvent(@event, identity, revision));
-        }
-
-        if (transaction is null)
-        {
-            _revisions = _revisions.SetItem(identity, revision);
-            _events.AddRange(events);
-        }
-        else
-        {
-            transaction.Revisions = transaction.Revisions.SetItem(identity, revision);
-            transaction.Events.AddRange(events);
-        }
+        ImmutableArray<Event> events = Event.FromFacts(committedAt, facts, identity, revision);
+        IPublisher publisher = new Publisher(this, identity, transaction);
+        await publisher.Publish(cancellationToken, events).ConfigureAwait(false);
 
         return committedAt;
     }
-
-    private sealed record StoredEvent(Event Event, TIdentity Identity, ulong Revision);
 }

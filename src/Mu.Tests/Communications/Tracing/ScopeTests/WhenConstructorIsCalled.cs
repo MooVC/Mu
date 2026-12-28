@@ -3,7 +3,7 @@ namespace Mu.Communications.Tracing.ScopeTests;
 using Serilog.Core;
 using Serilog.Events;
 
-public sealed class WhenConstructorIsCalled
+public sealed partial class WhenConstructorIsCalled
 {
     [Test]
     public async Task GivenLedgerThenLedgerIsAddedToLogContext()
@@ -39,18 +39,5 @@ public sealed class WhenConstructorIsCalled
         LogEventPropertyValue value = structure.Properties.Single(property => property.Name == name).Value;
 
         return (T)((ScalarValue)value).Value!;
-    }
-
-    private sealed class TestSink
-        : ILogEventSink
-    {
-        private readonly List<LogEvent> _events = [];
-
-        public LogEvent[] Events => [.. _events];
-
-        public void Emit(LogEvent logEvent)
-        {
-            _events.Add(logEvent);
-        }
     }
 }

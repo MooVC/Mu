@@ -5,6 +5,7 @@ using System.Runtime.Loader;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Microsoft.Extensions.Configuration;
 using Mu;
 using Mu.Composition;
@@ -142,7 +143,7 @@ public sealed partial class WhenInitializeIsCalled
         // Load both versions into the same process without changing the generated gRPC service name.
         generated = generated.WithAssemblyName($"{featureNamespace}.Updated");
         using var stream = new MemoryStream();
-        var emitted = generated.Emit(stream);
+        EmitResult emitted = generated.Emit(stream);
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         stream.Position = 0;
         Assembly assembly = AssemblyLoadContext.Default.LoadFromStream(stream);

@@ -8,7 +8,7 @@ public sealed class WhenHasBindingIsCalled
     public async Task GivenARegisteredTypeThenItsBindingIsDetected()
     {
         // Arrange
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
         _ = model.Add(typeof(View), applyDefaultBehaviour: false);
 
         // Act
@@ -22,7 +22,7 @@ public sealed class WhenHasBindingIsCalled
     public async Task GivenAnUnregisteredRecordThenItsContractIsNotInferred()
     {
         // Arrange
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
 
         // Act
         bool result = model.HasBinding<View>();
@@ -36,7 +36,7 @@ public sealed class WhenHasBindingIsCalled
     public async Task GivenAnotherRegisteredTypeThenTheRequestedBindingRemainsMissing()
     {
         // Arrange
-        RuntimeTypeModel model = RuntimeTypeModel.Create();
+        var model = RuntimeTypeModel.Create();
         MetaType expected = model.Add(typeof(OtherView), applyDefaultBehaviour: false);
 
         // Act

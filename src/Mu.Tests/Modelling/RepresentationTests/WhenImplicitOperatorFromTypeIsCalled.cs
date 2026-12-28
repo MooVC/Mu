@@ -1,10 +1,8 @@
 namespace Mu.Modelling.RepresentationTests;
 
-using System.Reflection;
-using Mu.Modelling.State;
 using Mu.Testing;
 
-public sealed class WhenImplicitOperatorFromTypeIsCalled
+public sealed partial class WhenImplicitOperatorFromTypeIsCalled
 {
     [Test]
     public async Task GivenAggregateTypeThenReturnsRepresentation()
@@ -61,21 +59,5 @@ public sealed class WhenImplicitOperatorFromTypeIsCalled
 
         // Assert
         _ = await Assert.That(error.ParamName).IsEqualTo(nameof(type));
-    }
-
-    private abstract record AbstractAggregate(int Value)
-        : UnsealedAggregate;
-
-    private record UnsealedAggregate
-        : Aggregate;
-
-    private sealed class IncompleteType(string missing)
-        : TypeDelegator(typeof(TestData.TestAggregate))
-    {
-        public override Assembly Assembly => missing == nameof(Assembly) ? default! : base.Assembly;
-
-        public override string? FullName => missing == nameof(FullName) ? default : base.FullName;
-
-        public override string? Namespace => missing == nameof(Namespace) ? default : base.Namespace;
     }
 }

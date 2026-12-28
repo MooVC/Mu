@@ -142,7 +142,7 @@ public sealed partial class WhenInitializeIsCalled
         object right = compareIdentifier ? identifier : Activator.CreateInstance(wheel)!;
 
         // Act
-        var result = (bool)comparison.Invoke(default, [default, right])!;
+        bool result = (bool)comparison.Invoke(default, [default, right])!;
 
         // Assert
         _ = await Assert.That(result).IsEqualTo(expected);
@@ -164,7 +164,7 @@ public sealed partial class WhenInitializeIsCalled
         object left = Activator.CreateInstance(wheel)!;
 
         // Act
-        var result = (bool)comparison.Invoke(default, [left, default])!;
+        bool result = (bool)comparison.Invoke(default, [left, default])!;
 
         // Assert
         _ = await Assert.That(result).IsEqualTo(expected);

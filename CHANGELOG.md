@@ -5,11 +5,15 @@ All notable changes to Mu will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-28
+
+Mu 0.4.0 gives each committed fact an event that policies can consume independently. Hosted mutations can replay the original result after a lost response. Muify also lets you save a generated Protobuf binder before changing a published contract.
 
 ### Added
 
-- [Transactional request idempotency](docs/idempotency.md) for hosted creations and transitions. The in-memory and Marten providers commit facts and the replayable result together. Retries reuse the original identity, revision or validation failures.
+- [Automatic event publication](https://github.com/MooVC/Mu/blob/0.4.0/docs/event-delivery.md) for every fact committed by the in-memory and Marten providers. Typed and aggregate-wide subscribers can start after a commit and track progress independently.
+- Muify registers each matching `IPolicy<TFact, TIdentity>` as an independent subscription for hosted mutations. Failed deliveries support retries and dead-letter recovery. Successful policy writes through the same stream commit with their delivery receipt.
+- [Transactional request idempotency](https://github.com/MooVC/Mu/blob/0.4.0/docs/idempotency.md) for hosted creations and transitions. The in-memory and Marten providers commit facts and the replayable result together. Retries reuse the original identity, revision or validation failures.
 - `IdempotencyOptions` supports stable operation names, trusted caller scopes and configurable retention. Custom stores can opt in through `IIdempotencyStore`.
 - Generated clients surface conflicting request reuse as `IdempotencyConflictException` over both Web API and gRPC.
 - Muify's `MuMaterializeBinder` build target saves a generated `IBinder` as an editable partial C# file. Use it before changing a published Protobuf contract to keep existing field numbers stable.
@@ -27,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Starting multiple generated hosts against one Protobuf runtime model reuses the existing contract bindings.
 - Generated requests and facts support optional reference fields in projects that treat nullable annotation warnings as errors.
+
+### Upgrading from 0.3.0
+
+- Update all Mu packages, including Muify, to 0.4.0 and rebuild your application. Review any exception handling that depends on exact guard exception types.
+- Before editing a published Protobuf model, [save its existing binder](https://github.com/MooVC/Mu/blob/0.4.0/docs/protobuf-contracts.md). Preserve its field numbers and wire types when adding fields.
+- For Marten deployments using explicit migrations, include `IdempotencyReceipt` and `DeliveryReceipt` in the [database mappings](https://github.com/MooVC/Mu/blob/0.4.0/README.md#postgresql-persistence-with-marten) and apply the schema changes before starting the host.
+- Reuse the original request identity and payload on retries. Authorize each attempt before replay, and scope requests to the trusted caller and tenant.
+- New subscriptions start at the beginning of retained history. Keep subscription names stable across renames and use the fact identity to deduplicate external effects such as sending email.
 
 ## [0.3.0] - 2026-12-27
 

@@ -198,7 +198,7 @@ public sealed partial class WhenInitializeIsCalled
 
         using var stream = new MemoryStream();
         _ = await Assert.That(generatedCompilation.Emit(stream).Success).IsTrue();
-        Assembly assembly = Assembly.Load(stream.ToArray());
+        var assembly = Assembly.Load(stream.ToArray());
         Type requestType = assembly.GetType($"{featureAssemblyName}.Register", throwOnError: true)!;
         Type factoryType = assembly.GetType($"{featureAssemblyName}.FeatureFactory", throwOnError: true)!;
         object defaultRequest = factoryType.GetMethod("Create")!.Invoke(null, null)!;

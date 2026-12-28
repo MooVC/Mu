@@ -17,7 +17,7 @@ public sealed partial class WhenExecuteIsCalled
         const string constraint = "reject_receipt";
         string documents = PostgreSqlDatabase.NewSchema();
         string events = PostgreSqlDatabase.NewSchema();
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var request = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
         var settings = new NpgsqlConnectionStringBuilder(database.ConnectionString) { MaxPoolSize = 1 };
 
@@ -76,7 +76,7 @@ public sealed partial class WhenExecuteIsCalled
     public async Task GivenANullResultAfterSavingThenRollsBackAndIdentifiesTheResult()
     {
         // Arrange
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var request = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
         await using IDocumentStore documents = database.OpenStore();
         var subject = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);

@@ -5,7 +5,7 @@ using JasperFx.Events;
 using Light.GuardClauses.Exceptions;
 using Mu.Modelling.Behavior;
 
-public sealed class WhenConstructorIsCalled
+public sealed partial class WhenConstructorIsCalled
 {
     [Test]
     [Arguments("", typeof(EmptyStringException))]
@@ -103,6 +103,4 @@ public sealed class WhenConstructorIsCalled
         // Assert
         _ = await Assert.That(error.ParamName).IsEqualTo(nameof(facts));
     }
-
-    private sealed record OpenFact<T>(T Value) : Fact<Account>;
 }

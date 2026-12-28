@@ -1,6 +1,7 @@
 namespace Muify.Semantics
 {
     using System;
+    using System.Collections.Immutable;
     using System.Linq;
     using Light.GuardClauses;
     using Microsoft.CodeAnalysis;
@@ -57,7 +58,14 @@ namespace Muify.Semantics
             INamedTypeSymbol builderExtensions = request.ContainingNamespace.GetTypeMembers("WebApplicationBuilderExtensions").FirstOrDefault();
             ITypeSymbol fact = mutation?.TypeArguments.FirstOrDefault();
 
-            ITypeSymbol aggregate = GetAggregate(names, request, @base);
+            ITypeSymbol aggregate = @base?.TypeArguments[0]
+                ?? compilation.GetTypeByMetadataName($"{request.ContainingNamespace.ContainingNamespace}.{names.Unit}");
+
+            ITypeSymbol identity = aggregate?.GetUnitIdentityType() ?? compilation.GetTypeByMetadataName("System.Guid");
+
+            ImmutableArray<Qualification> policies = fact is null || identity is null
+                ? ImmutableArray<Qualification>.Empty
+                : request.GetPolicies(fact, identity);
 
             Feature feature = Feature.Undefined
                 .Named(names.Feature)
@@ -66,6 +74,7 @@ namespace Muify.Semantics
                 .WithMetadata(metadata => metadata
                     .Enumerate((reference, subject) => subject.WithReferences(reference), request.GetReferences(aggregate))
                     .Enumerate((invariant, subject) => subject.WithInvariants(invariant), request.GetInvariants(aggregate))
+                    .Enumerate((policy, subject) => subject.WithPolicies(policy), policies)
                     .Enumerate((registrar, subject) => subject.WithRegistrars(registrar), request.ContainingNamespace.GetRegistrars(includeDescendants: true))
                     .Enumerate((transform, subject) => subject.WithTransforms(transform), request.GetTransforms(aggregate, fact))
                     .HasBase(request.HasUseCaseBase())
@@ -111,14 +120,6 @@ namespace Muify.Semantics
             return subject.Using(member => member
                 .Named(parameter.Name)
                 .OfType(parameter.Type.ToSyntax()));
-        }
-
-        private static ITypeSymbol GetAggregate((Name Area, Name Feature, Name Unit) names, INamedTypeSymbol request, INamedTypeSymbol @base)
-        {
-            return @base?.TypeArguments[0]
-                ?? request.ContainingNamespace.ContainingNamespace
-                    .GetTypeMembers(names.Unit.ToString())
-                    .FirstOrDefault();
         }
 
         private static string GetFactName(this INamedTypeSymbol mutation)

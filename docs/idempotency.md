@@ -74,4 +74,4 @@ Keep the JSON shapes of requests and results compatible across deployments. Mu s
 
 A custom stream can implement `IIdempotencyStore`. A custom write store can implement that interface itself or supply its coordinator through `IWriteStore.Idempotency`. The coordinator must own the same transaction used for the mutation's reads and saves. Stores without a coordinator continue executing each attempt.
 
-Await all stream operations before returning from the handler. Use sequential operations on the same stream instance. Nested idempotent executions on that stream are rejected. Operations through other streams, HTTP requests, emails and external message delivery fall outside the transaction.
+Await all stream operations before returning from the handler. Use sequential operations on the same stream instance. A request cannot start another idempotent request on that stream. A [policy delivery](event-delivery.md) can issue sequential requests on its own stream. Their writes and receipts commit with the policy. Operations through other streams, HTTP requests, emails and external message delivery fall outside the transaction.

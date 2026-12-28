@@ -76,6 +76,34 @@ public sealed partial record Rename
 }
 "@ | Set-Content -LiteralPath "$rename/Rename.Address.cs" -Encoding utf8
 
+    # Discover a policy while its fact is still awaiting source generation.
+    @"
+namespace Acme.Bank.Customers.Account.Rename;
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Mu.Communications.Messaging;
+using Mu.Communications.PubSub;
+
+public sealed class RecordRename : IPolicy<Renamed, Guid>
+{
+    public int Calls { get; private set; }
+
+    public Event<Renamed, Guid>? Last { get; private set; }
+
+    public Task Apply(Event<Renamed, Guid> @event, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        Calls++;
+        Last = @event;
+
+        return Task.CompletedTask;
+    }
+}
+"@ | Set-Content -LiteralPath "$rename/RecordRename.cs" -Encoding utf8
+
     dotnet build $solution --no-restore --disable-build-servers -warnaserror -m:1
 
     # Repeating the command with a fully qualified name must preserve the developer's edits.

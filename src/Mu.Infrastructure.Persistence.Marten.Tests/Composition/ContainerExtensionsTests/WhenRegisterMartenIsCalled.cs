@@ -24,7 +24,7 @@ public sealed partial class WhenRegisterMartenIsCalled(PostgreSqlDatabase databa
         const ulong firstRevision = 1;
         const ulong thirdRevision = 3;
         string schema = PostgreSqlDatabase.NewSchema();
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var credit = new Account.Credit();
         var opening = new Account.Credited(openingBalance);
         Revision initial;

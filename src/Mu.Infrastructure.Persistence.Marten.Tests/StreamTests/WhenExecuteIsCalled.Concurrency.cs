@@ -13,8 +13,8 @@ public sealed partial class WhenExecuteIsCalled
     {
         // Arrange
         var request = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
-        Guid identity = Guid.NewGuid();
-        Guid unrelated = Guid.NewGuid();
+        var identity = Guid.NewGuid();
+        var unrelated = Guid.NewGuid();
         string schema = PostgreSqlDatabase.NewSchema();
         await using IDocumentStore first = database.OpenStore(schema);
         await using IDocumentStore second = database.OpenStore(schema);
@@ -76,7 +76,7 @@ public sealed partial class WhenExecuteIsCalled
     public async Task GivenDifferentRequestsTargetingTheSameRevisionThenOnlyTheWinnerHasAReceipt()
     {
         // Arrange
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var winner = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
         var stale = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
         await using IDocumentStore documents = database.OpenStore();

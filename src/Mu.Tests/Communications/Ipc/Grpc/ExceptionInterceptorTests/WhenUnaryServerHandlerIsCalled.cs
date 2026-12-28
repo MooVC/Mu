@@ -32,7 +32,7 @@ public sealed class WhenUnaryServerHandlerIsCalled
         const string header = "mu-idempotency-conflict";
         var subject = new ExceptionInterceptor(NullLogger<ExceptionInterceptor>.Instance);
         ServerCallContext context = Substitute.For<ServerCallContext>();
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var conflict = new IdempotencyConflictException(identity);
         UnaryServerMethod<object, object> continuation = (_, _) => Task.FromException<object>(conflict);
 

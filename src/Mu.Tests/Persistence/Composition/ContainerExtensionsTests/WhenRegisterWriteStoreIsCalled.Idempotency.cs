@@ -3,7 +3,6 @@ namespace Mu.Persistence.Composition.ContainerExtensionsTests;
 using Mu.Communications.Mediation;
 using Mu.Communications.Messaging;
 using Mu.Modelling.Behavior;
-using Mu.Modelling.State;
 using Mu.Persistence.Configuration;
 using Mu.Testing;
 using SimpleInjector;
@@ -122,46 +121,5 @@ public sealed partial class WhenRegisterWriteStoreIsCalled
         Outcome<int> outcome = await handler.Handle(intent, CancellationToken.None);
 
         return outcome.Result.Value;
-    }
-
-    private sealed class CountingHandler<TUseCase> : IHandler<TUseCase, int>
-        where TUseCase : UseCase
-    {
-        internal int Executions { get; private set; }
-
-        public Task<Outcome<int>> Handle(Intent<TUseCase> intent, CancellationToken cancellationToken)
-        {
-            Executions++;
-
-            return Task.FromResult(intent.Yields<int>(Executions));
-        }
-    }
-
-    private sealed class ExternalStore : IWriteStore<TestData.TestAggregate, Guid>, IIdempotencyStore
-    {
-        private readonly InMemoryStream<Guid> _coordinator = new();
-
-        internal List<IdempotencyRequest> Requests { get; } = [];
-
-        public Task<Result<TResult>> Execute<TResult>(
-            IdempotencyRequest request,
-            Func<CancellationToken, Task<Result<TResult>>> execute,
-            CancellationToken cancellationToken)
-            where TResult : notnull
-        {
-            Requests.Add(request);
-
-            return _coordinator.Execute(request, execute, cancellationToken);
-        }
-
-        public Task<TestData.TestAggregate?> Get(Guid identity, ulong revision, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException();
-        }
-
-        public Task<Revision> Save(TestData.TestAggregate aggregate, Guid identity, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException();
-        }
     }
 }

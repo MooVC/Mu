@@ -6,7 +6,7 @@ using System.Text.Json;
 using Mu.Modelling.State;
 using Mu.Testing;
 
-public sealed class WhenSerializeIsCalled
+public sealed partial class WhenSerializeIsCalled
 {
     [Test]
     public async Task GivenMissingResultThenIdentifiesTheArgument()
@@ -87,15 +87,5 @@ public sealed class WhenSerializeIsCalled
 
         // Assert
         _ = await Assert.That(error.Message).IsNotNullOrWhiteSpace();
-    }
-
-    private sealed class ReadOnlyValue(int value)
-    {
-        public ReadOnlyValue()
-            : this(default)
-        {
-        }
-
-        public int Value { get; } = value;
     }
 }

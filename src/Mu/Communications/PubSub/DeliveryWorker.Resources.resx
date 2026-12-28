@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ConstructorCompositionRequired" xml:space="preserve">
+    <value>A composition context is required for delivery.</value>
+  </data>
+  <data name="ConstructorLoggerRequired" xml:space="preserve">
+    <value>A logger is required for delivery.</value>
+  </data>
+  <data name="RunAttemptFailed" xml:space="preserve">
+    <value>Delivery to {Subscription} for {Fact} failed with status {Status}.</value>
+  </data>
+  <data name="RunPollFailed" xml:space="preserve">
+    <value>Could not poll {Subscription} for {Fact}. Delivery will resume after the polling interval.</value>
+  </data>
+</root>

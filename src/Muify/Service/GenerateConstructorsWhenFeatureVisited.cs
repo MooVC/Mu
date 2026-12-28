@@ -68,7 +68,7 @@ namespace Muify.Service
                 .Select(parameter => $"{parameter.Name.ToSnippet(Identifier.Options.Pascal)} = {parameter.Name.ToSnippet(Variable.Options.Camel)};")
                 .ToSnippet(Configuration.Options);
 
-            var content = Builder
+            Snippet content = Builder
                 .New<Definition>()
                 .For<Record>(record => record
                     .Named(feature._Value.Name)

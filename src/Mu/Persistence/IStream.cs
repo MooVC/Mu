@@ -1,4 +1,4 @@
-﻿namespace Mu.Persistence;
+namespace Mu.Persistence;
 
 using System.Collections.Immutable;
 using Mu.Communications.Messaging;
@@ -11,6 +11,7 @@ using Mu.Modelling.State;
 /// <remarks>
 /// Each committed fact advances its identity's revision by one, starting at one.
 /// A batch shares a commit timestamp. Reads return each identity's events in ascending revision order.
+/// The built-in providers publish the entire batch to the event log at commit, even without subscribers.
 /// </remarks>
 /// <typeparam name="TIdentity">The aggregate identity type.</typeparam>
 public interface IStream<TIdentity>

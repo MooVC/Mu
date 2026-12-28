@@ -59,7 +59,7 @@ namespace Muify.Service
 
             string arguments = string.Join(", ", payload.Select(parameter => $"subject.{parameter.Name.ToSnippet(Identifier.Options.Pascal)}"));
 
-            var content = Builder
+            Snippet content = Builder
                 .New<Definition>()
                 .For<Record>(record => record
                     .DerivesFrom(@base => @base

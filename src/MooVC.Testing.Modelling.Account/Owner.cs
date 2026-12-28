@@ -20,5 +20,6 @@ public sealed partial record Owner(string Name)
     }
 
     /// <summary>Gets the owner's name, or empty text for an unspecified owner.</summary>
+    /// <value>The supplied name, or an empty string for <see cref="Unspecified"/>.</value>
     public string Name { get; init; } = Name.MustNotBeNull(message: ConstructorNameRequired);
 }

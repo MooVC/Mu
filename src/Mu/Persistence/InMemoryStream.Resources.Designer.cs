@@ -106,11 +106,56 @@ namespace Mu.Persistence {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The event delivery callback must be provided..
+        /// </summary>
+        internal static string DeliverCallbackRequired {
+            get {
+                return ResourceManager.GetString("DeliverCallbackRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delivery cannot start inside another transaction on the same stream..
+        /// </summary>
+        internal static string DeliverNestedTransactionInvalid {
+            get {
+                return ResourceManager.GetString("DeliverNestedTransactionInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The subscription to deliver must be provided..
+        /// </summary>
+        internal static string DeliverSubscriptionRequired {
+            get {
+                return ResourceManager.GetString("DeliverSubscriptionRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The callback that executes the mutation must be provided..
         /// </summary>
         internal static string ExecuteCallbackRequired {
             get {
                 return ResourceManager.GetString("ExecuteCallbackRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The delivery changed the stream while the nested request was running..
+        /// </summary>
+        internal static string ExecuteConcurrentChangesInvalid {
+            get {
+                return ResourceManager.GetString("ExecuteConcurrentChangesInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Another operation is already executing this request..
+        /// </summary>
+        internal static string ExecuteConcurrentRequestInvalid {
+            get {
+                return ResourceManager.GetString("ExecuteConcurrentRequestInvalid", resourceCulture);
             }
         }
 
@@ -133,7 +178,7 @@ namespace Mu.Persistence {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The idempotent request has already finished..
+        ///   Looks up a localized string similar to The stream transaction has already finished..
         /// </summary>
         internal static string ExecuteTransactionClosed {
             get {
@@ -147,6 +192,15 @@ namespace Mu.Persistence {
         internal static string FindOptionsRequired {
             get {
                 return ResourceManager.GetString("FindOptionsRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The subscription to inspect must be provided..
+        /// </summary>
+        internal static string GetDeadLettersSubscriptionRequired {
+            get {
+                return ResourceManager.GetString("GetDeadLettersSubscriptionRequired", resourceCulture);
             }
         }
 
@@ -178,20 +232,29 @@ namespace Mu.Persistence {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The position of the dead letter must be greater than zero..
+        /// </summary>
+        internal static string RetryPositionRequired {
+            get {
+                return ResourceManager.GetString("RetryPositionRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The subscription to retry must be provided..
+        /// </summary>
+        internal static string RetrySubscriptionRequired {
+            get {
+                return ResourceManager.GetString("RetrySubscriptionRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The semaphore used to synchronize access to the stream must be provided..
         /// </summary>
         internal static string SemaphoreRequired {
             get {
                 return ResourceManager.GetString("SemaphoreRequired", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The fact at index `{0}` for the stream `{1}` at revision `{2}` cannot be null..
-        /// </summary>
-        internal static string WriteFactRequired {
-            get {
-                return ResourceManager.GetString("WriteFactRequired", resourceCulture);
             }
         }
     }

@@ -17,9 +17,11 @@ public sealed partial class InMemoryAuditor
     public sealed record Entry(Guid Identity, Message Message, Message? Outcome = default, Exception? Cause = default)
     {
         /// <summary>Gets the identity assigned when the audit entry was captured.</summary>
+        /// <value>The identifier used to associate the captured message with its outcome or failure.</value>
         public Guid Identity { get; init; } = Identity.MustNotBeDefault(message: ConstructorIdentityRequired);
 
         /// <summary>Gets the captured message.</summary>
+        /// <value>The original message supplied to the auditor.</value>
         public Message Message { get; init; } = Message.MustNotBeNull(message: ConstructorMessageRequired);
     }
 }

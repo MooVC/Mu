@@ -3,10 +3,10 @@ namespace Muify.ModelGeneratorTests;
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Microsoft.Extensions.Configuration;
 using Mu;
 using Mu.Composition;
-using Mu.Modelling.Behavior;
 using Mu.Modelling.Services;
 using Mu.Persistence;
 using SimpleInjector;
@@ -89,7 +89,7 @@ public sealed partial class WhenInitializeIsCalled
         const string featureName = "AllocateCustom";
         const string featureAssemblyName = $"{AssemblyName}.{featureName}";
         const string identityText = "f4d5c0d3-bd1d-43c4-ab5f-cb3194a281ed";
-        Guid identity = Guid.Parse(identityText);
+        var identity = Guid.Parse(identityText);
         Assembly assembly = await CompileAllocatorFeature(featureName);
         Type aggregate = assembly.GetType($"{AssemblyName}.Car", throwOnError: true)!;
         Type request = assembly.GetType($"{featureAssemblyName}.{featureName}", throwOnError: true)!;
@@ -207,7 +207,7 @@ public sealed partial class WhenInitializeIsCalled
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         using var stream = new MemoryStream();
-        var emitted = domain.Emit(stream);
+        EmitResult emitted = domain.Emit(stream);
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         stream.Position = 0;
 
@@ -270,32 +270,5 @@ public sealed partial class WhenInitializeIsCalled
         MethodInfo registrar = request.GetMethod(nameof(IRegistrar.Register))!;
 
         _ = registrar.Invoke(default, [configuration, container]);
-    }
-
-    private sealed class ConfiguredAllocator
-        : IAllocator<Guid>
-    {
-        private readonly Guid _identity;
-
-        public ConfiguredAllocator(Guid identity)
-        {
-            _identity = identity;
-        }
-
-        public ValueTask<Guid> Allocate<TUseCase>(TUseCase useCase, CancellationToken cancellationToken)
-            where TUseCase : UseCase
-        {
-            return ValueTask.FromResult(_identity);
-        }
-
-        public ValueTask Confirm(Guid identity, CancellationToken cancellationToken)
-        {
-            return ValueTask.CompletedTask;
-        }
-
-        public ValueTask Surrender(Guid identity, CancellationToken cancellationToken)
-        {
-            return ValueTask.CompletedTask;
-        }
     }
 }

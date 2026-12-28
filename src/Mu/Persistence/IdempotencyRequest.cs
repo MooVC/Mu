@@ -38,14 +38,18 @@ public sealed class IdempotencyRequest
     }
 
     /// <summary>Gets the fingerprint used to distinguish a retry from conflicting input.</summary>
+    /// <value>The digest of the request payload compared on each retry.</value>
     public string Fingerprint { get; }
 
     /// <summary>Gets the original use case identity.</summary>
+    /// <value>The identifier shared by all attempts of the same logical mutation.</value>
     public Guid Identity { get; }
 
     /// <summary>Gets the opaque storage key for this operation, caller and request.</summary>
+    /// <value>The hexadecimal SHA-256 digest of the caller scope, operation name and request identity.</value>
     public string Key { get; }
 
     /// <summary>Gets the retention period measured from completion, or null for no expiry.</summary>
+    /// <value>The lifetime of a completed result, or <see langword="null"/> if it never expires.</value>
     public TimeSpan? Retention { get; }
 }

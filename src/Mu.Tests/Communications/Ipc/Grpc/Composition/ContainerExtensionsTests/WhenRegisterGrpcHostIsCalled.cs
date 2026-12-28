@@ -268,7 +268,7 @@ public sealed class WhenRegisterGrpcHostIsCalled
         IServer server = host.Services.GetRequiredService<IServer>();
         string address = server.Features.Get<IServerAddressesFeature>()!.Addresses.Single();
         var endpoint = new UriBuilder(address) { Host = HostName };
-        using GrpcChannel channel = GrpcChannel.ForAddress(endpoint.Uri);
+        using var channel = GrpcChannel.ForAddress(endpoint.Uri);
         GrpcClientFixtures.IFirstContract client = channel.CreateGrpcService<GrpcClientFixtures.IFirstContract>();
         var request = new GrpcClientFixtures.Payload { Value = PayloadValue };
         RpcException? exception = default;

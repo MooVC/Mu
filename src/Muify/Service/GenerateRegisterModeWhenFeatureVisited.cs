@@ -68,7 +68,7 @@ namespace Muify.Service
                     "return container;")
                 .Block(Configuration.Options, "public global::SimpleInjector.Container RegisterMode(global::Mu.Configuration.Options? options = default)");
 
-            Snippet body = Snippet.From(Configuration.Options, configuration, Snippet.Blank, mode);
+            var body = Snippet.From(Configuration.Options, configuration, Snippet.Blank, mode);
 
             yield return CreateExtension(feature, "RegisterMode", body);
         }
@@ -167,6 +167,25 @@ namespace Muify.Service
 
             registrations.Add(GetCollectionRegistration(invariants, feature._Value.Metadata.Invariants));
             registrations.Add(GetCollectionRegistration(transforms, implementations));
+        }
+
+        private static void ApplyPolicies(Model.Graph.Areas.Area.Units.Unit.Features.Feature feature, List<string> registrations)
+        {
+            if (feature._Value.Metadata.Policies.IsDefaultOrEmpty)
+            {
+                return;
+            }
+
+            Symbol aggregate = (feature.Features.Unit._Value.Name, feature.Features.Unit.Namespace);
+            Symbol identity = feature.Features.Unit._Value.Identity.GetSymbol(feature.Features.Unit.Namespace);
+            Symbol fact = (feature._Value.Mutational.Fact, feature.Namespace);
+            Symbol extensions = (Name: "ContainerExtensions", Qualifier: "Mu.Communications.PubSub.Composition");
+            string types = $"{Render(aggregate)}, {Render(identity)}, {Render(fact)}";
+
+            foreach (Qualification policy in feature._Value.Metadata.Policies)
+            {
+                registrations.Add($"_ = {Render(extensions)}.RegisterPolicy<{types}, {Render((Symbol)policy)}>(container);");
+            }
         }
 
         private static bool CanExtendOptions(Poco options)
@@ -323,6 +342,7 @@ namespace Muify.Service
             {
                 ApplyCollections(feature, registrations);
                 registrations.Add(DefineMutationalRootRegistration(feature));
+                ApplyPolicies(feature, registrations);
             }
 
             return Snippet.From(Configuration.Options, registrations.ToArray());

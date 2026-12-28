@@ -8,8 +8,9 @@ using Mu.Composition;
 using Mu.Configuration;
 using SimpleInjector;
 using SimpleInjector.Lifestyles;
+using DependencyScope = SimpleInjector.Scope;
 
-public sealed class WhenRegisterWebApiClientIsCalled
+public sealed partial class WhenRegisterWebApiClientIsCalled
 {
     private const string Address = "http://localhost:5001";
 
@@ -37,13 +38,13 @@ public sealed class WhenRegisterWebApiClientIsCalled
         Client first;
         Client repeated;
 
-        using (var scope = AsyncScopedLifestyle.BeginScope(container))
+        using (DependencyScope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             first = container.GetInstance<Client>();
             repeated = container.GetInstance<Client>();
         }
 
-        using var next = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope next = AsyncScopedLifestyle.BeginScope(container);
         Client second = container.GetInstance<Client>();
         Exception? disposed = Capture(first.Http.CancelPendingRequests);
 
@@ -79,13 +80,13 @@ public sealed class WhenRegisterWebApiClientIsCalled
         Client initial;
         Client repeated;
 
-        using (var scope = AsyncScopedLifestyle.BeginScope(container))
+        using (DependencyScope scope = AsyncScopedLifestyle.BeginScope(container))
         {
             initial = container.GetInstance<Client>();
             repeated = container.GetInstance<Client>();
         }
 
-        using var next = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope next = AsyncScopedLifestyle.BeginScope(container);
         Client following = container.GetInstance<Client>();
 
         // Assert
@@ -110,7 +111,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         container.RegisterInstance(factory);
         container.RegisterInstance(new Uri(Address));
         _ = factory.DidNotReceive().CreateClient(Arg.Any<string>());
-        using var scope = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
         Client actual = container.GetInstance<Client>();
 
         // Assert
@@ -133,7 +134,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         // Act
         container.Verify();
         Exception? disposed = Capture(first.CancelPendingRequests);
-        using var scope = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
         Client actual = container.GetInstance<Client>();
 
         // Assert
@@ -154,7 +155,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         _ = factory.CreateClient(typeof(Client).FullName!).Returns(http);
         container.RegisterInstance(factory);
         _ = container.RegisterWebApiClient<Client>(CreateOptions(), (_, _) => throw new InvalidOperationException(failureMessage));
-        using var scope = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
 
         // Act
         Exception? exception = Capture(() => _ = container.GetInstance<Client>());
@@ -176,7 +177,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         container.RegisterInstance(factory);
         Remote.WebApiOptions options = CreateOptions() with { Timeout = TimeSpan.Zero };
         _ = container.RegisterWebApiClient<Client>(options, (client, scribe) => new(client, scribe));
-        using var scope = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
 
         // Act
         Exception? exception = Capture(() => _ = container.GetInstance<Client>());
@@ -191,7 +192,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
     public async Task GivenProvidedFactoryThenItsLifetimeRemainsOwnedByTheCaller()
     {
         // Arrange
-        var factory = Substitute.For<IDisposableHttpClientFactory>();
+        IDisposableHttpClientFactory factory = Substitute.For<IDisposableHttpClientFactory>();
         using var http = new HttpClient();
         _ = factory.CreateClient(typeof(Client).FullName!).Returns(http);
 
@@ -200,7 +201,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         {
             container.RegisterInstance<IHttpClientFactory>(factory);
             _ = container.RegisterWebApiClient<Client>(CreateOptions(), (client, scribe) => new(client, scribe));
-            using var scope = AsyncScopedLifestyle.BeginScope(container);
+            using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
             _ = container.GetInstance<Client>();
         }
 
@@ -226,7 +227,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         container.Options.EnableAutoVerification = false;
         Remote.WebApiOptions options = CreateOptions();
         _ = container.RegisterWebApiClient<Client>(options, (http, scribe) => new(http, scribe));
-        using var scope = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
         Client client = container.GetInstance<Client>();
 
         // Act
@@ -253,7 +254,7 @@ public sealed class WhenRegisterWebApiClientIsCalled
         container.RegisterInstance(factory);
         _ = container.RegisterWebApiClient<Client>(CreateOptions(), (http, scribe) => new(http, scribe));
         _ = container.RegisterWebApiClient<SecondClient>(CreateOptions(), (http, scribe) => new(http, scribe));
-        using var scope = AsyncScopedLifestyle.BeginScope(container);
+        using DependencyScope scope = AsyncScopedLifestyle.BeginScope(container);
 
         // Act
         Client initial = container.GetInstance<Client>();
@@ -325,21 +326,4 @@ public sealed class WhenRegisterWebApiClientIsCalled
     public sealed record Client(HttpClient Http, IScribe Scribe);
 
     public sealed record SecondClient(HttpClient Http, IScribe Scribe);
-
-    private sealed class RecordingHandler : HttpMessageHandler
-    {
-        public string? Header { get; private set; }
-
-        public Uri? RecordedAddress { get; private set; }
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            RecordedAddress = request.RequestUri;
-            Header = request.Headers.GetValues(HeaderName).Single();
-
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
-        }
-    }
 }

@@ -5,6 +5,7 @@ using System.Runtime.Loader;
 using Light.GuardClauses.Exceptions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Microsoft.Extensions.DependencyInjection;
 using MooVC.Modelling;
 using MooVC.Syntax.CSharp;
@@ -121,7 +122,7 @@ public sealed class WhenNavigateIsCalled
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
         using var stream = new MemoryStream();
-        var emitted = compilation.Emit(stream);
+        EmitResult emitted = compilation.Emit(stream);
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         stream.Position = 0;
 

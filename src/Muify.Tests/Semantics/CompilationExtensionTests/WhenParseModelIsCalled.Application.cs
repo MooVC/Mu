@@ -3,6 +3,7 @@ namespace Muify.Semantics.CompilationExtensionTests;
 using System.IO;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using MooVC.Syntax.CSharp;
 using Mu.Modelling;
 
@@ -495,7 +496,7 @@ public sealed partial class WhenParseModelIsCalled
     {
         CSharpCompilation compilation = CreateApplicationCompilation(assemblyName, source);
         using var stream = new MemoryStream();
-        var emitted = compilation.Emit(stream);
+        EmitResult emitted = compilation.Emit(stream);
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         stream.Position = 0;
 

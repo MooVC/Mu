@@ -8,6 +8,7 @@ using global::Marten;
 using global::Marten.Services;
 using JasperFx.Events;
 using MooVC;
+using Mu.Communications.PubSub;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence;
@@ -23,14 +24,15 @@ using Event = Mu.Communications.Messaging.Event;
 /// <typeparam name="TAggregate">The aggregate whose facts the stream stores.</typeparam>
 /// <typeparam name="TIdentity">The type of the aggregate identity.</typeparam>
 /// <remarks>
-/// The stream is thread-safe. Each idempotent execution shares a transaction with its own sequential reads and writes.
+/// The stream is thread-safe. An idempotent request or policy delivery shares a transaction with its sequential reads and writes.
 /// Other operations open independent Marten sessions.
 /// </remarks>
-public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, IIdempotencyStore
+public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, IIdempotencyStore, IDeliveryStore
     where TAggregate : Aggregate
     where TIdentity : struct
 {
     private readonly FrozenDictionary<Type, string> _aliases;
+    private readonly AsyncLocal<NpgsqlTransaction?> _delivery = new();
     private readonly FrozenDictionary<string, Type> _facts;
     private readonly Keys<TIdentity> _keys;
     private readonly JsonSerializerOptions _serializer;
@@ -81,6 +83,8 @@ public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, 
         _serializer = serialization is null ? JsonSerializerOptions.Default : new JsonSerializerOptions(serialization);
     }
 
+    private NpgsqlTransaction? Current => _transaction.Value ?? _delivery.Value;
+
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException">The expected revision is zero.</exception>
     /// <exception cref="StreamConcurrencyException">The stream is missing or its revision has changed.</exception>
@@ -107,10 +111,7 @@ public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, 
             return [];
         }
 
-        await using IQuerySession session = _transaction.Value is { } transaction
-            ? _store.QuerySession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false))
-            : _store.QuerySession();
-
+        await using IQuerySession session = OpenQuery();
         IQueryable<IEvent> query = session.Events.QueryAllRawEvents();
 
         bool all = EqualityComparer<TIdentity>.Default.Equals(options.Identity, default);
@@ -164,7 +165,7 @@ public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, 
         _ = options.MustNotBeNull(message: FindOptionsRequired);
 
         bool all = EqualityComparer<TIdentity>.Default.Equals(options.Identity, default);
-        var matches = ImmutableArray.CreateBuilder<Event>(rows.Count);
+        ImmutableArray<Event>.Builder matches = ImmutableArray.CreateBuilder<Event>(rows.Count);
 
         foreach (IEvent item in rows)
         {
@@ -211,8 +212,6 @@ public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, 
 
     private Fact Encode(DomainFact fact, DateTimeOffset committedAt)
     {
-        _ = fact.MustNotBeNull(message: WriteFactRequired);
-
         Type type = fact.GetType();
 
         if (!_aliases.TryGetValue(type, out string? alias))
@@ -231,15 +230,22 @@ public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, 
         return new Fact(alias, committedAt, fact.Identity, fact.Proposed, data);
     }
 
+    private IQuerySession OpenQuery()
+    {
+        return Current is { } transaction
+            ? _store.QuerySession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false))
+            : _store.QuerySession();
+    }
+
     private async Task<DateTimeOffset> Write(IEnumerable<DomainFact> facts, TIdentity identity, ulong expected, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         string key = _keys.Encode(identity);
         DateTimeOffset committedAt = DateTimeOffset.UtcNow;
-        object[] batch = [.. facts.Select(fact => Encode(fact, committedAt))];
+        ImmutableArray<Event> events = Event.FromFacts(committedAt, facts, identity, expected);
 
-        if (batch.Length == 0)
+        if (events.IsEmpty)
         {
             if (expected == 0)
             {
@@ -249,24 +255,11 @@ public sealed partial class Stream<TAggregate, TIdentity> : IStream<TIdentity>, 
             return committedAt;
         }
 
-        await using IDocumentSession session = _transaction.Value is { } transaction
-            ? _store.LightweightSession(SessionOptions.ForTransaction(transaction, shouldAutoCommit: false))
-            : _store.LightweightSession();
+        IPublisher publisher = new Publisher(this, key, expected);
 
         try
         {
-            if (expected == 0)
-            {
-                _ = session.Events.StartStream(key, batch);
-            }
-            else
-            {
-                // Marten checks the final stream version, whereas Mu supplies the version before the write.
-                long finalVersion = checked((long)expected + batch.Length);
-                _ = session.Events.Append(key, finalVersion, batch);
-            }
-
-            await session.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await publisher.Publish(cancellationToken, events).ConfigureAwait(false);
 
             return committedAt;
         }

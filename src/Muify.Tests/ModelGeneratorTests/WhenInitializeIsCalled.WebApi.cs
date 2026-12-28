@@ -506,8 +506,8 @@ public sealed partial class WhenInitializeIsCalled
         _ = container.RegisterDefaults(consumer.Configuration);
         var expectedIdentity = Guid.Parse(requestIdentityText);
         var expectedTargetIdentity = Guid.Parse(targetIdentityText);
-        DateTimeOffset expectedProposed = DateTimeOffset.Parse(proposedText, CultureInfo.InvariantCulture);
-        DateTimeOffset expectedReturnedAt = DateTimeOffset.Parse(returnedAtText, CultureInfo.InvariantCulture);
+        var expectedProposed = DateTimeOffset.Parse(proposedText, CultureInfo.InvariantCulture);
+        var expectedReturnedAt = DateTimeOffset.Parse(returnedAtText, CultureInfo.InvariantCulture);
         var target = new Reference<Guid>(expectedTargetIdentity, expectedTargetRevision);
         Type requestType = feature.Assembly.GetType($"{featureNamespace}.{featureName}", throwOnError: true)!;
         Type contract = feature.Assembly.GetType($"{featureNamespace}.I{featureName}Service", throwOnError: true)!;
@@ -683,34 +683,5 @@ public sealed partial class WhenInitializeIsCalled
         var pending = (Task<Result<Guid>>)contract.GetMethod(featureName)!.Invoke(client, [request, cancellationToken])!;
 
         return (await pending, identity);
-    }
-
-    private sealed class WebApiTrackingHandler : DelegatingHandler
-    {
-        private readonly string _headerName;
-
-        public WebApiTrackingHandler(string headerName)
-        {
-            _headerName = headerName;
-        }
-
-        public TaskCompletionSource Delayed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public List<string> Headers { get; } = [];
-
-        public bool WaitForCancellation { get; set; }
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            Headers.Add(request.Headers.GetValues(_headerName).Single());
-
-            if (WaitForCancellation)
-            {
-                Delayed.SetResult();
-                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-            }
-
-            return await base.SendAsync(request, cancellationToken);
-        }
     }
 }

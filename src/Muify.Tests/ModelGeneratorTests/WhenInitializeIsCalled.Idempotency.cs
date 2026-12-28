@@ -1,6 +1,6 @@
 namespace Muify.ModelGeneratorTests;
 
-using System.Net.Http.Json;
+using System.Collections.Immutable;
 using System.Security.Claims;
 using global::Grpc.Core;
 using Microsoft.AspNetCore.Builder;
@@ -9,8 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Mu;
 using Mu.Auditing;
 using Mu.Communications.Ipc;
-using Mu.Communications.Ipc.WebApi;
 using Mu.Communications.Mediation;
+using Mu.Communications.Messaging;
 using Mu.Communications.Tracing;
 using Mu.Composition;
 using Mu.Configuration;
@@ -49,9 +49,9 @@ public sealed partial class WhenInitializeIsCalled
 
         // Act
         HttpRequestException? failure = await Assert.ThrowsAsync<HttpRequestException>(() => ExecuteMutation<Guid>(remote, original));
-        var committed = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
+        ImmutableArray<Event> committed = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
         Result<Guid> replayed = await ExecuteMutation<Guid>(remote, retry);
-        var history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
+        ImmutableArray<Event> history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
         Type invariant = open.Assembly.GetType($"{open.Namespace}.NameInvariant", throwOnError: true)!;
         await host.StopAsync();
 
@@ -112,7 +112,7 @@ public sealed partial class WhenInitializeIsCalled
         Result<Guid> secondCreation = await ExecuteMutation<Guid>(secondClient, request);
         Result<Guid> firstRetry = await ExecuteMutation<Guid>(firstClient, request);
         Result<Guid> secondRetry = await ExecuteMutation<Guid>(secondClient, request);
-        var history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
+        ImmutableArray<Event> history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
         Type invariant = open.Assembly.GetType($"{open.Namespace}.NameInvariant", throwOnError: true)!;
         await host.StopAsync();
 
@@ -149,7 +149,7 @@ public sealed partial class WhenInitializeIsCalled
             ExecuteMutation<Guid>(webConsumer.GetMuContainer()!, original),
             ExecuteMutation<Guid>(grpcConsumer.GetMuContainer()!, retry));
 
-        var history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
+        ImmutableArray<Event> history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
         Type invariant = open.Assembly.GetType($"{open.Namespace}.NameInvariant", throwOnError: true)!;
         await Task.WhenAll(webHost.StopAsync(), grpcHost.StopAsync());
 
@@ -188,7 +188,7 @@ public sealed partial class WhenInitializeIsCalled
         IdempotencyConflictException? conflict = await Assert.ThrowsAsync<IdempotencyConflictException>(() => ExecuteMutation<Guid>(remote, changed));
         IdempotencyConflictException? localConflict = await Assert.ThrowsAsync<IdempotencyConflictException>(() => ExecuteMutation<Guid>(local, changed, local: true));
         IStream<Guid> stream = local.GetInstance<IStream<Guid>>();
-        var history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
+        ImmutableArray<Event> history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
         Type invariant = open.Assembly.GetType($"{open.Namespace}.NameInvariant", throwOnError: true)!;
         var observed = (UseCase)invariant.GetProperty("LastRequest")!.GetValue(default)!;
         await host.StopAsync();
@@ -235,7 +235,7 @@ public sealed partial class WhenInitializeIsCalled
         Result<Guid> accepted = await ExecuteMutation<Guid>(remote, corrected);
         Type invariant = open.Assembly.GetType($"{open.Namespace}.NameInvariant", throwOnError: true)!;
         IStream<Guid> stream = local.GetInstance<IStream<Guid>>();
-        var history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
+        ImmutableArray<Event> history = await stream.Find(new IStream<Guid>.FindOptions(), CancellationToken.None);
         await host.StopAsync();
 
         // Assert
@@ -303,7 +303,7 @@ public sealed partial class WhenInitializeIsCalled
         Result<Revision> replayed = await ExecuteMutation<Revision>(local, retry, local: true);
         IdempotencyConflictException? conflict = await Assert.ThrowsAsync<IdempotencyConflictException>(() => ExecuteMutation<Revision>(remote, changedTarget));
         IStream<Guid> stream = local.GetInstance<IStream<Guid>>();
-        var history = await stream.Find(new IStream<Guid>.FindOptions(Identity: created.Value), CancellationToken.None);
+        ImmutableArray<Event> history = await stream.Find(new IStream<Guid>.FindOptions(Identity: created.Value), CancellationToken.None);
         Type aggregate = domain.Assembly.GetType($"{qualifier}.{unit}", throwOnError: true)!;
         object? persisted = await GetHostingAggregate(local, aggregate, created.Value);
         await host.StopAsync();
@@ -521,28 +521,5 @@ public sealed partial class WhenInitializeIsCalled
             : container.GetInstance(contract);
 
         return (Task)contract.GetMethod(type.Name)!.Invoke(service, [request, CancellationToken.None])!;
-    }
-
-    private sealed class LostReplyHandler : DelegatingHandler
-    {
-        public Guid CommittedIdentity { get; private set; }
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            HttpResponseMessage response = await base.SendAsync(request, cancellationToken);
-
-            if (CommittedIdentity != Guid.Empty || !response.IsSuccessStatusCode)
-            {
-                return response;
-            }
-
-            using (response)
-            {
-                Response<Guid>? reply = await response.Content.ReadFromJsonAsync<Response<Guid>>(cancellationToken);
-                CommittedIdentity = reply!.ToResult().Value;
-
-                throw new HttpRequestException(LostReplyMessage);
-            }
-        }
     }
 }

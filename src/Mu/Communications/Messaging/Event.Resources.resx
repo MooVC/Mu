@@ -15,4 +15,10 @@
   <data name="FactRequired" xml:space="preserve">
     <value>The fact carried by the event must be provided.</value>
   </data>
+  <data name="FromFactsBatchRequired" xml:space="preserve">
+    <value>A batch of proposed facts is required.</value>
+  </data>
+  <data name="FromFactsIdentityRequired" xml:space="preserve">
+    <value>The aggregate identity is required to publish events.</value>
+  </data>
 </root>

@@ -1,9 +1,8 @@
 namespace Mu.Modelling.RepresentationTests;
 
-using System.Reflection;
 using Mu.Testing;
 
-public sealed class WhenImplicitOperatorToTypeIsCalled
+public sealed partial class WhenImplicitOperatorToTypeIsCalled
 {
     [Test]
     public async Task GivenRepresentationThenReturnsType()
@@ -42,11 +41,5 @@ public sealed class WhenImplicitOperatorToTypeIsCalled
 
         // Assert
         _ = await Assert.That(error.Message).Contains(model.Name);
-    }
-
-    private sealed class UnresolvableType()
-        : TypeDelegator(typeof(TestData.TestAggregate))
-    {
-        public override string FullName => $"{base.FullName}Missing";
     }
 }

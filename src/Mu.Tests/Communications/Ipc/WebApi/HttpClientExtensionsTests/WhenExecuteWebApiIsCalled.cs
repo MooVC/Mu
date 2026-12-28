@@ -2,15 +2,13 @@ namespace Mu.Communications.Ipc.WebApi.HttpClientExtensionsTests;
 
 using System.ComponentModel.DataAnnotations;
 using System.Net;
-using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 using Light.GuardClauses.Exceptions;
 using Mu.Communications.Tracing;
 using Mu.Persistence;
 using Mu.Testing;
 
-public sealed class WhenExecuteWebApiIsCalled
+public sealed partial class WhenExecuteWebApiIsCalled
 {
     private const string Endpoint = "/Modelling/Account/Open";
 
@@ -277,62 +275,6 @@ public sealed class WhenExecuteWebApiIsCalled
         catch (Exception exception)
         {
             return exception;
-        }
-    }
-
-    private sealed class FixedHandler(HttpStatusCode status, string content, string? conflict = default) : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            var response = new HttpResponseMessage(status)
-            {
-                Content = new StringContent(content, Encoding.UTF8, "application/json"),
-            };
-
-            if (conflict is not null)
-            {
-                response.Headers.Add("mu-idempotency-conflict", conflict);
-            }
-
-            return Task.FromResult(response);
-        }
-    }
-
-    private sealed class RecordingHandler(Result<string> result) : HttpMessageHandler
-    {
-        public string? Body { get; private set; }
-
-        public string? Causation { get; private set; }
-
-        public string? Correlation { get; private set; }
-
-        public Uri? RecordedEndpoint { get; private set; }
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
-            Causation = request.Headers.GetValues(CallContextExtensions.CausationHeader).Single();
-            Correlation = request.Headers.GetValues(CallContextExtensions.CorrelationHeader).Single();
-            RecordedEndpoint = request.RequestUri;
-
-            return new(result.IsSuccessful ? HttpStatusCode.OK : HttpStatusCode.BadRequest)
-            {
-                Content = JsonContent.Create(Response.FromResult(result), options: WebApiJson.Options),
-            };
-        }
-    }
-
-    private sealed class WaitingHandler : HttpMessageHandler
-    {
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-
-            return new HttpResponseMessage(HttpStatusCode.OK);
         }
     }
 }

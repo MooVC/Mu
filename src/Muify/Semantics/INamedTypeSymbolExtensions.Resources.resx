@@ -30,6 +30,15 @@
   <data name="GetOptionsRequestRequired" xml:space="preserve">
     <value>The request type must be provided.</value>
   </data>
+  <data name="GetPoliciesFactRequired" xml:space="preserve">
+    <value>The fact type must be provided.</value>
+  </data>
+  <data name="GetPoliciesIdentityRequired" xml:space="preserve">
+    <value>The aggregate identity type must be provided.</value>
+  </data>
+  <data name="GetPoliciesRequestRequired" xml:space="preserve">
+    <value>The request type must be provided.</value>
+  </data>
   <data name="GetRootRequestRequired" xml:space="preserve">
     <value>The request type must be provided.</value>
   </data>

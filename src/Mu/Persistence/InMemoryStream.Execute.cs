@@ -39,13 +39,15 @@ public sealed partial class InMemoryStream<TIdentity>
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (Current is not null)
+        Execution? delivery = _ambient.Value;
+
+        if (Current is not null && delivery?.Requests is null)
         {
             throw new InvalidOperationException(ExecuteNestedRequestInvalid);
         }
 
         var execution = new Execution();
-        Receipt? previous = await Reserve(request.Key, execution, cancellationToken).ConfigureAwait(false);
+        Receipt? previous = await Reserve(request.Key, execution, delivery, cancellationToken).ConfigureAwait(false);
 
         if (previous is not null)
         {
@@ -67,13 +69,27 @@ public sealed partial class InMemoryStream<TIdentity>
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            string data = IdempotencyResult.Serialize(result);
+            var receipt = new Receipt(request.Fingerprint, IdempotencyResult.Serialize(result), request.Retention);
 
             await _semaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
 
             try
             {
-                Commit(request, data, result.IsSuccessful ? transaction : null);
+                if (delivery is null)
+                {
+                    DateTimeOffset now = _timeProvider.GetUtcNow();
+
+                    if (result.IsSuccessful)
+                    {
+                        Commit(transaction!);
+                    }
+
+                    Record(request.Key, receipt, now);
+                }
+                else
+                {
+                    Stage(delivery, request.Key, receipt, result.IsSuccessful ? transaction : null);
+                }
             }
             finally
             {
@@ -85,47 +101,67 @@ public sealed partial class InMemoryStream<TIdentity>
         finally
         {
             execution.Transaction = null;
-            _ambient.Value = null;
-            _ = _active.TryRemove(request.Key, out _);
-            execution.Finished.SetResult();
+            _ambient.Value = delivery;
+
+            if (delivery is null)
+            {
+                _ = _active.TryRemove(request.Key, out _);
+                execution.Finished.SetResult();
+            }
         }
     }
 
-    private void Commit(IdempotencyRequest request, string data, Transaction? transaction)
+    private static void Stage(Execution delivery, string key, Receipt receipt, Transaction? changes)
     {
-        DateTimeOffset now = _timeProvider.GetUtcNow();
+        Transaction transaction = delivery.Transaction ?? throw new InvalidOperationException(ExecuteTransactionClosed);
 
-        if (transaction is not null)
+        if (changes is not null)
         {
-            // Validate every affected stream before publishing any part of the batch.
-            ImmutableDictionary<TIdentity, ulong> revisions = _revisions;
-
-            foreach (StoredEvent stored in transaction.Events)
+            if (changes.InitialCount != transaction.Events.Count)
             {
-                ulong current = revisions.GetValueOrDefault(stored.Identity);
-                ulong expected = stored.Revision - 1;
-
-                if (current != expected)
-                {
-                    throw new StreamConcurrencyException(AppendRevisionMatchRequired.Format(stored.Identity, current, expected));
-                }
-
-                revisions = revisions.SetItem(stored.Identity, stored.Revision);
+                throw new StreamConcurrencyException(ExecuteConcurrentChangesInvalid);
             }
 
-            _events.AddRange(transaction.Events);
-            _revisions = revisions;
+            transaction.Events = changes.Events;
+            transaction.Revisions = changes.Revisions;
         }
 
-        _receipts.Add(request.Key, new Receipt(request.Fingerprint, data));
+        delivery.Requests![key] = receipt;
+    }
 
-        if (request.Retention is TimeSpan retention && retention <= DateTimeOffset.MaxValue - now)
+    private void Commit(Transaction transaction)
+    {
+        // Validate every affected stream before publishing any part of the batch.
+        ImmutableDictionary<TIdentity, ulong> revisions = _revisions;
+
+        foreach (StoredEvent stored in transaction.Events)
         {
-            _expirations.Enqueue(request.Key, now + retention);
+            ulong current = revisions.GetValueOrDefault(stored.Identity);
+            ulong expected = stored.Revision - 1;
+
+            if (current != expected)
+            {
+                throw new StreamConcurrencyException(AppendRevisionMatchRequired.Format(stored.Identity, current, expected));
+            }
+
+            revisions = revisions.SetItem(stored.Identity, stored.Revision);
+        }
+
+        _events.AddRange(transaction.Events);
+        _revisions = revisions;
+    }
+
+    private void Record(string key, Receipt receipt, DateTimeOffset now)
+    {
+        _receipts.Add(key, receipt);
+
+        if (receipt.Retention is TimeSpan retention && retention <= DateTimeOffset.MaxValue - now)
+        {
+            _expirations.Enqueue(key, now + retention);
         }
     }
 
-    private async Task<Receipt?> Reserve(string key, Execution execution, CancellationToken cancellationToken)
+    private async Task<Receipt?> Reserve(string key, Execution execution, Execution? delivery, CancellationToken cancellationToken)
     {
         while (true)
         {
@@ -144,6 +180,11 @@ public sealed partial class InMemoryStream<TIdentity>
                 if (_receipts.TryGetValue(key, out Receipt? previous))
                 {
                     return previous;
+                }
+
+                if (delivery is not null)
+                {
+                    return ReserveNested(key, execution, delivery);
                 }
 
                 owner = _active.GetOrAdd(key, execution);
@@ -165,21 +206,24 @@ public sealed partial class InMemoryStream<TIdentity>
         }
     }
 
-    private sealed record Receipt(string Fingerprint, string Data);
-
-    private sealed class Execution
+    private Receipt? ReserveNested(string key, Execution execution, Execution delivery)
     {
-        internal TaskCompletionSource Finished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Transaction transaction = delivery.Transaction ?? throw new InvalidOperationException(ExecuteTransactionClosed);
 
-        internal Transaction? Transaction { get; set; }
-    }
+        if (delivery.Requests!.TryGetValue(key, out Receipt? previous))
+        {
+            return previous ?? throw new StreamConcurrencyException(ExecuteConcurrentRequestInvalid);
+        }
 
-    private sealed class Transaction(int offset, ImmutableDictionary<TIdentity, ulong> revisions)
-    {
-        internal List<StoredEvent> Events { get; } = [];
+        // A delivery can reserve multiple keys. Waiting for another owner here could deadlock two policies.
+        if (!_active.TryAdd(key, delivery))
+        {
+            throw new StreamConcurrencyException(ExecuteConcurrentRequestInvalid);
+        }
 
-        internal int Offset { get; } = offset;
+        delivery.Requests.Add(key, null);
+        execution.Transaction = new Transaction(transaction.Offset, transaction.Revisions, transaction.Events);
 
-        internal ImmutableDictionary<TIdentity, ulong> Revisions { get; set; } = revisions;
+        return null;
     }
 }

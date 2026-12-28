@@ -7,11 +7,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Mu.Composition;
 using Mu.Configuration;
-using Mu.Persistence;
 using Mu.Testing;
 using SimpleInjector;
 
-public sealed class WhenMapWebApiServiceIsCalled
+public sealed partial class WhenMapWebApiServiceIsCalled
 {
     private const string Endpoint = "/query";
 
@@ -94,7 +93,7 @@ public sealed class WhenMapWebApiServiceIsCalled
             Endpoint,
             (service, _, _) => service.Reject());
 
-        var endpoint = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints).Single();
+        Endpoint endpoint = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints).Single();
         await using var body = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(query, WebApiJson.Options));
         var context = new DefaultHttpContext();
         context.Request.ContentType = "application/json";
@@ -111,13 +110,5 @@ public sealed class WhenMapWebApiServiceIsCalled
     private static Task<Result<string>> Execute(object service, TestQuery query, HttpContext context)
     {
         return Task.FromResult<Result<string>>(TestData.ResultValue);
-    }
-
-    private sealed class TestService(Guid identity)
-    {
-        public Task<Result<string>> Reject()
-        {
-            return Task.FromException<Result<string>>(new IdempotencyConflictException(identity));
-        }
     }
 }

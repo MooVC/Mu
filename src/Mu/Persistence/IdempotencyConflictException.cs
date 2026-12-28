@@ -18,5 +18,6 @@ public sealed class IdempotencyConflictException : InvalidOperationException
     }
 
     /// <summary>Gets the original use case identity.</summary>
+    /// <value>The request identifier that was reused with a different payload.</value>
     public Guid Identity { get; }
 }

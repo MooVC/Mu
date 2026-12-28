@@ -155,6 +155,12 @@
             public Poco Options { get; set; } = Poco.Undefined;
 
             /// <summary>
+            /// Gets or sets the policies subscribed to the fact raised by this feature.
+            /// </summary>
+            /// <value>Concrete policy types in registration order, empty by default.</value>
+            public ImmutableArray<Qualification> Policies { get; set; } = ImmutableArray<Qualification>.Empty;
+
+            /// <summary>
             /// Gets or sets the data types referenced by the request and its results.
             /// </summary>
             /// <value>An immutable collection of referenced data types, empty by default.</value>

@@ -145,7 +145,7 @@ public sealed partial class WhenInitializeIsCalled
         Type client = assembly.GetType($"{grpc}+Client", throwOnError: true)!;
         IScribe scribe = Substitute.For<IScribe>();
         object endpoint = Activator.CreateInstance(service, Substitute.For<IMediator>(), Substitute.For<IScopeManager>(), scribe)!;
-        TimeSpan timeout = TimeSpan.FromSeconds(seconds);
+        var timeout = TimeSpan.FromSeconds(seconds);
 
         // Act
         Exception? failure = CaptureModeFailure(() => _ = Activator.CreateInstance(client, endpoint, scribe, timeout));

@@ -9,6 +9,7 @@ using Mu.Auditing.Composition;
 using Mu.Communications.Ipc.Grpc;
 using Mu.Communications.Ipc.Grpc.Composition;
 using Mu.Communications.Mediation;
+using Mu.Communications.PubSub;
 using Mu.Communications.Tracing;
 using Mu.Communications.Tracing.Composition;
 using Mu.Serialization;
@@ -65,6 +66,7 @@ public static class IServiceCollectionExtensions
 
             _ = services
                 .AddLogging()
+                .AddHostedService<DeliveryWorker>()
                 .AddHttpContextAccessor()
                 .AddHttpClient()
                 .AddSimpleInjector(container, integration =>

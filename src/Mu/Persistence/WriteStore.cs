@@ -3,6 +3,7 @@ namespace Mu.Persistence;
 using System.Collections.Immutable;
 using Light.GuardClauses;
 using Mu.Communications.Messaging;
+using Mu.Communications.PubSub;
 using Mu.Modelling.Behavior;
 using Mu.Modelling.Services;
 using Mu.Modelling.State;
@@ -22,6 +23,9 @@ public sealed class WriteStore<TAggregate, TIdentity>(IStream<TIdentity> stream,
 {
     private readonly IStream<TIdentity> _stream = stream.MustNotBeNull(message: ConstructorStreamRequired);
     private readonly ITransform<TAggregate> _transform = transform.MustNotBeNull(message: ConstructorTransformRequired);
+
+    /// <inheritdoc />
+    public IDeliveryStore? Delivery => _stream as IDeliveryStore;
 
     /// <inheritdoc />
     public IIdempotencyStore? Idempotency => _stream as IIdempotencyStore;

@@ -5,6 +5,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using Microsoft.Extensions.Configuration;
 using Mu.Composition;
 using Mu.Serialization;
@@ -219,7 +220,7 @@ public sealed partial class WhenInitializeIsCalled
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ModelGenerator());
         _ = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation generated, out _);
         using var stream = new MemoryStream();
-        var emitted = generated.Emit(stream);
+        EmitResult emitted = generated.Emit(stream);
 
         _ = await Assert.That(emitted.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
 

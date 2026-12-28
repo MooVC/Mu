@@ -1,6 +1,7 @@
 namespace Mu.Persistence.InMemoryStreamTests;
 
 using Light.GuardClauses.Exceptions;
+using Mu.Communications.PubSub;
 using Mu.Testing;
 
 public sealed class WhenInitiateIsCalled
@@ -42,6 +43,36 @@ public sealed class WhenInitiateIsCalled
         _ = await Assert.That(error?.ParamName).IsEqualTo(nameof(facts));
         _ = await subject.Initiate([new TestData.TestFact()], TestData.Identity, CancellationToken.None);
         _ = await Assert.That(await subject.Find(new(), CancellationToken.None)).HasSingleItem();
+    }
+
+    [Test]
+    public async Task GivenCancellationDuringPreparationThenDiscardsTheEntirePublication()
+    {
+        // Arrange
+        using var source = new CancellationTokenSource();
+        using var semaphore = new SemaphoreSlim(1, 1);
+        TimeProvider clock = Substitute.For<TimeProvider>();
+
+        _ = clock.GetUtcNow().Returns(_ =>
+        {
+            source.Cancel();
+
+            return TestData.CommittedAt;
+        });
+
+        var subject = new InMemoryStream<Guid>(semaphore, clock);
+        var subscription = new Subscription("audit", typeof(TestData.TestFact));
+
+        // Act
+        OperationCanceledException? error = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            subject.Initiate([new TestData.TestFact(), new TestData.AlternateFact()], TestData.Identity, source.Token));
+
+        DeliveryStatus status = await subject.Deliver(subscription, (_, _) => Task.CompletedTask, CancellationToken.None);
+
+        // Assert
+        _ = await Assert.That(error?.CancellationToken).IsEqualTo(source.Token);
+        _ = await Assert.That(status).IsEqualTo(DeliveryStatus.Idle);
+        _ = await Assert.That(await subject.Find(new(), CancellationToken.None)).IsEmpty();
     }
 
     [Test]

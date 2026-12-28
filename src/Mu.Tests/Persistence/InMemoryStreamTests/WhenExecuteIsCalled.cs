@@ -191,7 +191,7 @@ public sealed partial class WhenExecuteIsCalled
     public async Task GivenLimitedRetentionThenExpiresFromCompletionWithoutExtendingOnReplay()
     {
         // Arrange
-        TimeSpan retention = TimeSpan.FromMinutes(1);
+        var retention = TimeSpan.FromMinutes(1);
         var request = new IdempotencyRequest(_request.Identity, Operation, Scope, Fingerprint, retention);
         using var semaphore = new SemaphoreSlim(1, 1);
         TimeProvider clock = Substitute.For<TimeProvider>();

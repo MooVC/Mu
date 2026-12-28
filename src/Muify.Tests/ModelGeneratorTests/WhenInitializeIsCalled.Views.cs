@@ -47,7 +47,7 @@ public sealed partial class WhenInitializeIsCalled
         Type owner = assembly.GetType($"{featureAssemblyName}.Owner", throwOnError: true)!;
         object expectedOwnerValue = Activator.CreateInstance(owner, expectedOwner)!;
         object expectedDetails = Activator.CreateInstance(details, expectedValue, expectedOwnerValue)!;
-        Array expectedCollection = Array.CreateInstance(details, expectedItems);
+        var expectedCollection = Array.CreateInstance(details, expectedItems);
         expectedCollection.SetValue(expectedDetails, index: 0);
         object expectedView = Activator.CreateInstance(view, expectedSummary, expectedCollection)!;
         Type response = typeof(Result<>).MakeGenericType(view);

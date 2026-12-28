@@ -126,6 +126,16 @@ A retry replays the original success or validation failures. Reusing the same ke
 
 See [transactional request idempotency](docs/idempotency.md) for caller isolation, authorization, retention, PostgreSQL migrations and custom providers.
 
+## Delivering committed events
+
+The in-memory and Marten stores automatically publish every fact when its transaction commits, even when there are no policies. Implement `IPolicy<Opened, Guid>` in a hosted Open feature to react to each committed account opening. Muify registers each matching policy as an independent subscription. The host retries each subscriber separately and records a dead letter after three failed attempts by default.
+
+For an aggregate-wide subscriber, implement `IPolicy` and call `container.RegisterPolicy<Account, Guid, ForwardAccountEvents>("accounts.broker")`. This lets an application forward published events to a broker without coupling the broker to saving an account.
+
+New subscriptions read existing history. Marten retains progress across restarts. The in-memory store retains progress for the life of the stream. Policy writes through the same stream commit with their delivery receipt. External effects can repeat after a crash, so use a stable deduplication key.
+
+See [reliable event publication and policy execution](docs/event-delivery.md) for a sample policy, stable subscription names, retries and dead-letter recovery.
+
 ## PostgreSQL persistence with Marten
 
 Install `Mu.Infrastructure.Persistence.Marten` alongside the matching version of `Mu`. The provider supports .NET 10 and 11. Supply a PostgreSQL connection string through `ConnectionStrings__Accounts` or your application's configuration provider. For the generated account feature, register persistence before building the application.
@@ -150,6 +160,7 @@ await using IDocumentStore documents = DocumentStore.For(options =>
     options.Events.StreamIdentity = StreamIdentity.AsString;
     _ = options.Events.AddEventType<Mu.Infrastructure.Persistence.Marten.Fact>();
     _ = options.Schema.For<Mu.Infrastructure.Persistence.Marten.IdempotencyReceipt>();
+    _ = options.Schema.For<Mu.Infrastructure.Persistence.Marten.DeliveryReceipt>();
 });
 
 builder.Configuration["WriteStore:Type"] = "Marten";

@@ -106,6 +106,42 @@ namespace Mu.Infrastructure.Persistence.Marten {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The callback that delivers the event must be provided..
+        /// </summary>
+        internal static string DeliverCallbackRequired {
+            get {
+                return ResourceManager.GetString("DeliverCallbackRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Register a stable alias for the subscribed fact type &apos;{0}&apos; in this stream category..
+        /// </summary>
+        internal static string DeliverFactUnregistered {
+            get {
+                return ResourceManager.GetString("DeliverFactUnregistered", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A delivery or manual retry cannot begin inside another operation on the same stream..
+        /// </summary>
+        internal static string DeliverNestedOperationInvalid {
+            get {
+                return ResourceManager.GetString("DeliverNestedOperationInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The event subscription must be provided..
+        /// </summary>
+        internal static string DeliverSubscriptionRequired {
+            get {
+                return ResourceManager.GetString("DeliverSubscriptionRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The callback that executes the mutation must be provided..
         /// </summary>
         internal static string ExecuteCallbackRequired {
@@ -187,6 +223,15 @@ namespace Mu.Infrastructure.Persistence.Marten {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The event position to retry must be greater than zero..
+        /// </summary>
+        internal static string RetryPositionRequired {
+            get {
+                return ResourceManager.GetString("RetryPositionRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The stream for &apos;{0}&apos; no longer matches expected revision {1}..
         /// </summary>
         internal static string WriteConcurrencyConflict {
@@ -201,15 +246,6 @@ namespace Mu.Infrastructure.Persistence.Marten {
         internal static string WriteFactNotSerializable {
             get {
                 return ResourceManager.GetString("WriteFactNotSerializable", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to A fact in the batch cannot be null..
-        /// </summary>
-        internal static string WriteFactRequired {
-            get {
-                return ResourceManager.GetString("WriteFactRequired", resourceCulture);
             }
         }
 

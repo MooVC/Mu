@@ -115,6 +115,33 @@ namespace Muify.Semantics {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The fact type must be provided.
+        /// </summary>
+        internal static string GetPoliciesFactRequired {
+            get {
+                return ResourceManager.GetString("GetPoliciesFactRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The aggregate identity type must be provided.
+        /// </summary>
+        internal static string GetPoliciesIdentityRequired {
+            get {
+                return ResourceManager.GetString("GetPoliciesIdentityRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The request type must be provided.
+        /// </summary>
+        internal static string GetPoliciesRequestRequired {
+            get {
+                return ResourceManager.GetString("GetPoliciesRequestRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The request type must be provided.
         /// </summary>
         internal static string GetRootRequestRequired {

@@ -2,6 +2,7 @@ namespace Mu.Persistence.Composition;
 
 using Light.GuardClauses;
 using Microsoft.Extensions.Configuration;
+using Mu.Communications.PubSub;
 using Mu.Composition;
 using Mu.Configuration;
 using Mu.Modelling.Services;
@@ -55,6 +56,7 @@ public static partial class ContainerExtensions
 
             options ??= WriteStoreOptions.Default;
 
+            _ = Dispatcher.Configure(container);
             RegisterIdempotency<TAggregate, TIdentity>(container);
             _ = RegistrationFallbacks.Register<ITransform<TAggregate>, ReflectionTransform<TAggregate>>(container, Lifestyle.Scoped);
 

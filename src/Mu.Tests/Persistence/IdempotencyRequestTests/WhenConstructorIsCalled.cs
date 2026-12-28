@@ -77,7 +77,7 @@ public sealed class WhenConstructorIsCalled
     public async Task GivenNonPositiveLifetimeThenIdentifiesTheArgument(int seconds)
     {
         // Arrange
-        TimeSpan retention = TimeSpan.FromSeconds(seconds);
+        var retention = TimeSpan.FromSeconds(seconds);
 
         // Act
         ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() =>

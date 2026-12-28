@@ -287,7 +287,11 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
-        Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata.HasModeRegistration(true));
+
+        Feature register = TestData.Single.Register._Value.WithMetadata(metadata => metadata
+            .HasModeRegistration(true)
+            .WithPolicies((Name: "Notify", Qualifier: TestData.Single.Register.Namespace)));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 1, TestData.Single.Model, register);
 
         // Act
@@ -302,7 +306,11 @@ public sealed partial class WhenObserveIsCalled
     {
         // Arrange
         var visitor = new GenerateRegisterModeWhenFeatureVisited();
-        Feature query = TestData.Single.FindCarsBy._Value.WithMetadata(metadata => metadata.HasBase(false));
+
+        Feature query = TestData.Single.FindCarsBy._Value.WithMetadata(metadata => metadata
+            .HasBase(false)
+            .WithPolicies((Name: "Notify", Qualifier: TestData.Single.FindCarsBy.Namespace)));
+
         Model.Graph.Areas.Area.Units.Unit.Features.Feature feature = new(TestData.Single.Features, 0, TestData.Single.Model, query);
 
         // Act

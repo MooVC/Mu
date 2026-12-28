@@ -24,7 +24,7 @@ public sealed partial class WhenExecuteIsCalled(PostgreSqlDatabase database)
         // Arrange
         const int revisions = 2;
         string schema = PostgreSqlDatabase.NewSchema();
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var request = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
         Result<int> initial;
 
@@ -63,7 +63,7 @@ public sealed partial class WhenExecuteIsCalled(PostgreSqlDatabase database)
         // Arrange
         const string message = "Balance exceeds the limit.";
         var request = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         await using IDocumentStore documents = database.OpenStore();
         var subject = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);
         var store = new WriteStore<Account, Guid>(subject, new ReflectionTransform<Account>(Substitute.For<IServiceProvider>()));
@@ -100,7 +100,7 @@ public sealed partial class WhenExecuteIsCalled(PostgreSqlDatabase database)
         // Arrange
         using var source = new CancellationTokenSource();
         var request = new IdempotencyRequest(Guid.NewGuid(), Operation, Scope, Fingerprint);
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         await using IDocumentStore documents = database.OpenStore();
         var subject = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);
         var store = new WriteStore<Account, Guid>(subject, new ReflectionTransform<Account>(Substitute.For<IServiceProvider>()));
@@ -149,7 +149,7 @@ public sealed partial class WhenExecuteIsCalled(PostgreSqlDatabase database)
     public async Task GivenADifferentFingerprintThenRejectsTheChangeBeforeInvokingTheCallback()
     {
         // Arrange
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var original = new IdempotencyRequest(identity, Operation, Scope, Fingerprint);
         var modified = new IdempotencyRequest(identity, Operation, Scope, "modified");
         await using IDocumentStore documents = database.OpenStore();
@@ -169,7 +169,7 @@ public sealed partial class WhenExecuteIsCalled(PostgreSqlDatabase database)
     {
         // Arrange
         const int replacement = Amount * 2;
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         var original = new IdempotencyRequest(identity, Operation, Scope, Fingerprint, TimeSpan.FromTicks(1));
         var modified = new IdempotencyRequest(identity, Operation, Scope, "modified", TimeSpan.MaxValue);
         await using IDocumentStore documents = database.OpenStore();

@@ -4,7 +4,7 @@ using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Testing;
 
-public sealed class WhenFromFactIsCalled
+public sealed partial class WhenFromFactIsCalled
 {
     [Test]
     public async Task GivenNonPublicFactThenRestoresTheConcreteEventAndItsMetadata()
@@ -14,7 +14,7 @@ public sealed class WhenFromFactIsCalled
         Reference<Guid> origin = TestData.CreateReference();
 
         // Act
-        Event result = Event.FromFact(TestData.CommittedAt, fact, origin);
+        var result = Event.FromFact(TestData.CommittedAt, fact, origin);
 
         // Assert
         _ = await Assert.That(result).IsTypeOf<Event<PrivateFact, Guid>>();
@@ -49,14 +49,12 @@ public sealed class WhenFromFactIsCalled
         var origin = new Reference<int>(TestData.DefaultValue, TestData.FactValue);
 
         // Act
-        Event first = Event.FromFact(TestData.CommittedAt, fact, TestData.CreateReference());
-        Event second = Event.FromFact(TestData.CommittedAt, fact, origin);
+        var first = Event.FromFact(TestData.CommittedAt, fact, TestData.CreateReference());
+        var second = Event.FromFact(TestData.CommittedAt, fact, origin);
 
         // Assert
         _ = await Assert.That(first).IsTypeOf<Event<TestData.TestFact, Guid>>();
         _ = await Assert.That(second).IsTypeOf<Event<TestData.TestFact, int>>();
         _ = await Assert.That(((Event<TestData.TestFact, int>)second).Origin).IsEqualTo(origin);
     }
-
-    private sealed record PrivateFact : Fact<TestData.TestAggregate>;
 }

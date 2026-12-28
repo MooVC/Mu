@@ -19,6 +19,18 @@
   <data name="ConstructorStringKeysRequired" xml:space="preserve">
     <value>Configure Marten with StreamIdentity.AsString to isolate aggregate streams.</value>
   </data>
+  <data name="DeliverCallbackRequired" xml:space="preserve">
+    <value>The callback that delivers the event must be provided.</value>
+  </data>
+  <data name="DeliverFactUnregistered" xml:space="preserve">
+    <value>Register a stable alias for the subscribed fact type '{0}' in this stream category.</value>
+  </data>
+  <data name="DeliverNestedOperationInvalid" xml:space="preserve">
+    <value>A delivery or manual retry cannot begin inside another operation on the same stream.</value>
+  </data>
+  <data name="DeliverSubscriptionRequired" xml:space="preserve">
+    <value>The event subscription must be provided.</value>
+  </data>
   <data name="ExecuteCallbackRequired" xml:space="preserve">
     <value>The callback that executes the mutation must be provided.</value>
   </data>
@@ -46,14 +58,14 @@
   <data name="ReadRowsRequired" xml:space="preserve">
     <value>The stored events to replay must be provided.</value>
   </data>
+  <data name="RetryPositionRequired" xml:space="preserve">
+    <value>The event position to retry must be greater than zero.</value>
+  </data>
   <data name="WriteConcurrencyConflict" xml:space="preserve">
     <value>The stream for '{0}' no longer matches expected revision {1}.</value>
   </data>
   <data name="WriteFactNotSerializable" xml:space="preserve">
     <value>Fact '{0}' must preserve its identity and proposal timestamp through JSON serialization.</value>
-  </data>
-  <data name="WriteFactRequired" xml:space="preserve">
-    <value>A fact in the batch cannot be null.</value>
   </data>
   <data name="WriteFactsRequired" xml:space="preserve">
     <value>The facts to write to the stream must be provided.</value>

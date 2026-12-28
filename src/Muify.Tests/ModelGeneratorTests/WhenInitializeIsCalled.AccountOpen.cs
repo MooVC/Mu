@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 
 public sealed partial class WhenInitializeIsCalled
 {
@@ -80,7 +81,7 @@ public sealed partial class WhenInitializeIsCalled
         domainDriver = domainDriver.RunGeneratorsAndUpdateCompilation(domain, out Compilation generatedDomain, out _);
         _ = await Assert.That(domainDriver.GetRunResult().Diagnostics).IsEmpty();
         using var domainStream = new MemoryStream();
-        var domainResult = generatedDomain.Emit(domainStream);
+        EmitResult domainResult = generatedDomain.Emit(domainStream);
         _ = await Assert.That(domainResult.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
         domainStream.Position = 0;
 
@@ -98,7 +99,7 @@ public sealed partial class WhenInitializeIsCalled
         featureDriver = featureDriver.RunGeneratorsAndUpdateCompilation(feature, out Compilation generatedFeature, out _);
         GeneratorDriverRunResult result = featureDriver.GetRunResult();
         using var featureStream = new MemoryStream();
-        var featureResult = generatedFeature.Emit(featureStream);
+        EmitResult featureResult = generatedFeature.Emit(featureStream);
 
         // Assert
         _ = await Assert.That(result.Diagnostics).IsEmpty();

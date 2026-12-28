@@ -16,7 +16,6 @@ public sealed partial class InMemoryAuditor
 {
     private readonly Dictionary<Guid, Entry> _entries = [];
     private readonly Lock _synchronization = new();
-    private ImmutableArray<Entry> _snapshot;
 
     /// <summary>
     /// Gets an immutable snapshot of the captured audit entries.
@@ -28,14 +27,16 @@ public sealed partial class InMemoryAuditor
         {
             lock (_synchronization)
             {
-                if (_snapshot.IsDefault)
+                if (field.IsDefault)
                 {
-                    _snapshot = [.. _entries.Values];
+                    field = [.. _entries.Values];
                 }
 
-                return _snapshot;
+                return field;
             }
         }
+
+        private set;
     }
 
     /// <inheritdoc/>
@@ -50,7 +51,7 @@ public sealed partial class InMemoryAuditor
             var identity = Guid.CreateVersion7();
 
             _entries.Add(identity, new Entry(identity, message));
-            _snapshot = default;
+            Entries = default;
 
             return Task.FromResult(identity);
         }
@@ -70,7 +71,7 @@ public sealed partial class InMemoryAuditor
             Entry entry = GetPendingEntry(identity);
 
             _entries[identity] = entry with { Outcome = outcome };
-            _snapshot = default;
+            Entries = default;
         }
 
         return Task.CompletedTask;
@@ -89,7 +90,7 @@ public sealed partial class InMemoryAuditor
             Entry entry = GetPendingEntry(identity);
 
             _entries[identity] = entry with { Cause = cause };
-            _snapshot = default;
+            Entries = default;
         }
 
         return Task.CompletedTask;

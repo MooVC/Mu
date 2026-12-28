@@ -12,6 +12,9 @@ internal static class RequestFingerprint
 {
     private static readonly JsonSerializerOptions _options = new() { IncludeFields = true };
 
+    /// <summary>Computes a fingerprint of the mutation payload without the request identity or model metadata.</summary>
+    /// <param name="useCase">The mutation whose payload is compared across attempts.</param>
+    /// <returns>The hexadecimal SHA-256 digest of the payload with its JSON properties in ordinal order.</returns>
     internal static string Create(Mutational useCase)
     {
         JsonElement element = JsonSerializer.SerializeToElement(useCase, useCase.GetType(), _options);

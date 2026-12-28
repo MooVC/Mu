@@ -27,8 +27,23 @@
   <data name="AppendRevisionRequired" xml:space="preserve">
     <value>A revision greater than zero is required to append facts to a stream.</value>
   </data>
+  <data name="DeliverCallbackRequired" xml:space="preserve">
+    <value>The event delivery callback must be provided.</value>
+  </data>
+  <data name="DeliverNestedTransactionInvalid" xml:space="preserve">
+    <value>Delivery cannot start inside another transaction on the same stream.</value>
+  </data>
+  <data name="DeliverSubscriptionRequired" xml:space="preserve">
+    <value>The subscription to deliver must be provided.</value>
+  </data>
   <data name="ExecuteCallbackRequired" xml:space="preserve">
     <value>The callback that executes the mutation must be provided.</value>
+  </data>
+  <data name="ExecuteConcurrentChangesInvalid" xml:space="preserve">
+    <value>The delivery changed the stream while the nested request was running.</value>
+  </data>
+  <data name="ExecuteConcurrentRequestInvalid" xml:space="preserve">
+    <value>Another operation is already executing this request.</value>
   </data>
   <data name="ExecuteNestedRequestInvalid" xml:space="preserve">
     <value>An idempotent request cannot start inside another request on the same stream.</value>
@@ -37,10 +52,13 @@
     <value>The idempotency request must be provided.</value>
   </data>
   <data name="ExecuteTransactionClosed" xml:space="preserve">
-    <value>The idempotent request has already finished.</value>
+    <value>The stream transaction has already finished.</value>
   </data>
   <data name="FindOptionsRequired" xml:space="preserve">
     <value>The options for finding events in the stream must be provided.</value>
+  </data>
+  <data name="GetDeadLettersSubscriptionRequired" xml:space="preserve">
+    <value>The subscription to inspect must be provided.</value>
   </data>
   <data name="InitiateFactsRequired" xml:space="preserve">
     <value>The facts to initialize the stream for `{0}` must be provided.</value>
@@ -51,10 +69,13 @@
   <data name="InitiateIdentityUninitiatedRequired" xml:space="preserve">
     <value>The stream for identity `{0}` has already been initiated.</value>
   </data>
+  <data name="RetryPositionRequired" xml:space="preserve">
+    <value>The position of the dead letter must be greater than zero.</value>
+  </data>
+  <data name="RetrySubscriptionRequired" xml:space="preserve">
+    <value>The subscription to retry must be provided.</value>
+  </data>
   <data name="SemaphoreRequired" xml:space="preserve">
     <value>The semaphore used to synchronize access to the stream must be provided.</value>
-  </data>
-  <data name="WriteFactRequired" xml:space="preserve">
-    <value>The fact at index `{0}` for the stream `{1}` at revision `{2}` cannot be null.</value>
   </data>
 </root>

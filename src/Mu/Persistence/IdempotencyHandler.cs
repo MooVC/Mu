@@ -14,6 +14,14 @@ using static Mu.Persistence.IdempotencyHandler_Resources;
 /// <summary>
 /// Coordinates a hosted mutation with the transaction provider of its aggregate.
 /// </summary>
+/// <typeparam name="TAggregate">The aggregate affected by the mutation.</typeparam>
+/// <typeparam name="TIdentity">The type of the aggregate identifier.</typeparam>
+/// <typeparam name="TUseCase">The mutation handled by the pipeline.</typeparam>
+/// <typeparam name="TResult">The value returned by the mutation.</typeparam>
+/// <param name="store">The aggregate store that coordinates request replay when supported.</param>
+/// <param name="options">The settings for operation names, caller scopes and result retention.</param>
+/// <param name="accessor">The source of the HTTP user used to determine the default caller scope.</param>
+/// <param name="next">The handler that executes the mutation when no stored result is replayed.</param>
 internal sealed class IdempotencyHandler<TAggregate, TIdentity, TUseCase, TResult>(
     IWriteStore<TAggregate, TIdentity> store,
     IdempotencyOptions options,

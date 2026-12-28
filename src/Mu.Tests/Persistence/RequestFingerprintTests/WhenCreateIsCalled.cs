@@ -1,9 +1,8 @@
 namespace Mu.Persistence.RequestFingerprintTests;
 
-using Mu.Modelling.Behavior;
 using Mu.Testing;
 
-public sealed class WhenCreateIsCalled
+public sealed partial class WhenCreateIsCalled
 {
     [Test]
     public async Task GivenNewIdentityThenOnlyTheOperationKeyChanges()
@@ -53,7 +52,4 @@ public sealed class WhenCreateIsCalled
         _ = await Assert.That(reordered).IsEqualTo(original);
         _ = await Assert.That(other).IsNotEqualTo(original);
     }
-
-    private sealed record Request(Dictionary<string, int[]> Items)
-        : Creational<TestData.TestAggregate>;
 }

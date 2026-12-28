@@ -5,7 +5,10 @@ using Acme.Bank.Customers.Account.Rename;
 using Microsoft.AspNetCore.Builder;
 using Mu;
 using Mu.Communications.Mediation;
+using Mu.Communications.Messaging;
+using Mu.Communications.PubSub;
 using Mu.Composition;
+using Mu.Modelling.Behavior;
 using Mu.Modelling.State;
 using Mu.Persistence;
 using ProtoBuf.Meta;
@@ -33,8 +36,11 @@ if (firstName != InitialName || middleName is not null)
 }
 
 // Compose the generated features in one host, without opening a network listener.
-await using WebApplication application = WebApplication.CreateBuilder().BuildOpen().BuildRename();
-Container container = application.GetMuContainer()!;
+WebApplicationBuilder builder = WebApplication.CreateBuilder();
+Container container = builder.AddMu();
+var policy = new RecordRename();
+container.RegisterInstance(policy);
+await using WebApplication application = builder.BuildOpen().BuildRename();
 container.Verify();
 using Scope scope = AsyncScopedLifestyle.BeginScope(container);
 IMediator mediator = container.GetInstance<IMediator>();
@@ -111,4 +117,38 @@ if (unchanged != renamed.Value)
     throw new InvalidOperationException("Saving an unchanged account should return the revision committed by Rename.");
 }
 
-Console.WriteLine("Passed constructor guards, Protobuf evolution, historical fact deserialization, Open and Rename retries, conflicting reuse, historical reads and an unchanged Save with the generated account projects.");
+IDispatcher dispatcher = container.GetInstance<IDispatcher>();
+int attempts = await dispatcher.Dispatch(CancellationToken.None);
+int redelivered = await dispatcher.Dispatch(CancellationToken.None);
+
+if (attempts != 1 || redelivered != 0 || policy.Calls != 1
+    || policy.Last?.Origin != new Reference<Guid>(opened.Value, 2)
+    || policy.Last.Fact.DisplayName != UpdatedName)
+{
+    throw new InvalidOperationException("Expected one generated policy delivery for the committed rename.");
+}
+
+// Open had no policy. A late subscriber can still read both commits, including Opened.
+var audit = new Subscription("accounts.audit", typeof(Fact<Account>));
+var published = new List<Event>();
+IDeliveryStore delivery = store.Delivery!;
+
+for (int index = 0; index < 3; index++)
+{
+    _ = await delivery.Deliver(audit, (@event, _) =>
+    {
+        published.Add(@event);
+
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+}
+
+if (published is not [Event<Opened, Guid> creation, Event<Renamed, Guid> transition]
+    || creation.Origin != new Reference<Guid>(opened.Value, 1)
+    || transition.Origin != policy.Last.Origin
+    || transition.Fact.Identity != policy.Last.Fact.Identity)
+{
+    throw new InvalidOperationException("The audit subscription did not receive exactly the two published account events.");
+}
+
+Console.WriteLine("Passed automatic publication, independent generated policy delivery, constructor guards, Protobuf evolution, historical fact deserialization, Open and Rename retries, conflicting reuse, historical reads and an unchanged Save with the generated account projects.");

@@ -18,7 +18,7 @@ public sealed class WhenAppendIsCalled(PostgreSqlDatabase database)
     public async Task GivenMissingStreamThenDoesNotCreateItImplicitly()
     {
         // Arrange
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         await using IDocumentStore documents = database.OpenStore();
         var subject = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);
         var fact = new Account.Credited(10);
@@ -40,7 +40,7 @@ public sealed class WhenAppendIsCalled(PostgreSqlDatabase database)
     {
         // Arrange
         const ulong secondRevision = 2;
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         string schema = PostgreSqlDatabase.NewSchema();
         await using IDocumentStore first = database.OpenStore(schema);
         await using IDocumentStore second = database.OpenStore(schema);
@@ -68,7 +68,7 @@ public sealed class WhenAppendIsCalled(PostgreSqlDatabase database)
     {
         // Arrange
         const string constraint = "reject_third_revision";
-        Guid identity = Guid.NewGuid();
+        var identity = Guid.NewGuid();
         string schema = PostgreSqlDatabase.NewSchema();
         await using IDocumentStore documents = database.OpenStore(schema);
         var subject = new Stream<Account, Guid>(documents, Account.Category, Account.FactTypes);

@@ -18,9 +18,9 @@ public sealed class WhenFromResultIsCalled
         Result<string> result = SuccessfulValue;
 
         // Act
-        Response<string> response = Response.FromResult(result);
+        var response = Response.FromResult(result);
         string json = JsonSerializer.Serialize(response, WebApiJson.Options);
-        Result<string> restored = JsonSerializer.Deserialize<Response<string>>(json, WebApiJson.Options)!.ToResult();
+        var restored = JsonSerializer.Deserialize<Response<string>>(json, WebApiJson.Options)!.ToResult();
 
         // Assert
         _ = await Assert.That(restored.IsSuccessful).IsTrue();
@@ -34,9 +34,9 @@ public sealed class WhenFromResultIsCalled
         Result<string> result = new ValidationResult(FailureMessage, [MemberName]);
 
         // Act
-        Response<string> response = Response.FromResult(result);
+        var response = Response.FromResult(result);
         string json = JsonSerializer.Serialize(response, WebApiJson.Options);
-        Result<string> restored = JsonSerializer.Deserialize<Response<string>>(json, WebApiJson.Options)!.ToResult();
+        var restored = JsonSerializer.Deserialize<Response<string>>(json, WebApiJson.Options)!.ToResult();
 
         // Assert
         _ = await Assert.That(restored.IsSuccessful).IsFalse();
