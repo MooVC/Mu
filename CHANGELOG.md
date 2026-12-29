@@ -5,6 +5,12 @@ All notable changes to Mu will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Updated `Fluentify` to `4.0.0` and `Graphify`, `Monify` and `Valuify` to `2.0.0`. Generated projects with modelled lists now use Monify 2.0.0 and require Visual Studio 2026 18.6 or .NET SDK 10.0.300 or later.
+
 ## [0.4.0] - 2026-12-28
 
 Mu 0.4.0 gives each committed fact an event that policies can consume independently. Hosted mutations can replay the original result after a lost response. Muify also lets you save a generated Protobuf binder before changing a published contract.
